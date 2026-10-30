@@ -496,3 +496,11 @@ if(FRAMELINK_BUILD_TESTS AND TARGET framelink_av_session AND NOT ANDROID)
     add_test(NAME m4_transport_negative_retimestamps COMMAND fl_m4_transport_timing $<TARGET_FILE:gstframelink> --negative)
     set_tests_properties(m4_transport_audio_lags m4_transport_audio_leads m4_transport_jitter_drift m4_transport_negative_retimestamps PROPERTIES TIMEOUT 25)
 endif()
+
+if(FRAMELINK_BUILD_TESTS AND TARGET framelink_av_producer AND Python3_Interpreter_FOUND)
+    add_test(NAME m4_authenticated_offsets COMMAND ${Python3_EXECUTABLE}
+        ${CMAKE_CURRENT_SOURCE_DIR}/test/m4_app_offsets.py
+        $<TARGET_FILE:framelink_av_producer> $<TARGET_FILE:framelink_av_consumer>
+        $<TARGET_FILE:gstframelink>)
+    set_tests_properties(m4_authenticated_offsets PROPERTIES TIMEOUT 60)
+endif()
