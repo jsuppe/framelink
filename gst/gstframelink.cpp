@@ -85,7 +85,7 @@ static void copyPixels(guint8* dst, gsize dstStride, const guint8* src, gsize sr
 
 // Reading a GBM/dma-buf CPU mapping with plain loads is catastrophically slow
 // - the mapping is write-combined, and WC reads bypass the cache one access
-// at a time. Measured on melchior (RTX 3090, LINEAR bo): 10 MB/s, 363 ms per
+// at a time. Measured on <linux-host> (RTX 3090, LINEAR bo): 10 MB/s, 363 ms per
 // 720p frame. MOVNTDQA (SSE4.1 streaming load) is the architected way to read
 // WC memory at bandwidth; writes to the ordinary GstBuffer stay plain stores.
 // x86-only: Android's AHardwareBuffer_lock hands back a cached mapping, so
