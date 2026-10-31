@@ -27,6 +27,17 @@ struct PlaybackOptions {
   // Optional trusted broker adapter. Both callbacks are required.
   const SessionProvider* sessionProvider=nullptr;
 };
+// One broker-owned producer session. The provider supplies server ends of two
+// distinct connected byte streams. Broker must shutdown them on revoke/stop.
+// This does not transfer the native video ring: Android still needs its video
+// ownership bridge before these APIs form a cross-UID A/V application.
+struct ProducerOptions {
+  std::string plugin, format="BGRA";
+  unsigned frames=150, width=160, height=90, fps=50, rate=48000, channels=2;
+  unsigned timeoutMs=15000;
+  const SessionProvider* sessionProvider=nullptr;
+};
+bool runBrokerProducer(const ProducerOptions&, std::string& error);
 // Arrival/queue telemetry is not physical output timing. queueEmptyEvents
 // includes startup and EOS; it must not be labeled device underruns.
 struct PlaybackMetrics {

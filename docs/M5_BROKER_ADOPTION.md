@@ -36,7 +36,29 @@ prove the optional API does not require a provider for existing callers.
 A real Android adapter must allocate/delegate separate STREAM pairs, implement
 lease ownership/death/generation tracking, run the existing producer protocol
 on the other ends, and bridge video channel ownership. No SELinux or filesystem
-permission relaxation is involved. The producer still uses the desktop listener
-entrypoint; adding a producer-side provider and wiring both ends into signed
-APKs is the next step. The receiver remains on its existing video channel;
+permission relaxation is involved. The producer now offers `runBrokerProducer(ProducerOptions, error)` for one
+lease/session. Its provider returns server ends and applies the existing server
+HMAC handshake, including the session-derived audio key. Desktop CLI listener
+behavior is unchanged. Production JNI wiring of the two adapters remains next. The receiver remains on its existing video channel;
 this seam does not by itself adopt FrameLink video-ring handles.
+
+## Producer provider increment
+
+`runBrokerProducer` validates options, resolves one lease, then consumes C/A
+server endpoints through the same `SessionProvider` contract. It is synchronous;
+the broker must shutdown retained descriptor duplicates on cancellation/revoke.
+No new authentication protocol or PCM framing is introduced. FrameLink video
+still uses its existing channel path; this API alone does not bypass Android's
+cross-UID pathname restrictions.
+
+`broker_producer_stream` runs the actual 20-frame producer/receiver protocol on
+two Unix STREAM pairs, verifies session/clock/end callbacks, and proves a wrong
+root key fails before session admission. This is a Linux integration test using
+the regular video ring, not an Android cross-app playback claim.
+
+The signed Binder spike now delegates **two distinct STREAM pairs** independently
+of its AHB SEQPACKET grant. C/A identity, replacement, stale-owner revoke, remote
+owner death and shutdown EOF are device-tested. Its native role-byte exchange is
+only a lease test; it does not pretend to be the authenticated GDP protocol.
+Production APK JNI still needs fresh secret provisioning, provider binding and
+the FrameLink video channel bridge before M5 cross-app A/V is complete.

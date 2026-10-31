@@ -629,7 +629,16 @@ struct Object {
   }
 };
 std::unique_ptr<Conn> accept(GSocketListener *l, const av::Endpoint &ep,
-                             char wanted, unsigned timeout) {
+                             char wanted, unsigned timeout, const av::SessionProvider* provider=nullptr) {
+  if(provider) {
+    std::string error;
+    auto* q=provider->connect(ep,wanted,timeout,error);
+    need(q,error.empty()?"broker producer connection failed":error);
+    std::unique_ptr<Conn> c(new Conn(q));
+    tune(*c,timeout);
+    need(av::authenticateServer(c->p,ep,wanted,error),error);
+    return c;
+  }
   for (unsigned tries = 0; tries < 8; ++tries) {
     auto *q = g_socket_listener_accept(l, nullptr, nullptr, nullptr);
     need(q, "accept failed");
@@ -742,8 +751,8 @@ void checkPlaybackBus(GstBus* bus) {
 using av::AudioTimeline;
 using av::trackAudio;
 unsigned runProducer(const Options &o, GSocketListener *l,
-                     const av::Endpoint &ep) {
-  auto control = accept(l, ep, 'C', o.timeout);
+                     const av::Endpoint &ep, const av::SessionProvider* provider=nullptr) {
+  auto control = accept(l, ep, 'C', o.timeout, provider);
   auto local = caps(o);
   auto remote = recvCaps(*control);
   sendCaps(*control, local);
@@ -775,7 +784,7 @@ unsigned runProducer(const Options &o, GSocketListener *l,
   const auto mode = get(*control);
   need(mode==0 || mode==1, "unsupported playback mode");
   const bool streaming=mode==1;
-  auto audio = accept(l, audioEndpoint(ep, cfg), 'A', o.timeout);
+  auto audio = accept(l, audioEndpoint(ep, cfg), 'A', o.timeout, provider);
   need(get(*control) == 0x5245414459ULL, "consumer not ready");
   std::string id = idHex(cfg.sessionId), channel = "av3-" + id;
   Pipeline tx;
@@ -1185,6 +1194,24 @@ int main(int argc, char **argv) {
 
 #endif
 namespace av {
+bool runBrokerProducer(const ProducerOptions& p,std::string& error) {
+  error.clear();
+  try {
+    need(p.sessionProvider && p.sessionProvider->resolve && p.sessionProvider->connect,"incomplete producer provider");
+    need(p.frames && p.frames<=1000000 && p.width && p.width<=8192 && p.height && p.height<=8192 && p.fps && p.fps<=240 && p.rate>=8000 && p.rate<=192000 && (p.channels==1 || p.channels==2) && p.timeoutMs && p.timeoutMs<=3600000,"invalid producer options");
+    need(p.format=="BGRA" || p.format=="NV12","invalid producer format");
+    need(p.format!="NV12" || (!(p.width%2) && !(p.height%2)),"NV12 requires even dimensions");
+    Options o;o.plugin=p.plugin;o.format=p.format;o.frames=p.frames;o.width=p.width;o.height=p.height;o.fps=p.fps;o.rate=p.rate;o.channels=p.channels;o.timeout=p.timeoutMs;
+    gst_init(nullptr,nullptr);
+    GError* e=nullptr;auto* plugin=loadFrameLinkPlugin(o.plugin,&e);
+    if(e){error=e->message;g_error_free(e);}
+    need(plugin,"FrameLink plugin load");gst_object_unref(plugin);
+    Endpoint ep{};
+    need(p.sessionProvider->resolve(ep,o.timeout,error),error.empty()?"broker producer lease unavailable":error);
+    runProducer(o,nullptr,ep,p.sessionProvider);
+    error.clear();return true;
+  } catch(const std::exception& e){error=e.what();return false;}
+}
 bool runPlayback(const PlaybackOptions& p,const PlaybackCallbacks& cb,const std::atomic<bool>& stop,std::string& error) {
   bool sessionOpen=false;
   try {

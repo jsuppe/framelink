@@ -7,7 +7,7 @@ def adb(*args):
  result=subprocess.run(['adb','-s',a.serial,*args],text=True,capture_output=True,timeout=30)
  if result.returncode:raise RuntimeError(result.stdout+result.stderr)
  return result.stdout
-checks=[('revoke','','client','revoked_eof=true'),('owner-death','death','client','transfer result=0'),('owner-token-death','owner-token-death','client','owner_death_eof=true'),('replacement','replace','client','replacement_safe=true'),('wrong-signer','','impostor','permission_rejected=true')]
+checks=[('stream-owner-death','streams-owner-death','client','stream_owner_death=true'),('stream-pair','streams','client','stream_pair_safe=true'),('revoke','','client','revoked_eof=true'),('owner-death','death','client','transfer result=0'),('owner-token-death','owner-token-death','client','owner_death_eof=true'),('replacement','replace','client','replacement_safe=true'),('wrong-signer','','impostor','permission_rejected=true')]
 results=[]
 try:
  for role in ['broker','client','impostor']:
@@ -23,7 +23,7 @@ try:
    time.sleep(.2)
   ok=expected in log and 'FATAL EXCEPTION' not in log
   if name=='wrong-signer':ok=ok and 'grant uid=' not in log
-  else:ok=ok and 'pixel_roundtrip=true' in log
+  elif not name.startswith('stream-'):ok=ok and 'pixel_roundtrip=true' in log
   if name=='owner-token-death':
    time.sleep(.2);log=adb('logcat','-d','-s','FLBroker:I','FLClient:I','AndroidRuntime:E');ok=ok and 'reason=owner-death' in log
   (out/(name+'.log')).write_text(log);results.append((name,ok));print(name,ok,flush=True)

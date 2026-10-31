@@ -13,6 +13,8 @@ namespace av {
 // is still applied by playback. A broker death callback must shutdown retained
 // duplicates to wake readers; close alone does not revoke transferred handles.
 // No filesystem access or loopback listener is required by this adapter.
+// Also used by runBrokerProducer: connect returns the SERVER end for each role.
+// The producer API applies authenticateServer; playback applies authenticateClient.
 struct SessionProvider {
   std::function<bool(Endpoint&, unsigned timeoutMs, std::string&)> resolve;
   std::function<GSocketConnection*(const Endpoint&, char role,
