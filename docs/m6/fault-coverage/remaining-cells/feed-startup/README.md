@@ -51,7 +51,7 @@ The 1800 s cells show consumer RSS rising steadily: 202 kB/min at 4K30 and 358 k
 - **A/B, 600 s at 1080p60, same bench** (`ab-rss/`): the pre-fix plugin (`92a75664`, `a56cb363a4731f3e`) grew 328 kB/min in both runs; the fixed plugin grew 329 kB/min in both runs; the fixed plugin with `MALLOC_ARENA_MAX=1` grew 325 kB/min. The growth is the same without the reader thread, so A did not cause it.
 - Pre-fix runs: 2 arrival misses each; fixed runs: 0. All five complete with content checked and no drops.
 - **Where it is:** all of a 220 s delta (60 → 280 s) is anonymous memory in one malloc heap (`ab-rss/consumer-smaps-60-280.txt`), at about 5 kB/s at 1080p60. That is roughly 70 bytes per video frame on a two-cell fit, not driver mappings.
-- **Not yet attributed.** It appeared between `4f40c517` and `92a75664` (62 commits, bench and plugin both changed). One known contributor is the harness's per-frame `bufferLife` record (16 bytes per video frame, reserved but not touched in advance), which accounts for about a quarter. No root or heap profiler is available on this host. A bisect, or an allocation-tracing shim, is the next step.
+- **Not yet attributed.** It appeared between `4f40c517` and `92a75664` (62 commits, bench and plugin both changed). One known contributor is the harness's per-frame `bufferLife` record (16 bytes per video frame, reserved but not touched in advance), which accounts for about a quarter. No root or heap profiler is available on this host. A bisect, or an allocation-tracing shim, is the next step. **Resolved:** the bisect found the harness's per-buffer weak references, not FrameLink ([`../rss-growth/`](../rss-growth/README.md)).
 
 ## Reader threads pooled across sessions at `654936f8` (Jon, 1a and 2a, 2026-11-28)
 
@@ -59,4 +59,4 @@ Jon chose to keep reader threads alive across sessions (1a) and to bisect the st
 
 - **Growth, 100 cycles: 3/3 PASS.** restart-consumer-kill 1.67, restart-producer-kill 2.63, restart-producer-malformed 3.77 KB/cycle (limit 16.0); every clean cycle delivered 300 frames with 0 slot drops.
 - **Decision 15 cells:** GPU-staged 1080p60 70/70 and 4K30 70/70.
-- **RSS bisect endpoints** (240 s, 1080p60 GPU-staged, each revision built separately): `4f40c517` 7 kB/min, `92a75664` 223 kB/min. The bisect over the 61 first-parent commits between them is in progress.
+- **RSS bisect endpoints** (240 s, 1080p60 GPU-staged, each revision built separately): `4f40c517` 7 kB/min, `92a75664` 223 kB/min. The bisect over the 61 first-parent commits between them found `e9feda4f`, a harness diagnostic ([`../rss-growth/`](../rss-growth/README.md)).

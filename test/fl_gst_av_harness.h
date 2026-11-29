@@ -43,6 +43,11 @@ static bool gBurstQueues=false;
 // Diagnostic: the video appsink keeps no last-sample reference (basesink
 // default true holds the previous frame, and so its FrameLink slot).
 static bool gNoLastSample=false;
+// Diagnostic (--buffer-life): a weak reference on every video buffer records
+// when it is finalized. Off by default: receivers that reuse their output
+// buffers finalize them only at teardown, so the references accumulate (about
+// 70 bytes per frame on the Linux GPU-staged receiver) and distort RSS.
+static bool gBufferLife=false;
 // M6.8c (Linux EGL builds): a native producer writes into the sink's DMA-BUF
 // ring and the consumer bin reads it back through GPU staging (gpu-readback).
 // Both bins take the local native readback candidate; set by fl_gst_av_bench.
@@ -204,7 +209,7 @@ struct Consumer:Side {
      const int track=strcmp(GST_OBJECT_NAME(s),"vout")?1:0;std::lock_guard<std::mutex> lock(self->mutex);
      if(auto*clock=gst_element_get_clock(GST_ELEMENT(s))){gint64 l=gint64(gst_clock_get_time(clock))-gint64(gst_element_get_base_time(GST_ELEMENT(s)))-gint64(GST_BUFFER_PTS(b));gst_object_unref(clock);
       if(self->record)self->lateness[track].push_back(l);self->trackBest[track]=std::min(self->trackBest[track],l);self->trackWorst[track]=std::max(self->trackWorst[track],l);}
-     if(track==0){{const guint rc=GST_MINI_OBJECT_REFCOUNT_VALUE(b);self->videoRefcounts[std::min<guint>(rc,7)]++;}if(self->record&&self->bufferLife.size()<self->bufferLife.capacity()){self->bufferLife.push_back({g_get_monotonic_time(),0});gst_mini_object_weak_ref(GST_MINI_OBJECT(b),[](gpointer d,GstMiniObject*){auto*v=static_cast<std::pair<gint64,gint64>*>(d);v->second=g_get_monotonic_time();},&self->bufferLife.back());}if(self->features.empty()){auto*f=gst_caps_get_features(gst_sample_get_caps(sample),0);gchar*text=f?gst_caps_features_to_string(f):g_strdup("memory:SystemMemory");self->features=text;g_free(text);}
+     if(track==0){{const guint rc=GST_MINI_OBJECT_REFCOUNT_VALUE(b);self->videoRefcounts[std::min<guint>(rc,7)]++;}if(self->record&&gBufferLife&&self->bufferLife.size()<self->bufferLife.capacity()){self->bufferLife.push_back({g_get_monotonic_time(),0});gst_mini_object_weak_ref(GST_MINI_OBJECT(b),[](gpointer d,GstMiniObject*){auto*v=static_cast<std::pair<gint64,gint64>*>(d);v->second=g_get_monotonic_time();},&self->bufferLife.back());}if(self->features.empty()){auto*f=gst_caps_get_features(gst_sample_get_caps(sample),0);gchar*text=f?gst_caps_features_to_string(f):g_strdup("memory:SystemMemory");self->features=text;g_free(text);}
       GstMapInfo m{};if(self->checkContent&&gst_buffer_map(b,&m,GST_MAP_READ)){for(gsize i=4;i+3<m.size;i+=4)if(memcmp(m.data+i,m.data,4)){self->uniform=false;break;}gst_buffer_unmap(b,&m);}self->frames++;}
      else{if(GST_CLOCK_TIME_IS_VALID(self->next)){auto dd=gint64(GST_BUFFER_PTS(b))-gint64(self->next);if(dd<-1||dd>1){self->contiguous=false;++self->audioJumps;self->audioJumpNs+=dd;}}self->next=GST_BUFFER_PTS(b)+GST_BUFFER_DURATION(b);self->samples+=gst_buffer_get_size(b)/4;}
      gst_sample_unref(sample);return GST_FLOW_OK;};

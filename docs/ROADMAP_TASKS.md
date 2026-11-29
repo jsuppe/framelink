@@ -2,7 +2,7 @@
 
 ## Status — 2026-11-17
 
-**Update 2026-11-28.** M6 for Linux and Android is in progress on PR #48 (`feature/m6-faults-gpu-busy`). Decision 15 (faults on the remaining cells) has run on all supported cells; the GPU-staged receiver's startup frame loss is fixed (reader thread, `30c64032`; pooled, `654936f8`). Open, in order: the consumer RSS growth bisect (Jon, 2a), decision 16 (Android burst headroom and the Android CPU recovery margin), the NV12 per-plane chroma check, then decision 14 (Windows requalification, including the native-sink error change and the full Windows fault campaign) on the final revision, budget acceptance (M6.2b/2e), 9e and the acceptance review (M6.7c). The 2026-11-17 status follows.
+**Update 2026-11-28.** M6 for Linux and Android is in progress on PR #48 (`feature/m6-faults-gpu-busy`). Decision 15 (faults on the remaining cells) has run on all supported cells; the GPU-staged receiver's startup frame loss is fixed (reader thread, `30c64032`; pooled, `654936f8`). The consumer RSS growth was the test harness (`e9feda4f`'s per-buffer weak references), now behind a bench flag. Open, in order: decision 16 (Android burst headroom and the Android CPU recovery margin), the NV12 per-plane chroma check, then decision 14 (Windows requalification, including the native-sink error change and the full Windows fault campaign) on the final revision, budget acceptance (M6.2b/2e), 9e and the acceptance review (M6.7c). The 2026-11-17 status follows.
 
 M6 is **ready for the approved Windows scope** and the Windows API is **frozen at `060c54e4`** (tag `m6-windows-api-freeze`), both recorded by Jon on 2026-11-17. Native BGRA and NV12 1080p60 are supported under a recorded host-scheduling assumption, without a clean 1800 s pass on the final revision. Decoded relay 4K30 stays excluded. M6 for Linux and Android is open and next (Jon's decision, 2026-11-18), and M7 is held until then. Current status, revisions and the order of work: [STATUS.md](STATUS.md). The 2026-11-12 Windows scope approval and the closure checklist are in [M6 Windows readiness](m6/M6_WINDOWS_READINESS.md).
 
@@ -389,10 +389,11 @@ per-platform state. Windows readiness is the
   Startup loss traced to the receiver's first context bind; option A (Jon) at `30c64032`, a reader thread per GPU-staged
   receiver ([evidence](m6/fault-coverage/remaining-cells/feed-startup/README.md)): GPU-staged 140/140, 1800 s cells with no misses,
   clean cycles all complete; growth memory gate 1/3 (per-thread malloc arenas at warm-up). Steady consumer RSS growth
-  (~330 kB/min at 1080p60) predates A and is not yet attributed.
+  (~330 kB/min at 1080p60) predates A.
   Reader threads pooled across sessions (Jon, 1a) at `654936f8`: growth 3/3 PASS (1.67, 2.63, 3.77 KB/cycle),
   no clean-cycle drops; GPU-staged cells 140/140 ([evidence](m6/fault-coverage/remaining-cells/pool-654936f8/)).
-  RSS growth (Jon, 2a): 7 kB/min at `4f40c517`, 223 kB/min at `92a75664` (240 s, 1080p60); bisect in progress.
+  RSS growth (Jon, 2a): bisected to `e9feda4f`, the bench's per-buffer weak references (test only), now behind
+  `--buffer-life`; 1800 s cells back to the 2026-11-25 record ([evidence](m6/fault-coverage/remaining-cells/rss-growth/README.md)).
 - [ ] **M6.5 Performance/resource evidence:** distributions, queue depth,
   CPU/GPU/memory/handles, clock behavior and bounded growth.
   Stage costs, Android NV12 cost isolation and platform limits are published
@@ -427,7 +428,8 @@ per-platform state. Windows readiness is the
   8c on Linux: GPU-staged receiver BGRA 4K30 and 1080p60 complete 1800 s
   ([evidence](m6/cpu-path/linux-gpu-readback-rate/README.md)); NV12 not supported by staging. Since `30c64032`
   the receiver reads on a pooled reader thread that opens its context at start (decision 15): 1800 s cells rerun
-  with 0 misses and no stall; steady consumer RSS growth under bisect, cells to rerun after it.
+  with 0 misses and no stall. Rerun with pooled readers and the bench fix: 0 misses, consumer RSS as on 2026-11-25
+  ([evidence](m6/fault-coverage/remaining-cells/rss-growth/README.md)); the cause of its few 1–3.5 MB steps is open.
 - [ ] **M6.9 Native producer in coordinated sessions (found in M5b.12):** the
   coordinated producer elements copy system-memory input into the ring; wire
   `framelinksink native-memory=true` (M5a policy binding, readiness fences)

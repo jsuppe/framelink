@@ -25,7 +25,7 @@ From the consumer's core trace (`split_consumer.py`, by frame order; both proces
 
 So a slot is released only when the next frame has arrived. With pool 2, one slot is always taken by the previous frame, and each burst frame waits for the next to make the whole trip (producer copy, transfer, consumer delivery). The drain rate is the length of that loop, of which the producer's copy is about 4.2 ms.
 
-**What holds it:** a native frame's lease completes when its last buffer reference is dropped (`NativeSourceReader`). A weak reference on each video buffer, set in the harness's `appsink` callback, shows when it is freed:
+**What holds it:** a native frame's lease completes when its last buffer reference is dropped (`NativeSourceReader`). A weak reference on each video buffer, set in the harness's `appsink` callback, shows when it is freed (since the [RSS fix](../../remaining-cells/rss-growth/README.md) this needs the bench's `--buffer-life` flag):
 
 | | Buffer freed after the callback returns (median, p99) |
 |---|---|
