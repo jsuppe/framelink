@@ -71,23 +71,34 @@ int main(){
  {const unsigned w=1920,h=1080;auto name="egl-reader-"+std::to_string(getpid());flChannel*c=nullptr,*producer=nullptr;
   CHECK(flCreateChannelEx(name.c_str(),w,h,FL_FORMAT_BGRA8,1,FL_MAP_CPU,&c)==FL_OK);CHECK(flOpenProducer(name.c_str(),&producer)==FL_OK);
   flChannelInfo info{};CHECK(flQuery(c,&info)==FL_OK);
-  FrameLinkEglReader threaded;CHECK(threaded.start(info.adapterLUID,w,h));checkForeign();
-  std::thread::id id{};CHECK(threaded.threadId(id)&&id!=std::this_thread::get_id());
-  std::vector<unsigned char>expected(size_t(w)*h*4),result(expected.size());std::vector<double> ms;
-  for(unsigned n=0;n<8;n++){
-   for(size_t i=0;i<expected.size();i++)expected[i]=(i*7+n*13)%256;
-   flBuffer b{};CHECK(flAcquireBuffer(producer,&b,2000)==FL_OK);flMappedImage m{};CHECK(flImageMapPlanes(b.image,&m)==FL_OK);
-   for(unsigned y=0;y<h;y++)memcpy((char*)m.plane[0].pixels+y*m.plane[0].stride,expected.data()+size_t(y)*w*4,w*4);
-   flImageUnmap(b.image);CHECK(flSubmit(producer,&b,n)==FL_OK);flFrame f{};CHECK(flAcquireFrame(c,&f,2000)==FL_OK);
-   const auto t0=std::chrono::steady_clock::now();CHECK(threaded.read(c,f,p,result.data(),result.size()));
-   ms.push_back(std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-t0).count());
-   CHECK(result==expected);CHECK(threaded.gpuCopyBytes()==expected.size()&&threaded.readbackBytes()==expected.size());checkForeign();
-   CHECK(flRelease(c,&f)==FL_OK);
-  }
-  printf("dedicated reader: first read %.2f ms, then max %.2f ms\n",ms[0],*std::max_element(ms.begin()+1,ms.end()));
-  CHECK(ms[0]<15.0);
+  // Returns the first read's time; every read is checked exactly.
+  auto session=[&](FrameLinkEglReader& threaded,unsigned seed){
+   std::vector<unsigned char>expected(size_t(w)*h*4),result(expected.size());std::vector<double> ms;
+   for(unsigned n=0;n<8;n++){
+    for(size_t i=0;i<expected.size();i++)expected[i]=(i*7+n*13+seed)%256;
+    flBuffer b{};CHECK(flAcquireBuffer(producer,&b,2000)==FL_OK);flMappedImage m{};CHECK(flImageMapPlanes(b.image,&m)==FL_OK);
+    for(unsigned y=0;y<h;y++)memcpy((char*)m.plane[0].pixels+y*m.plane[0].stride,expected.data()+size_t(y)*w*4,w*4);
+    flImageUnmap(b.image);CHECK(flSubmit(producer,&b,n)==FL_OK);flFrame f{};CHECK(flAcquireFrame(c,&f,2000)==FL_OK);
+    const auto t0=std::chrono::steady_clock::now();CHECK(threaded.read(c,f,p,result.data(),result.size()));
+    ms.push_back(std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-t0).count());
+    CHECK(result==expected);CHECK(threaded.gpuCopyBytes()==expected.size()&&threaded.readbackBytes()==expected.size());checkForeign();
+    CHECK(flRelease(c,&f)==FL_OK);
+   }
+   printf("dedicated reader: first read %.2f ms, then max %.2f ms\n",ms[0],*std::max_element(ms.begin()+1,ms.end()));
+   return ms[0];};
+  std::thread::id first{};
+  {FrameLinkEglReader threaded;CHECK(threaded.start(info.adapterLUID,w,h));checkForeign();
+   CHECK(threaded.threadId(first)&&first!=std::this_thread::get_id());
+   CHECK(session(threaded,0)<15.0);}
+  // Decision 15 (1a): a later session reuses the pooled thread, reopens its
+  // context at start, and is as fast; a concurrent reader gets its own thread.
+  {FrameLinkEglReader again;CHECK(again.start(info.adapterLUID,w,h));checkForeign();
+   std::thread::id id{};CHECK(again.threadId(id)&&id==first);
+   FrameLinkEglReader other;CHECK(other.start(info.adapterLUID,w,h));
+   std::thread::id otherId{};CHECK(other.threadId(otherId)&&otherId!=first&&otherId!=std::this_thread::get_id());
+   CHECK(session(again,5)<15.0);CHECK(session(other,9)<15.0);}
   flClose(producer);flClose(c);}
  reader.reset();checkForeign();reader.reset();checkForeign();
  eglMakeCurrent(foreignDisplay,EGL_NO_SURFACE,EGL_NO_SURFACE,EGL_NO_CONTEXT);eglDestroyContext(foreignDisplay,foreignContext);eglDestroySurface(foreignDisplay,foreignSurface);eglTerminate(foreignDisplay);
- puts("32 full spatial/channel/alpha frames, permission negatives, thread migration, resize and the dedicated reader passed");
+ puts("32 full spatial/channel/alpha frames, permission negatives, thread migration, resize and the pooled dedicated readers passed");
 }
