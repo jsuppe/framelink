@@ -1,0 +1,31 @@
+frame 1920x1080 RGBA, 8294400 bytes, 120 copies per case
+heap->heap big x1                            p50   1.59 ms  p95   1.68 ms   5.20 GB/s
+heap->heap big x2                            p50   2.51 ms  p95   2.84 ms   3.30 GB/s
+heap->heap big x4                            p50   2.88 ms  p95   3.37 ms   2.88 GB/s
+heap->AHB read=RARELY big x1 copy            p50   1.89 ms  p95   2.01 ms   4.40 GB/s
+                                             lock p50 0.055 ms, unlock p50 0.032 ms (stride 1920 px)
+heap->AHB read=RARELY big x2 copy            p50   3.61 ms  p95   4.24 ms   2.29 GB/s
+                                             lock p50 0.081 ms, unlock p50 0.034 ms (stride 1920 px)
+heap->AHB read=RARELY big x4 copy            p50   2.98 ms  p95   3.42 ms   2.79 GB/s
+                                             lock p50 0.059 ms, unlock p50 0.026 ms (stride 1920 px)
+heap->AHB read=OFTEN big x1 copy             p50   1.61 ms  p95   1.71 ms   5.15 GB/s
+                                             lock p50 0.041 ms, unlock p50 0.017 ms (stride 1920 px)
+heap->AHB read=OFTEN big x2 copy             p50   2.32 ms  p95   2.69 ms   3.58 GB/s
+                                             lock p50 0.054 ms, unlock p50 0.022 ms (stride 1920 px)
+heap->AHB read=OFTEN big x4 copy             p50   2.73 ms  p95   3.19 ms   3.03 GB/s
+                                             lock p50 0.056 ms, unlock p50 0.025 ms (stride 1920 px)
+heap->heap little x1                         p50   1.99 ms  p95   2.24 ms   4.17 GB/s
+heap->heap little x2                         p50   4.04 ms  p95   4.75 ms   2.05 GB/s
+heap->heap little x4                         p50   3.86 ms  p95   4.57 ms   2.15 GB/s
+heap->AHB read=RARELY little x1 copy         p50   1.98 ms  p95   2.23 ms   4.18 GB/s
+                                             lock p50 0.079 ms, unlock p50 0.031 ms (stride 1920 px)
+heap->AHB read=RARELY little x2 copy         p50   4.07 ms  p95   4.86 ms   2.04 GB/s
+                                             lock p50 0.122 ms, unlock p50 0.040 ms (stride 1920 px)
+heap->AHB read=RARELY little x4 copy         p50   3.85 ms  p95   4.45 ms   2.16 GB/s
+                                             lock p50 0.086 ms, unlock p50 0.032 ms (stride 1920 px)
+heap->AHB read=OFTEN little x1 copy          p50   2.01 ms  p95   2.33 ms   4.13 GB/s
+                                             lock p50 0.080 ms, unlock p50 0.032 ms (stride 1920 px)
+heap->AHB read=OFTEN little x2 copy          p50   3.76 ms  p95   4.42 ms   2.21 GB/s
+                                             lock p50 0.085 ms, unlock p50 0.031 ms (stride 1920 px)
+heap->AHB read=OFTEN little x4 copy          p50   3.99 ms  p95   4.89 ms   2.08 GB/s
+                                             lock p50 0.086 ms, unlock p50 0.032 ms (stride 1920 px)

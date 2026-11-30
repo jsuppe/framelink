@@ -1,0 +1,7 @@
+paced 60 fps unpinned lock+copy+unlock       p50   5.30 ms  p95   5.48 ms   1.57 GB/s
+paced 60 fps big lock+copy+unlock            p50   2.50 ms  p95   2.67 ms   3.32 GB/s
+paced 60 fps little lock+copy+unlock         p50   5.36 ms  p95   5.78 ms   1.55 GB/s
+hint session created
+paced unpinned + performance hint            p50   3.91 ms  p95   5.40 ms   2.12 GB/s
+uclamp_min 512: Operation not permitted
+paced unpinned + uclamp_min                  p50   5.32 ms  p95   5.47 ms   1.56 GB/s
