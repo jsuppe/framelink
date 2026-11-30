@@ -17,6 +17,7 @@
 #include "fl_read_ledger.hpp"
 #include "fl_pending.hpp"
 #include "fl_credit.hpp"
+#include <chrono>
 #include "fl_buffer_refs.hpp"
 #include "fl_arrival.hpp"
 #include "fl_layout.h"
@@ -1042,7 +1043,11 @@ FL_API flResult flAcquireBuffer(flChannel* ch, flBuffer* out, uint32_t timeoutMs
 
     if (!ch || ch->isConsumer || !out) return trace.result(FL_INVALID);
     if (!ch->link.connected()) return trace.result(FL_DISCONNECTED);
-    const DWORD deadline = GetTickCount() + timeoutMs;
+    // A precise deadline: GetTickCount advances in timer ticks (about 15.6 ms),
+    // so a loop that re-reads it can see a short wait as expired (decision 14:
+    // with producer credit's short pauses, 200 ms bursts dropped frames that
+    // a 5 ms buffer-wait-ms should have absorbed).
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(timeoutMs);
     for (;;) {
         // Our own removed device is device loss even while the fences still
         // read normally (measured: after an adapter removal the producer only
@@ -1078,7 +1083,7 @@ FL_API flResult flAcquireBuffer(flChannel* ch, flBuffer* out, uint32_t timeoutMs
         // A dead consumer cannot advance this fence. Detect it even when no
         // free slot remains and hence no submit/write would see broken pipe.
         if (!ch->link.peerAlive()) return trace.result(FL_DISCONNECTED);
-        const DWORD now = GetTickCount();
+        const auto now = std::chrono::steady_clock::now();
         if (now >= deadline) {
             if (trace.active) {
                 static const bool ringTrace=[] {
@@ -1111,7 +1116,8 @@ FL_API flResult flAcquireBuffer(flChannel* ch, flBuffer* out, uint32_t timeoutMs
             if (v > consumed && v < oldest) oldest = v;
         if (oldest == UINT64_MAX) { Sleep(1); continue; }
         ch->consumedFence->SetEventOnCompletion(oldest, ch->waitEvent);
-        fltrace::call("wait.consumed_fence", [&]{return WaitForSingleObject(ch->waitEvent, deadline-now);});
+        const DWORD remaining = (DWORD)std::chrono::duration_cast<std::chrono::milliseconds>(deadline - now).count() + 1;
+        fltrace::call("wait.consumed_fence", [&]{return WaitForSingleObject(ch->waitEvent, remaining);});
     }
 }
 
@@ -1212,7 +1218,7 @@ FL_API flResult flAcquireFrame(flChannel* ch, flFrame* out, uint32_t timeoutMs) 
     fltrace::Scope trace("flAcquireFrame", fltrace::id(ch ? ch->name.c_str() : nullptr));
 
     if (!ch || !ch->isConsumer || !out) return trace.result(FL_INVALID);
-    const DWORD deadline = GetTickCount() + timeoutMs;
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(timeoutMs); // precise, as flAcquireBuffer
     for (;;) {
         uint32_t slot = 0;
         uint64_t ready = 0;
@@ -1263,8 +1269,7 @@ FL_API flResult flAcquireFrame(flChannel* ch, flFrame* out, uint32_t timeoutMs) 
                 return trace.result(FL_OK);
         }
         if (ch->peerGone.load()) return trace.result(FL_DISCONNECTED);
-        const DWORD now = GetTickCount();
-        if (now >= deadline) return trace.result(FL_TIMEOUT);
+        if (std::chrono::steady_clock::now() >= deadline) return trace.result(FL_TIMEOUT);
         Sleep(1);
     }
 }
