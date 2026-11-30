@@ -1,0 +1,96 @@
+{
+ "scope": "synthetic authenticated transport; explicit upload/verification copies; no physical playback or isolated-hop budget claim",
+ "budget_ns": 17000000,
+ "roles": {
+  "source": {
+   "video": 300,
+   "pcm_frames": 240000,
+   "resource_slopes_per_min": {},
+   "cpu_percent": 48.481946874406276
+  },
+  "relay": {
+   "video": 300,
+   "pcm_frames": 240000,
+   "resource_slopes_per_min": {},
+   "cpu_percent": 30.24645317991431
+  },
+  "receiver": {
+   "video": 300,
+   "pcm_frames": 240000,
+   "resource_slopes_per_min": {},
+   "cpu_percent": 32.284711488681864
+  }
+ },
+ "timing_ms": {
+  "scheduled_to_final_arrival": {
+   "p50": 4.206401,
+   "p95": 5.719668,
+   "p99": 5.893634,
+   "max": 5.907268
+  },
+  "source_marker_to_relay": {
+   "p50": 2.3888,
+   "p95": 3.5686,
+   "p99": 3.6362,
+   "max": 3.6552
+  },
+  "source_marker_to_final": {
+   "p50": 3.9753,
+   "p95": 5.4133,
+   "p99": 5.5871,
+   "max": 5.5985
+  },
+  "source_acquire_call": {
+   "p50": 0.002,
+   "p95": 0.0028,
+   "p99": 0.0032,
+   "max": 0.0086
+  },
+  "source_upload_call": {
+   "p50": 0.347,
+   "p95": 0.3628,
+   "p99": 0.3936,
+   "max": 0.405
+  },
+  "source_submit_call": {
+   "p50": 0.0574,
+   "p95": 0.0682,
+   "p99": 0.077,
+   "max": 0.0832
+  },
+  "relay_acquire_to_record": {
+   "p50": 0.0363,
+   "p95": 0.0498,
+   "p99": 0.0657,
+   "max": 0.1207
+  },
+  "relay_forward_call": {
+   "p50": 0.0357,
+   "p95": 0.0493,
+   "p99": 0.0646,
+   "max": 0.1193
+  },
+  "final_acquire_to_completion": {
+   "p50": 2.0226,
+   "p95": 2.0324,
+   "p99": 2.0398,
+   "max": 2.0653
+  },
+  "audio_scheduled_to_final": {
+   "p50": 0.145734,
+   "p95": 0.195234,
+   "p99": 0.229334,
+   "max": 0.978134
+  }
+ },
+ "pass_all": true,
+ "video_arrival_misses": 0,
+ "audio_arrival_misses": 0,
+ "trace_checked": false,
+ "preroll": 38,
+ "exit": 0,
+ "wall_seconds": 7.2,
+ "cell": "bgra1080p60",
+ "seconds": 5,
+ "trace": false
+}

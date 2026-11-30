@@ -1,0 +1,27 @@
+audio.push_burst.max=0
+audio.push_interval.ms=n=300 p50=10.00 p95=11.00 p99=11.02 max=11.51 min=8.00
+audio.push_lateness.ms=n=300 p50=0.99 p95=1.62 p99=2.00 max=2.01 min=0.01
+cpu.percent=9.31
+ended_monotonic_us=968522348686
+handles=1673..1684 min=1673 max=1684
+handles.slope.per_min=505.75
+injection.elapsed_us=0
+injection.executed=0
+injection.frame=0
+injection.requested_ms=0
+injection.stage=none
+injection.start_monotonic_us=0
+mem.kb=94072..94260 min=94072 max=94260
+mem.kind=private
+mem.slope.kb_per_min=10564.46
+pushed.frames=300
+pushed.samples=240000
+result=EOS
+series.t_cpums_memkb_handles_threads=0.0:109:6588:307:12;1.1:1266:93296:2666:40;2.1:1672:94072:1673:40;3.2:1750:94072:1675:40;4.2:1844:94072:1675:40;5.3:1969:94260:1684:42;5.4:2016:47308:1524:17;
+stats.framelink-audio-sink-stats=framelink-audio-sink-stats, blocks=(guint64)500, pcm-bytes=(guint64)960000, sample-frames=(guint64)240000, generation=(guint64)1, shared-pcm=(boolean)false;
+stats.framelink-sink-stats=framelink-sink-stats, received=(guint64)300, submitted=(guint64)298, dropped=(guint64)2, ring-full-drops=(guint64)2;
+threads=40..42 min=40 max=42
+threads.slope.per_min=112.39
+video.push_burst.max=8
+video.push_interval.ms=n=180 p50=16.64 p95=18.00 p99=132.48 max=172.29 min=1.28
+video.push_lateness.ms=n=180 p50=0.88 p95=76.02 p99=145.29 max=159.68 min=0.01

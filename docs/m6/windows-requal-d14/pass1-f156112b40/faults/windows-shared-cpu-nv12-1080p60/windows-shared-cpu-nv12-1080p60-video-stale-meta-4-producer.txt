@@ -1,0 +1,33 @@
+audio.push_burst.max=0
+audio.push_interval.ms=n=399 p50=10.00 p95=11.00 p99=11.01 max=11.21 min=8.99
+audio.push_lateness.ms=n=399 p50=0.81 p95=1.81 p99=1.89 max=1.90 min=0.14
+cpu.percent=5.98
+ended_monotonic_us=966838837135
+fault.dropped_blocks=0
+fault.dropped_samples=0
+fault.elapsed_us=0
+fault.executed=1
+fault.gap_ns=-1
+fault.start_monotonic_us=966838837048
+handles=1492..1492 min=1492 max=1492
+handles.slope.per_min=0.00
+injection.elapsed_us=0
+injection.executed=0
+injection.frame=0
+injection.requested_ms=0
+injection.stage=none
+injection.start_monotonic_us=0
+mem.kb=22064..22068 min=22064 max=22068
+mem.kind=private
+mem.slope.kb_per_min=0.00
+pushed.frames=360
+pushed.samples=287520
+result=error: stale producer video metadata generation
+result.debug=%USERPROFILE%\dev\apichk\d14\src\gst\gstframelink.cpp(570): sinkRenderImpl (): /GstPipeline:pipeline0/GstFrameLinkAvSink:s/GstFrameLinkSink:video
+result.source=/GstPipeline:pipeline0/GstFrameLinkAvSink:s/GstFrameLinkSink:video
+series.t_cpums_memkb_handles_threads=0.0:94:6672:230:12;1.1:1250:21408:2485:18;2.1:1688:22064:1492:18;3.2:1719:22064:1492:18;4.2:1797:22068:1492:18;5.3:1875:22068:1492:18;6.1:1922:15904:1483:16;
+threads=18..18 min=18 max=18
+threads.slope.per_min=0.00
+video.push_burst.max=0
+video.push_interval.ms=n=240 p50=16.60 p95=18.00 p99=18.01 max=18.01 min=15.00
+video.push_lateness.ms=n=240 p50=0.72 p95=1.75 p99=1.87 max=1.91 min=0.00

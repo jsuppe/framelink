@@ -24,8 +24,8 @@
 #include <windows.h>
 #else
 #include <dirent.h>
-#include "fl_test_loopback.h"
 #endif
+#include "fl_test_loopback.h"
 #ifdef __ANDROID__
 extern "C" {
 GST_PLUGIN_STATIC_DECLARE(framelink);GST_PLUGIN_STATIC_DECLARE(app);

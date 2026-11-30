@@ -1,0 +1,107 @@
+{
+ "capture": "nv12-1080p60-1800s",
+ "rows": {
+  "source": 108000,
+  "relay": 108000,
+  "receiver": 108000,
+  "pace": 0
+ },
+ "last_identity": {
+  "source": 107999,
+  "relay": 107999,
+  "receiver": 107999
+ },
+ "pace_config": null,
+ "stages": {
+  "source.late_wake": {
+   "frames": 108000,
+   "p50_ms": 0.0,
+   "p99_ms": 0.001,
+   "max_ms": 1.899,
+   "max_frame": 59192
+  },
+  "source.acquire": {
+   "frames": 108000,
+   "p50_ms": 0.001,
+   "p99_ms": 0.003,
+   "max_ms": 0.037,
+   "max_frame": 1461
+  },
+  "source.upload": {
+   "frames": 108000,
+   "p50_ms": 0.119,
+   "p99_ms": 0.14,
+   "max_ms": 5.956,
+   "max_frame": 47498
+  },
+  "source.submit": {
+   "frames": 108000,
+   "p50_ms": 0.054,
+   "p99_ms": 0.08,
+   "max_ms": 4.941,
+   "max_frame": 47498
+  },
+  "source_to_relay": {
+   "frames": 108000,
+   "p50_ms": 2.157,
+   "p99_ms": 3.159,
+   "max_ms": 4.066,
+   "max_frame": 63558
+  },
+  "relay.forward": {
+   "frames": 108000,
+   "p50_ms": 0.032,
+   "p99_ms": 0.059,
+   "max_ms": 0.246,
+   "max_frame": 99713
+  },
+  "relay_to_receiver_pickup": {
+   "frames": 108000,
+   "p50_ms": 1.964,
+   "p99_ms": 1.994,
+   "max_ms": 2.816,
+   "max_frame": 55277
+  },
+  "receiver.complete": {
+   "frames": 108000,
+   "p50_ms": 2.014,
+   "p99_ms": 2.045,
+   "max_ms": 4.044,
+   "max_frame": 5866
+  },
+  "scheduled_to_receiver": {
+   "frames": 108000,
+   "p50_ms": 4.171,
+   "p99_ms": 5.356,
+   "max_ms": 14.282,
+   "max_frame": 47498
+  }
+ },
+ "outliers": [
+  {
+   "frame": 47498,
+   "stage": "source.upload",
+   "ms": 5.956,
+   "limit_ms": 3.14
+  },
+  {
+   "frame": 47498,
+   "stage": "source.submit",
+   "ms": 4.941,
+   "limit_ms": 3.08
+  }
+ ],
+ "outlier_frames": {
+  "47498": {
+   "source.late_wake": 0.625,
+   "source.acquire": 0.002,
+   "source.upload": 5.956,
+   "source.submit": 4.941,
+   "source_to_relay": 1.762,
+   "relay.forward": 0.051,
+   "relay_to_receiver_pickup": 0.911,
+   "receiver.complete": 2.027,
+   "scheduled_to_receiver": 14.282
+  }
+ }
+}

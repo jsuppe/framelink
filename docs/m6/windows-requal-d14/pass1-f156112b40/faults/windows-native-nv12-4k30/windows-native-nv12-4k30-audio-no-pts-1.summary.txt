@@ -1,0 +1,111 @@
+arrival.budget_ms=34
+complete=yes
+config=NV12 3840x2160@30 bin native 12s
+consumer.audio.arrival.all.ms=n=599 p50=0.87 p95=1.81 p99=2.02 max=2.44 min=0.06
+consumer.audio.arrival.ms=n=399 p50=0.93 p95=1.92 p99=2.05 max=2.44 min=0.06
+consumer.audio.contiguous=yes
+consumer.audio.deadline_misses=0/599
+consumer.audio.gap_event_ns=0
+consumer.audio.gap_events=0
+consumer.audio.output_queue.admission_residence.ms=n=599 p50=0.01 p95=0.01 p99=0.01 max=0.01 min=0.00
+consumer.audio.output_queue.pending=0
+consumer.audio.output_queue.sampled_max_buffers=0
+consumer.audio.output_queue.unmatched=0
+consumer.audio.pts_jump_ns=0
+consumer.audio.pts_jumps=0
+consumer.audio.render.all.ms=n=599 p50=0.88 p95=1.82 p99=2.03 max=2.45 min=0.07
+consumer.audio.render.ms=n=399 p50=0.94 p95=1.93 p99=2.07 max=2.45 min=0.07
+consumer.audio.render_interval.ms=n=398 p50=10.00 p95=11.01 p99=11.47 max=11.56 min=7.98
+consumer.audio.render_jitter.p1_p99.ms=1.98
+consumer.av_offset.abs.ms=n=4 p50=3.77 p95=5.87 p99=5.87 max=5.87 min=2.16
+consumer.av_offset.ms=n=4 p50=3.77 p95=5.87 p99=5.87 max=5.87 min=2.16
+consumer.cpu.percent=5.23
+consumer.ended_monotonic_us=964938423305
+consumer.frames=180
+consumer.handles=1701..1701 min=1701 max=1701
+consumer.handles.slope.per_min=0.00
+consumer.mem.kb=94380..70012 min=70012 max=94380
+consumer.mem.kind=private
+consumer.mem.slope.kb_per_min=0.00
+consumer.memory=memory:D3D11Memory
+consumer.pid=23892
+consumer.queue.accounting=complete
+consumer.result=error: FrameLink producer failed: invalid input
+consumer.result.debug=audio peer closed before GDP EOS; %USERPROFILE%\dev\apichk\d14\src\gst\gstframelinkaudiosrc.cpp(67): readChunkImpl (): /GstPipeline:pipeline0/GstFrameLinkAvSrc:c/GstFrameLinkAudioSrc:audio/FlAudioReader:flaudioreader1
+consumer.result.source=/GstPipeline:pipeline0/GstFrameLinkAvSrc:c/GstFrameLinkAudioSrc:audio/FlAudioReader:flaudioreader1
+consumer.samples=287520
+consumer.scope=transport-consumer
+consumer.series.t_cpums_memkb_handles_threads=0.0:109:6532:271:12;1.1:1297:93572:2694:46;2.1:1703:94380:1701:46;3.2:1781:94380:1701:46;4.2:1844:70012:1701:46;5.2:1891:70012:1701:46;6.3:1922:70012:1701:46;6.6:1953:36404:1531:19;
+consumer.threads=46..46 min=46 max=46
+consumer.threads.slope.per_min=0.00
+consumer.video.arrival.all.ms=n=180 p50=3.98 p95=7.78 p99=8.91 max=8.94 min=2.09
+consumer.video.arrival.ms=n=120 p50=4.85 p95=7.95 p99=8.91 max=8.94 min=2.09
+consumer.video.callback_refcount_hist=0,0,0,180,0,0,0,0
+consumer.video.deadline_misses=0/180
+consumer.video.discont_after_first=0
+consumer.video.gap_event_ns=0
+consumer.video.gap_events=0
+consumer.video.output_queue.admission_residence.ms=n=180 p50=0.01 p95=0.01 p99=0.01 max=0.03 min=0.00
+consumer.video.output_queue.pending=0
+consumer.video.output_queue.sampled_max_buffers=0
+consumer.video.output_queue.unmatched=0
+consumer.video.render.all.ms=n=180 p50=4.02 p95=7.81 p99=8.95 max=8.98 min=2.12
+consumer.video.render.ms=n=120 p50=4.89 p95=7.98 p99=8.95 max=8.98 min=2.12
+consumer.video.render_interval.ms=n=119 p50=33.51 p95=35.50 p99=36.08 max=36.49 min=30.51
+consumer.video.render_jitter.p1_p99.ms=6.80
+exit=0/0
+expected.frames=360
+expected.samples=576000
+fault=audio-no-pts
+fault.bound_ms=2000
+fault.detection_ms=0.3
+fault.expect=explicit-failure
+fault.expected_consumer_error=error: FrameLink producer failed: invalid input
+fault.expected_message=PCM requires valid PTS, duration and TIME segment
+fault.frame=600
+fault.ms=0
+fault.pass=yes
+fault.recovery_limit_frames=2
+harness.malloc=default
+label=windows-native-nv12-4k30-audio-no-pts-1
+output.async=false
+output.queue_buffers=1
+output.sync=false
+playback.latency_ms=0
+producer.audio.push_burst.max=0
+producer.audio.push_interval.ms=n=399 p50=10.00 p95=11.00 p99=11.50 max=11.51 min=8.00
+producer.audio.push_lateness.ms=n=399 p50=0.87 p95=1.86 p99=1.99 max=2.40 min=0.00
+producer.cpu.percent=9.37
+producer.ended_monotonic_us=964938423106
+producer.fault.dropped_blocks=0
+producer.fault.dropped_samples=0
+producer.fault.elapsed_us=0
+producer.fault.executed=1
+producer.fault.gap_ns=-1
+producer.fault.start_monotonic_us=964938423025
+producer.handles=1673..1673 min=1673 max=1673
+producer.handles.slope.per_min=0.00
+producer.injection.elapsed_us=0
+producer.injection.executed=0
+producer.injection.frame=0
+producer.injection.requested_ms=0
+producer.injection.stage=none
+producer.injection.start_monotonic_us=0
+producer.mem.kb=147500..147500 min=147500 max=147500
+producer.mem.kind=private
+producer.mem.slope.kb_per_min=0.00
+producer.pid=25720
+producer.pushed.frames=180
+producer.pushed.samples=288000
+producer.result=error: PCM requires valid PTS, duration and TIME segment
+producer.result.debug=%USERPROFILE%\dev\apichk\d14\src\gst\gstframelinkaudio.cpp(29): reject (): /GstPipeline:pipeline0/GstFrameLinkAvSink:s/GstFrameLinkAudioSink:audio: FrameLink audio rejected before serialization
+producer.result.source=/GstPipeline:pipeline0/GstFrameLinkAvSink:s/GstFrameLinkAudioSink:audio
+producer.series.t_cpums_memkb_handles_threads=0.0:94:6680:236:12;1.1:1328:146532:2666:40;2.1:1859:147500:1673:40;3.2:1969:147500:1673:40;4.2:2062:147500:1673:40;5.2:2156:147500:1673:40;6.3:2250:147500:1673:40;6.4:2297:61284:1525:17;
+producer.threads=40..40 min=40 max=40
+producer.threads.slope.per_min=0.00
+producer.video.push_burst.max=0
+producer.video.push_interval.ms=n=120 p50=33.51 p95=34.01 p99=35.22 max=35.51 min=31.51
+producer.video.push_lateness.ms=n=120 p50=0.74 p95=1.53 p99=1.95 max=2.30 min=0.05
+seconds=12
+video.pool=2
+video.queue=1

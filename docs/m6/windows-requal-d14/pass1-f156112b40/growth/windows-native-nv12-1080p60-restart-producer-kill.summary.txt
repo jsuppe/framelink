@@ -1,0 +1,30 @@
+complete=no
+config=NV12 1920x1080@60 bin native fresh-device lifecycle restart-producer 100x5s
+cycle_fault=kill
+cycle_fault.at_ms=3000
+cycle_fault.bound_ms=2000
+cycle_fault.detection_ms=n=50 p50=11.90 p95=14.21 p99=15.15 max=15.15 min=10.69
+cycles=100
+cycles.ok=99/100
+expected.frames.per_cycle=300
+expected.samples.per_cycle=240000
+first_failure=cycle 28: long=EOS fresh=EOS exit=0
+harness.malloc=default
+label=windows-native-nv12-1080p60-restart-producer-kill
+long.exit=1
+long.handles=1527..1477
+long.handles.slope.per_cycle=-0.135
+long.mem.kb=48032..50896
+long.mem.slope.kb_per_cycle=30.80
+long.role=lifecycle-consumer
+long.series.result_frames_samples_memkb_handles_threads=EOS|300|240000|37924|1523|19;error: FrameLink peer closed or failed|153|121920|49944|1524|19;EOS|300|240000|38500|1527|19;error: FrameLink peer closed or failed|159|126720|48668|1527|19;EOS|300|240000|38828|1527|19;error: FrameLink peer closed or failed|158|126720|48032|1527|19;EOS|300|240000|38512|1526|19;error: FrameLink peer closed or failed|159|126720|44416|1486|18;EOS|300|240000|36528|1486|18;error: FrameLink peer closed or failed|158|126720|42852|1486|18;EOS|300|240000|36820|1486|18;error: FrameLink peer closed or failed|159|126720|46928|1486|18;EOS|300|240000|36568|1486|18;error: FrameLink peer closed or failed|159|126720|45852|1484|18;EOS|300|240000|36456|1484|18;error: FrameLink peer closed or failed|158|126720|42772|1484|18;EOS|300|240000|36748|1484|18;error: FrameLink peer closed or failed|159|126720|48152|1484|18;EOS|300|240000|36520|1484|18;error: FrameLink peer closed or failed|159|126720|46084|1484|18;EOS|300|240000|36540|1482|18;error: FrameLink peer closed or failed|159|126720|48060|1482|18;EOS|300|240000|38852|1482|18;error: FrameLink peer closed or failed|159|126720|48380|1482|18;EOS|300|240000|38832|1482|18;error: FrameLink peer closed or failed|159|126720|47796|1482|18;EOS|300|240000|38860|1482|18;error: FrameLink peer closed or failed|158|126720|47560|1482|18;EOS|298|240000|37820|1482|17;error: FrameLink peer closed or failed|159|126720|48496|1482|17;EOS|300|240000|37676|1480|15;error: FrameLink peer closed or failed|159|127200|47436|1480|15;EOS|300|240000|37796|1480|15;error: FrameLink peer closed or failed|152|121440|48004|1477|15;EOS|300|240000|38280|1480|15;error: FrameLink peer closed or failed|158|126240|47908|1480|15;EOS|300|240000|36404|1480|15;error: FrameLink peer closed or failed|158|126720|46480|1480|15;EOS|300|240000|36472|1480|15;error: FrameLink peer closed or failed|158|126720|46652|1480|15;EOS|300|240000|38256|1480|15;error: FrameLink peer closed or failed|158|126240|49560|1480|15;EOS|300|240000|39664|1480|15;error: FrameLink peer closed or failed|158|126720|51044|1480|15;EOS|300|240000|40292|1480|15;error: FrameLink peer closed or failed|159|126720|45144|1480|15;EOS|300|240000|38272|1478|14;error: FrameLink peer closed or failed|158|126720|44204|1478|14;EOS|300|240000|38756|1478|14;error: FrameLink peer closed or failed|159|127200|44500|1478|14;EOS|300|240000|38220|1478|14;error: FrameLink peer closed or failed|158|126240|47408|1478|14;EOS|300|240000|37732|1478|14;error: FrameLink peer closed or failed|158|126240|46384|1478|14;EOS|300|240000|36908|1478|14;error: FrameLink peer closed or failed|158|126240|44588|1478|14;EOS|300|240000|37476|1478|14;error: FrameLink peer closed or failed|158|126720|49248|1478|14;EOS|300|240000|38000|1478|14;error: FrameLink peer closed or failed|158|126720|45048|1478|14;EOS|300|240000|41480|1478|14;error: FrameLink peer closed or failed|158|126720|45980|1478|14;EOS|300|240000|42000|1478|14;error: FrameLink peer closed or failed|158|126720|47636|1478|14;EOS|300|240000|39248|1478|14;error: FrameLink peer closed or failed|158|126720|45124|1478|14;EOS|300|240000|38780|1478|14;error: FrameLink peer closed or failed|158|126240|47336|1478|14;EOS|300|240000|39372|1478|14;error: FrameLink peer closed or failed|158|126720|52180|1478|14;EOS|300|240000|39420|1478|14;error: FrameLink peer closed or failed|158|126240|48048|1478|14;EOS|300|240000|39676|1478|14;error: FrameLink peer closed or failed|159|126720|50048|1478|14;EOS|300|240000|38816|1478|14;error: FrameLink peer closed or failed|158|126720|50044|1478|14;EOS|300|240000|40688|1478|14;error: FrameLink peer closed or failed|156|125280|47492|1475|14;EOS|300|240000|40288|1478|14;error: FrameLink peer closed or failed|158|126240|47856|1478|14;EOS|300|240000|40956|1478|14;error: FrameLink peer closed or failed|159|127200|48944|1478|14;EOS|300|240000|40428|1478|14;error: FrameLink peer closed or failed|159|127200|47000|1478|14;EOS|300|240000|37944|1478|14;error: FrameLink peer closed or failed|158|126240|50908|1478|14;EOS|300|240000|39936|1478|14;error: FrameLink peer closed or failed|159|127200|47184|1478|14;EOS|300|240000|40568|1478|14;error: FrameLink peer closed or failed|159|126720|50288|1478|14;EOS|300|240000|39816|1464|10;error: FrameLink peer closed or failed|153|122880|46160|1477|14;EOS|300|240000|40092|1480|14;error: FrameLink peer closed or failed|158|126240|46000|1480|14;EOS|300|240000|39676|1480|14;error: FrameLink peer closed or failed|157|126240|46620|1480|14;EOS|300|240000|40204|1480|14;error: FrameLink peer closed or failed|157|125280|48456|1480|14;EOS|300|240000|38240|1480|14;error: FrameLink peer closed or failed|157|125280|50896|1477|14;
+long.threads=19..14
+long.threads.slope.per_cycle=-0.055
+output.async=false
+output.queue_buffers=1
+output.sync=false
+playback.latency_ms=0
+seconds=5
+video.pool=2
+video.queue=1
+wall.s=430.3

@@ -12,7 +12,8 @@
 #   rate-native the four native 1800 s cells (run_local_native_rate_cells.py)
 #   rate-cpu    the four shared-CPU 1800 s cells (fl_gst_av_bench --shared-cpu)
 #   faults      the declared fault set, 5 runs, on the 8 cells (run_cells.ps1)
-#   growth      100-cycle growth, native and shared CPU (3 restart kinds each)
+#   growth      100-cycle growth, native (device-owner profile, the supported
+#               one) and shared CPU (3 restart kinds each)
 #   devloss     decision 13: consumer TDR x3, producer TDR x3, forced TDR x3,
 #               physical loss x1 (dl-*.ps1, which take the mutex themselves)
 #   renderer    vkrender's Windows renderer evidence (d14-vkr.ps1)
@@ -109,7 +110,7 @@ try {
     } } }
   if ($phases -contains 'growth') { Locked {
     $s = "$out\growth"; if (Fresh $s) {
-      foreach ($m in @(@('native', @('--native', '--format', 'NV12')), @('shared-cpu', @('--shared-cpu', '--format', 'NV12')))) {
+      foreach ($m in @(@('native', @('--native', '--device-owner', '--format', 'NV12')), @('shared-cpu', @('--shared-cpu', '--format', 'NV12')))) {
         foreach ($k in @(@('restart-producer-kill', @('--restart', 'producer', '--cycle-fault', 'kill', '--cycle-fault-at-ms', '3000')), @('restart-consumer-kill', @('--restart', 'consumer', '--cycle-fault', 'kill', '--cycle-fault-at-ms', '3000')), @('restart-producer-malformed', @('--restart', 'producer', '--cycle-fault', 'malformed', '--cycle-fault-frame', '180')))) {
           $label = "windows-$($m[0])-nv12-1080p60-$($k[0])"
           & "$d\build\fl_gst_av_bench.exe" "$d\build\gstframelink.dll" --size 1920x1080 --fps 60 --pool 2 --video-queue 1 --output-queue-buffers 1 --latency-ms 0 --transport-only --no-output-preroll --seconds 5 --cycles 100 @($m[1]) @($k[1]) --out $s --label $label *> "$s\$label.stdout"

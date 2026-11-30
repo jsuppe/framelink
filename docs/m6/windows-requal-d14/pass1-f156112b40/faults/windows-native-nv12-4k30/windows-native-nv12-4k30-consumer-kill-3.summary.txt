@@ -1,0 +1,51 @@
+arrival.budget_ms=34
+complete=yes
+config=NV12 3840x2160@30 bin native 12s
+consumer.pid=13576
+exit=0/99
+expected.frames=360
+expected.samples=576000
+fault=consumer-kill
+fault.at_s=6
+fault.bound_ms=2000
+fault.detection_ms=28.0
+fault.pass=yes
+fault.survivor_error_stable=yes
+fault.survivor_result=error: FrameLink peer closed or failed
+harness.malloc=default
+label=windows-native-nv12-4k30-consumer-kill-3
+output.async=false
+output.queue_buffers=1
+output.sync=false
+playback.latency_ms=0
+producer.audio.push_burst.max=0
+producer.audio.push_interval.ms=n=363 p50=10.00 p95=11.00 p99=11.01 max=11.01 min=9.00
+producer.audio.push_lateness.ms=n=363 p50=0.71 p95=1.71 p99=1.71 max=1.71 min=0.01
+producer.cpu.percent=7.94
+producer.ended_monotonic_us=965121451693
+producer.handles=1673..1673 min=1673 max=1673
+producer.handles.slope.per_min=-0.00
+producer.injection.elapsed_us=0
+producer.injection.executed=0
+producer.injection.frame=0
+producer.injection.requested_ms=0
+producer.injection.stage=none
+producer.injection.start_monotonic_us=0
+producer.mem.kb=147672..147676 min=147672 max=147676
+producer.mem.kind=private
+producer.mem.slope.kb_per_min=-0.00
+producer.pid=41668
+producer.pushed.frames=169
+producer.pushed.samples=270240
+producer.result=error: FrameLink peer closed or failed
+producer.result.debug=FrameLink video channel lost; %USERPROFILE%\dev\apichk\d14\src\gst\gstframelink.cpp(696): sinkRenderImpl (): /GstPipeline:pipeline0/GstFrameLinkAvSink:s/GstFrameLinkSink:video: peer disconnected
+producer.result.source=/GstPipeline:pipeline0/GstFrameLinkAvSink:s/GstFrameLinkSink:video
+producer.series.t_cpums_memkb_handles_threads=0.0:109:6516:236:12;1.1:1266:146776:2666:40;2.1:1703:147672:1673:40;3.2:1781:147676:1673:40;4.2:1875:147676:1673:40;5.3:1953:147676:1673:40;6.0:2047:61564:1524:17;
+producer.threads=40..40 min=40 max=40
+producer.threads.slope.per_min=0.00
+producer.video.push_burst.max=0
+producer.video.push_interval.ms=n=109 p50=33.01 p95=34.01 p99=34.01 max=35.00 min=31.99
+producer.video.push_lateness.ms=n=109 p50=0.98 p95=1.43 p99=1.72 max=1.93 min=0.01
+seconds=12
+video.pool=2
+video.queue=1

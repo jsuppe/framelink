@@ -1,0 +1,29 @@
+2026-11-30T19:54:51.181Z framelink f156112b40aa60fb6c320d02c2894c8f26d924e0 vkrender 
+7cf02c921122d055b82f1398542f150dd93923c3
+cmd : CMake Deprecation Warning at build/_deps/volk-src/CMakeLists.txt:1 (cmake_minimum_required):
+At %USERPROFILE%\dev\apichk\d14\src\docs\m6\windows-requal-d14\d14-vkr.ps1:23 char:1
++ cmd /c "call `"$vs\VC\Auxiliary\Build\vcvars64.bat`" >nul && cd /d $r ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (CMake Deprecati...imum_required)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+CMake Error at cmake/FrameLinkDependency.cmake:21 (message):
+  FrameLink revision mismatch at
+  '%USERPROFILE%/dev/apichk/d14/vkr/vkrender/../framelink': expected
+  0d72a94b7fb0610bcaa284c0198314916b876862, found
+  'f156112b40aa60fb6c320d02c2894c8f26d924e0'.  Use a dedicated
+  checkout/worktree; do not reset another task's working tree.
+Call Stack (most recent call first):
+  CMakeLists.txt:198 (vkr_add_framelink)
+
+
+2026-11-30T19:55:28.151Z build exit 1
+2026-11-30T19:55:28.243Z missing build outputs

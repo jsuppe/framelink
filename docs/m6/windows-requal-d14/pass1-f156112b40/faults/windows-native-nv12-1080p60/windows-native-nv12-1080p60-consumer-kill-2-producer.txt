@@ -1,0 +1,27 @@
+audio.push_burst.max=0
+audio.push_interval.ms=n=364 p50=10.00 p95=11.00 p99=11.01 max=11.08 min=8.99
+audio.push_lateness.ms=n=364 p50=0.84 p95=1.86 p99=1.96 max=1.96 min=0.00
+cpu.percent=4.47
+ended_monotonic_us=963358059381
+handles=1673..1673 min=1673 max=1673
+handles.slope.per_min=0.00
+injection.elapsed_us=0
+injection.executed=0
+injection.frame=0
+injection.requested_ms=0
+injection.stage=none
+injection.start_monotonic_us=0
+mem.kb=93928..93928 min=93928 max=93928
+mem.kind=private
+mem.slope.kb_per_min=0.00
+pushed.frames=338
+pushed.samples=270720
+result=error: FrameLink peer closed or failed
+result.debug=required session tracks not ready or cancelled; %USERPROFILE%\dev\apichk\d14\src\gst\gstframelinkaudio.cpp(35): rejectSession (): /GstPipeline:pipeline0/GstFrameLinkAvSink:s/GstFrameLinkAudioSink:audio: FrameLink audio session ended
+result.source=/GstPipeline:pipeline0/GstFrameLinkAvSink:s/GstFrameLinkAudioSink:audio
+series.t_cpums_memkb_handles_threads=0.0:156:6548:244:12;1.1:1375:93224:2666:40;2.1:1875:93928:1673:40;3.2:1953:93928:1673:40;4.2:1984:93928:1673:40;5.3:2016:93928:1673:40;6.0:2078:47660:1525:17;
+threads=40..40 min=40 max=40
+threads.slope.per_min=0.00
+video.push_burst.max=0
+video.push_interval.ms=n=218 p50=17.00 p95=18.00 p99=18.01 max=18.07 min=15.00
+video.push_lateness.ms=n=218 p50=0.68 p95=1.79 p99=1.87 max=1.95 min=0.01

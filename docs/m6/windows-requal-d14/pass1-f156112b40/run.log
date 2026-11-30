@@ -1,0 +1,74 @@
+2026-11-30T13:33:49.947Z start: revision f156112b40 vkrender 7cf02c9211 phases host,build,suite,rate-native,rate-cpu,faults,growth,devloss,renderer; session hold returned 2147483648
+2026-11-30T13:33:51.664Z defender scheduled scan task: Ready -> Disabled; real-time protection True
+2026-11-30T13:34:01.695Z start display requests: [PROCESS] \Device\HarddiskVolume3\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+2026-11-30T13:34:02.634Z host recorded
+2026-11-30T13:34:09.167Z revision f156112b40aa60fb6c320d02c2894c8f26d924e0
+2026-11-30T13:34:44.496Z build exit 0
+2026-11-30T13:34:47.467Z exports: exports match windows.txt: framelink.dll (89), framelink_gst_session.dll (50), gstframelink.dll (2)
+2026-11-30T13:47:16.013Z suite: 119/200 Test #119: vulkan_nv12-slots .........................***Skipped   0.33 sec
+2026-11-30T13:47:16.015Z suite: 100% tests passed, 0 tests failed out of 200
+2026-11-30T13:47:16.032Z rate-native display requests: [PROCESS] \Device\HarddiskVolume3\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+2026-11-30T13:47:23.641Z rate-native: PASS bgra1080p60 5s off arrival p99/max 5.89/5.91 ms
+2026-11-30T13:47:30.984Z rate-native: PASS bgra1080p60 5s trace arrival p99/max 5.89/5.90 ms
+2026-11-30T13:52:19.737Z rate-native:   worst stage: receiver.complete 76.081 ms at frame 17175 (limit 7.57 ms)
+2026-11-30T13:52:19.738Z rate-native: FAIL bgra1080p60 1800s off harness exit 1
+2026-11-30T13:52:26.946Z rate-native: PASS nv12-1080p60 5s off arrival p99/max 5.20/5.20 ms
+2026-11-30T13:52:34.262Z rate-native: PASS nv12-1080p60 5s trace arrival p99/max 5.29/5.42 ms
+2026-11-30T14:22:45.243Z rate-native: PASS nv12-1080p60 1800s off arrival p99/max 5.36/14.28 ms
+2026-11-30T14:22:52.830Z rate-native: PASS bgra4k30 5s off arrival p99/max 11.34/11.40 ms
+2026-11-30T14:23:00.273Z rate-native: PASS bgra4k30 5s trace arrival p99/max 11.40/11.40 ms
+2026-11-30T14:53:08.227Z rate-native: PASS bgra4k30 1800s off arrival p99/max 11.31/27.53 ms
+2026-11-30T14:53:15.559Z rate-native: PASS nv12-4k30 5s off arrival p99/max 8.91/8.91 ms
+2026-11-30T14:53:22.890Z rate-native: PASS nv12-4k30 5s trace arrival p99/max 8.85/8.87 ms
+2026-11-30T15:23:30.826Z rate-native: PASS nv12-4k30 1800s off arrival p99/max 9.02/17.18 ms
+2026-11-30T15:23:30.828Z rate-native: NOT ALL PASS
+2026-11-30T15:23:30.845Z rate-native exit 1
+2026-11-30T15:23:30.858Z rate-native end display requests: [PROCESS] \Device\HarddiskVolume3\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+2026-11-30T15:23:30.882Z rate-cpu display requests: [PROCESS] \Device\HarddiskVolume3\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+2026-11-30T15:53:32.078Z rate-cpu shared-cpu-bgra-1920x1080-60 exit 0 complete=yes consumer.audio.deadline_misses=0/180000 consumer.mem.slope.kb_per_min=-0.55 consumer.video.deadline_misses=0/108000
+2026-11-30T16:23:33.273Z rate-cpu shared-cpu-nv12-1920x1080-60 exit 0 complete=yes consumer.audio.deadline_misses=0/180000 consumer.mem.slope.kb_per_min=7.35 consumer.video.deadline_misses=0/108000
+2026-11-30T16:53:34.334Z rate-cpu shared-cpu-bgra-3840x2160-30 exit 0 complete=yes consumer.audio.deadline_misses=0/180000 consumer.mem.slope.kb_per_min=2.22 consumer.video.deadline_misses=0/54000
+2026-11-30T17:23:35.340Z rate-cpu shared-cpu-nv12-3840x2160-30 exit 0 complete=yes consumer.audio.deadline_misses=0/180000 consumer.mem.slope.kb_per_min=6.28 consumer.video.deadline_misses=0/54000
+2026-11-30T17:23:35.351Z rate-cpu end display requests: [PROCESS] \Device\HarddiskVolume3\Windows\System32\WindowsPowerShell\v1.0\powershell.exe | [PROCESS] \Device\HarddiskVolume3\Program Files\NVIDIA Corporation\SDK Manager\NvSDKManagerGUI.exe | Electron
+2026-11-30T17:36:57.001Z faults windows-native-bgra-1080p60 pass 70/75
+2026-11-30T17:36:57.017Z   faults: windows-native-bgra-1080p60-burst200-1 rc=1 fault.pass=no
+2026-11-30T17:36:57.018Z   faults: windows-native-bgra-1080p60-burst200-2 rc=1 fault.pass=no
+2026-11-30T17:36:57.019Z   faults: windows-native-bgra-1080p60-burst200-3 rc=1 fault.pass=no
+2026-11-30T17:36:57.021Z   faults: windows-native-bgra-1080p60-burst200-4 rc=1 fault.pass=no
+2026-11-30T17:36:57.022Z   faults: windows-native-bgra-1080p60-burst200-5 rc=1 fault.pass=no
+2026-11-30T17:50:18.593Z faults windows-native-nv12-1080p60 pass 70/75
+2026-11-30T17:50:18.595Z   faults: windows-native-nv12-1080p60-burst200-1 rc=1 fault.pass=no
+2026-11-30T17:50:18.596Z   faults: windows-native-nv12-1080p60-burst200-2 rc=1 fault.pass=no
+2026-11-30T17:50:18.598Z   faults: windows-native-nv12-1080p60-burst200-3 rc=1 fault.pass=no
+2026-11-30T17:50:18.599Z   faults: windows-native-nv12-1080p60-burst200-4 rc=1 fault.pass=no
+2026-11-30T17:50:18.600Z   faults: windows-native-nv12-1080p60-burst200-5 rc=1 fault.pass=no
+2026-11-30T18:03:40.091Z faults windows-native-bgra-4k30 pass 70/75
+2026-11-30T18:03:40.093Z   faults: windows-native-bgra-4k30-burst200-1 rc=1 fault.pass=no
+2026-11-30T18:03:40.094Z   faults: windows-native-bgra-4k30-burst200-2 rc=1 fault.pass=no
+2026-11-30T18:03:40.095Z   faults: windows-native-bgra-4k30-burst200-3 rc=1 fault.pass=no
+2026-11-30T18:03:40.097Z   faults: windows-native-bgra-4k30-burst200-4 rc=1 fault.pass=no
+2026-11-30T18:03:40.098Z   faults: windows-native-bgra-4k30-burst200-5 rc=1 fault.pass=no
+2026-11-30T18:17:01.689Z faults windows-native-nv12-4k30 pass 70/75
+2026-11-30T18:17:01.690Z   faults: windows-native-nv12-4k30-burst200-1 rc=1 fault.pass=no
+2026-11-30T18:17:01.691Z   faults: windows-native-nv12-4k30-burst200-2 rc=1 fault.pass=no
+2026-11-30T18:17:01.693Z   faults: windows-native-nv12-4k30-burst200-3 rc=1 fault.pass=no
+2026-11-30T18:17:01.695Z   faults: windows-native-nv12-4k30-burst200-4 rc=1 fault.pass=no
+2026-11-30T18:17:01.696Z   faults: windows-native-nv12-4k30-burst200-5 rc=1 fault.pass=no
+2026-11-30T18:28:44.077Z faults windows-shared-cpu-bgra-1080p60 pass 70/70
+2026-11-30T18:40:26.423Z faults windows-shared-cpu-nv12-1080p60 pass 70/70
+2026-11-30T18:52:07.846Z faults windows-shared-cpu-bgra-4k30 pass 70/70
+2026-11-30T19:03:49.163Z faults windows-shared-cpu-nv12-4k30 pass 70/70
+2026-11-30T19:11:00.206Z growth windows-native-nv12-1080p60-restart-producer-kill exit 1 : windows-native-nv12-1080p60-restart-producer-kill.summary.txt: FAIL incomplete: cycle 28: long=EOS fresh=EOS exit=0 | cycles 99/100 | mem 30.80 KB/cycle | handles -0.135 | threads -0.055 | detect n=50 p50=11.90 p95=14.21 p99=15.15 max=15.15 min=10.69
+2026-11-30T19:18:09.640Z growth windows-native-nv12-1080p60-restart-consumer-kill exit 1 : windows-native-nv12-1080p60-restart-consumer-kill.summary.txt: FAIL long.mem.slope.kb_per_cycle=17.7 > 16.0 | cycles 100/100 | mem 17.70 KB/cycle | handles -0.128 | threads -0.053 | detect n=50 p50=16.07 p95=20.10 p99=22.08 max=22.08 min=12.08
+2026-11-30T19:25:40.256Z growth windows-native-nv12-1080p60-restart-producer-malformed exit 1 : windows-native-nv12-1080p60-restart-producer-malformed.summary.txt: FAIL long.mem.slope.kb_per_cycle=44.27 > 16.0 | cycles 100/100 | mem 44.27 KB/cycle | handles -0.160 | threads -0.054 | detect n=50 p50=0.26 p95=0.28 p99=0.28 max=0.28 min=0.24
+2026-11-30T19:32:29.090Z growth windows-shared-cpu-nv12-1080p60-restart-producer-kill exit 0 : windows-shared-cpu-nv12-1080p60-restart-producer-kill.summary.txt: PASS | cycles 100/100 | mem -2.76 KB/cycle | handles -0.196 | threads -0.074 | detect n=50 p50=2.15 p95=2.25 p99=2.33 max=2.33 min=1.96
+2026-11-30T19:39:17.148Z growth windows-shared-cpu-nv12-1080p60-restart-consumer-kill exit 0 : windows-shared-cpu-nv12-1080p60-restart-consumer-kill.summary.txt: PASS | cycles 100/100 | mem -1.40 KB/cycle | handles -0.161 | threads -0.065 | detect n=50 p50=7.10 p95=8.09 p99=10.10 max=10.10 min=5.10
+2026-11-30T19:46:12.089Z growth windows-shared-cpu-nv12-1080p60-restart-producer-malformed exit 0 : windows-shared-cpu-nv12-1080p60-restart-producer-malformed.summary.txt: PASS | cycles 100/100 | mem -2.73 KB/cycle | handles -0.180 | threads -0.075 | detect n=50 p50=0.27 p95=0.33 p99=0.37 max=0.37 min=0.24
+2026-11-30T19:48:24.632Z devloss dl-tdr done; run 2 exit 0, 9.1 s / run 3 : hang: fresh run afterwards exit 0 / run 3 : GPU timeout reset in the consumer's read: FL_DEVICE_LOST, terminal; a fresh run afterwards passed / run 3 exit 0, 9.1 s
+2026-11-30T19:50:46.655Z devloss dl-producer-tdr done; passed / run 2 recovery exit 0 / passed / run 3 recovery exit 0
+2026-11-30T19:52:36.077Z devloss dl-forcetdr done; passed / run 2 recovery exit 0 / passed / run 3 recovery exit 0
+2026-11-30T19:54:11.368Z devloss dl-adapter done; passed / run 1 recovery exit 0
+2026-11-30T19:55:28.246Z renderer done; 2026-11-30T19:55:28.151Z build exit 1
+2026-11-30T19:55:28.891Z defender scheduled scan task restored: Ready
+2026-11-30T19:55:28.901Z end display requests: [PROCESS] \Device\HarddiskVolume3\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+2026-11-30T19:55:28.903Z done
