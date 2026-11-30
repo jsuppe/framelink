@@ -164,3 +164,15 @@ Options not chosen: one representative cell per platform, memory path and format
 **B1 run (2026-11-30, [record](fault-coverage/remaining-cells/b1-f1c78089/README.md)).** Copy-out outcomes redeclared from one pilot each (a 200 ms stall is now a counted drop). Linux GPU-staged 70/70 and 70/70; Android CPU 1080p60 68/70, 4K30 57/70. Recovery is within its limits everywhere (5 ms bursts recover in 0 frames, against 97–359 before). The 4K30 failures are each one counted drop, because a 4K copy-out outlasts the 5 ms `buffer-wait-ms`. **Jon:** recorded as a 4K limit of the Android CPU receiver; not chosen: a longer wait on the copy-out path, or declaring absorbed-or-counted-drop. The two 1080p60 failures stand.
 
 Not chosen: an Android budget at about 2x (A2); the copy work alone (A1 without A3); one frame of latency on the copy-out path (B2); recovery judged against the path's own steady state (B3); dropping 4K30 from the Android CPU receiver (B4).
+
+### Decision 14: the Windows requalification (2026-11-30)
+
+Windows has been frozen at `060c54e4` since 2026-11-17; decisions 8–10, 12, 13, 15 and 16 changed code that Windows builds, each marked for requalification here ([brief](https://claude.ai/artifact/3hqeSDgniice5iRzW3xutb)). Jon chose **S1, H1, F1**, with the Windows host free now:
+
+| Question | Choice | What it means |
+|---|---|---|
+| Scope | **S1** | Everything once, on the final revision: the full suite; the 1800 s native and shared-CPU cells (BGRA and NV12, 1080p60 and 4K30); the full fault campaign (8 cells, the declared set, 5 runs each) and 100-cycle growth per memory path; the decision 13 device-loss cases including one physical loss; vkrender's Windows renderer evidence. Failures stand; none is replaced by a repeat. |
+| Host conditions | **H1** | Display held on (runs in the interactive session through a scheduled task), Defender's scheduled scan disabled for the run window and re-enabled after (real-time protection stays on), no foreground load; the conditions are recorded, and a failure under them stands. The display-power limit stays documented for users. |
+| API freeze | **F1** | Record the API changes in `API_FREEZE_CANDIDATE.md`, then tag `m6-windows-api-freeze-2` on the revision that passes. The 2026-11-17 tag stays as history. |
+
+Not chosen: only what changed, keeping the 11-17 rate and renderer results (S2); 3 runs per rate cell (S3); the host as found (H2) or both (H3); freezing before the runs (F2).
