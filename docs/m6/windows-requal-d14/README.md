@@ -26,3 +26,15 @@ Evidence: [`pass1-f156112b40/`](pass1-f156112b40/) (summaries and logs; `raw-sha
 3. **BGRA 1080p60's 76 ms stall** is not attributed: no system, Defender or firewall event near 13:52 UTC.
 4. **The renderer needs vkrender's pin moved** to the revision under test (a pin bump on the PR #25 branch, per decision 12's convention).
 5. **Test listeners on all interfaces** caused the firewall prompts; `ba139c13` makes them loopback only (test-only).
+
+### Fix checks between passes (not requalification results)
+
+[`d14-fixcheck.ps1`](d14-fixcheck.ps1): build a revision, run the declared fault set on the native BGRA and NV12 1080p60 cells, then the suite. Logs: [`fixchecks/`](fixchecks/).
+
+| Revision | Change | Native BGRA 1080p60 | Native NV12 1080p60 | Suite |
+|---|---|---|---|---|
+| `ba139c13` | credit pause 0.5 ms (high-resolution timer); loopback test listeners | not run: build failed (an include in a non-Windows block) | — | — |
+| `555957d120` | the include moved | 69/75 (burst200 5/5 failed, 3 counted drops; one stall5 failed, 1 counted drop) | 70/75 (burst200 5/5 failed) | 200/200 |
+| `1e4e50a4a0` | precise deadline (`steady_clock`) in both acquire loops | **74/75** (burst200 1/5 failed: 1 counted drop, 719/720, recovery 14 of 15) | **75/75** | 200/200 |
+
+The `Sleep(1)` explanation of finding 1 was wrong or incomplete: the 0.5 ms pause alone changed nothing. The deadline was the cause of most of it: `flAcquireBuffer` and `flAcquireFrame` measured it with `GetTickCount`, which advances in timer ticks (about 15.6 ms); with producer credit the producer loops in short pauses and re-reads it each time, so a tick boundary could end a 5 ms wait after a millisecond or two. A residual (1 burst in 10 here) is not explained. Linux 206/206 and Android 153/155 (2 skips) at `555957d120`; the later change is Windows-only. Jon chose to run pass 2 without tracing the residual first.
