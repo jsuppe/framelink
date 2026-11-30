@@ -407,7 +407,8 @@ bool ensureCreditBlock(flChannel* ch) {
     return true;
 }
 bool publishCredit(flChannel* ch, const fl::FrameTakenMsg& m) {
-    if (!ch->creditView) return true;
+    // Created on first use, so a depth published before the first handover is kept.
+    if (!ensureCreditBlock(ch)) return false;
     ch->creditView->depth.store(m.depth, std::memory_order_release);
     ch->creditView->taken.store(m.takenValue, std::memory_order_release);
     return true;
