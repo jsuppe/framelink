@@ -1,0 +1,14 @@
+import default (path combined), 3840x2160 pool 4, 2 slots imported: FAIL, 15 bad frames of 30
+frame  1 slot 1: BAD luma 144/144 chroma 64/144 zero 80
+frame  3 slot 1: BAD luma 144/144 chroma 64/144 zero 80
+frame  5 slot 1: BAD luma 144/144 chroma 64/144 zero 80
+import default (path combined), 3840x2160 pool 7, 5 slots imported: FAIL, 12 bad frames of 30
+frame  1 slot 1: BAD luma 144/144 chroma 64/144 zero 80
+frame  2 slot 2: BAD luma 144/144 chroma 0/144 zero 144
+frame  6 slot 1: BAD luma 144/144 chroma 64/144 zero 80
+import planes (path per-plane), 3840x2160 pool 4, 2 slots imported: PASS, 0 bad frames of 30
+import planes (path per-plane), 3840x2160 pool 7, 5 slots imported: PASS, 0 bad frames of 30
+import combined (path combined), 3840x2160 pool 7, 5 slots imported: FAIL, 17 bad frames of 42 | bad slots: 1: 2: 
+import default (path combined), 1920x1080 pool 7, 5 slots imported: PASS, 0 bad frames of 42 | bad slots: 
+import planes (path per-plane), 1920x1080 pool 7, 5 slots imported: PASS, 0 bad frames of 42 | bad slots: 
+import default (path combined), 3840x2160 pool 16, 14 slots imported: FAIL, 6 bad frames of 42 | bad slots: 1: 2: 

@@ -1,39 +1,47 @@
 # NV12 chroma reading zeros through a kept Vulkan import (NVIDIA Linux) — 2026-11-30
 
-The M6 roadmap's "NV12 per-plane chroma check". The 6a record ([renderer-identity-6a](../renderer-identity-6a/README.md)) and decision 11 found that at NV12 4K30 a long-lived Vulkan import of a FrameLink ring slot read the chroma plane as zeros past its first 64 KiB in the first frames, while the CPU and a fresh import read it correctly. They attributed this to the **per-plane** import, whose chroma image binds at an offset and so cannot be dedicated, and `framelink_vulkan.h` and [VULKAN.md](../../VULKAN.md) carry that as a known limit with the advice to re-import per-plane NV12 each frame. This check tested that attribution. Host: RTX 3090, driver 580.178.04 (`gpu.txt`); revision `e4d3f9e3`. **Diagnostic only; no product change.**
+The M6 roadmap's "NV12 per-plane chroma check". The 6a record ([renderer-identity-6a](../renderer-identity-6a/README.md)) and decision 11 found that at NV12 4K30 a long-lived Vulkan import of a FrameLink ring slot read the chroma plane as zeros past its first 64 KiB, while the CPU and a fresh import read it correctly. They attributed this to the **per-plane** import, whose chroma image binds at an offset and so cannot be dedicated; `framelink_vulkan.h` and [VULKAN.md](../../VULKAN.md) carry it as a known limit with the advice to re-import per-plane NV12 each frame. Jon chose to investigate the trigger. Host: RTX 3090, driver 580.178.04 (`gpu.txt`); revision `e4d3f9e3`. **Diagnostic only; no product change.**
 
-## Two programs
+## Result
 
-- **[`nv12_import_repro.cpp`](nv12_import_repro.cpp)**, no FrameLink: linear GBM NV12 buffers as FrameLink's `FL_MAP_CPU` rings allocate them (GBM refuses `RENDERING | LINEAR` for NV12, so linear only, as FrameLink falls back to), written on the CPU, imported once and kept, then read back on the GPU each round (a grid of luma and chroma texels, including chroma rows past the first 64 KiB). Three imports:
-  - `per-plane`: FrameLink's `FL_VK_IMPORT_PLANES` path (R8 luma dedicated at offset 0; R8G8 chroma as a second, non-dedicated import of the same buffer, bound at the chroma offset);
-  - `combined`: one `G8_B8R8_2PLANE_420` image over the buffer, dedicated (FrameLink's default when the driver can import it, which it can here);
-  - `separate`: luma and chroma in two buffers, each dedicated at offset 0.
-  On a bad read it also checks the chroma on the CPU and through a fresh import.
-- **[`fl_nv12_import_probe.cpp`](fl_nv12_import_probe.cpp)**, through FrameLink: an `FL_MAP_CPU | FL_VULKAN_IMPORT` NV12 channel, a producer writing luma and chroma with `flImageMapPlanes`, a consumer keeping one `flVkImportImage` import per slot with the relay harness's settings (`TRANSFER_SRC`, `FL_VK_IMPORT_NO_VIEW`), and the same readback every frame. Default, `FL_VK_IMPORT_PLANES` and `FL_VK_IMPORT_COMBINED`.
+**On this driver, `flVkImportImage`'s default NV12 import reads wrong chroma at 4K in the second and third slots a device imports, on every frame, and the per-plane import does not.** The default takes the combined path (one dedicated `G8_B8R8_2PLANE_420` image), because the driver can import linear NV12 that way. In each Vulkan device:
 
-Build: `g++ -O1 -std=c++17 nv12_import_repro.cpp -I/usr/include/libdrm -lgbm -lvulkan`; the probe also `-Iinclude -lframelink`. Hashes: `binaries.sha256`.
+| Import, in the order made | Chroma read through the kept import |
+|---|---|
+| 1st | correct |
+| 2nd | correct in its first rows, zeros below (64 of 144 sampled texels right, 80 zero) |
+| 3rd | all zeros |
+| 4th and later | correct |
 
-## Results
+The CPU holds the right chroma, and a fresh import made later (the 4th or later in the device) reads it correctly; a fresh import made as the 3rd reads zeros. Luma is always correct. 1080p is not affected. The per-plane import (`FL_VK_IMPORT_PLANES`) and two separate buffers read correctly in every case.
 
-**Standalone** (`standalone-first.log`, `nv12-repro-matrix.log`, `nv12-repro-lazy.log`, `nv12-repro-flags.log`, `nv12-repro-wide.log`):
+The relay harness that saw the zeros in decision 11 and 6a imports with `TRANSFER_SRC` and default flags, which on this driver is the combined path. **The earlier attribution to the per-plane import was wrong**; the 6a record carries a correction.
 
-| Import | 1080p, 2 and 7 buffers | 4K, 2, 4, 7 and 14 buffers |
-|---|---|---|
-| per-plane | pass | pass |
-| separate | pass | pass |
-| combined (dedicated) | pass | **fail, every run and round**: buffer 1 reads chroma zeros below its first rows (64/144 texels right, 80 zero), buffer 2 reads all chroma zeros; buffer 0 and buffers 3–13 are right; luma always right |
+## Programs
 
-The combined failure is the same with the buffers filled before or after import, imported up front or each just before its first read, and with sampled or transfer-only usage. On every bad read the CPU holds the right chroma (144/144) and a fresh import of the same buffer reads it right (144/144) (`standalone-cpu-and-fresh.log`). The kept import stays wrong in every later round.
+- **[`fl_nv12_import_probe.cpp`](fl_nv12_import_probe.cpp)**, through FrameLink: an `FL_MAP_CPU | FL_VULKAN_IMPORT` NV12 channel; a producer writing luma and chroma with `flImageMapPlanes`, in batches of pool − 2 frames that stay unread so they land in distinct slots; a consumer keeping one `flVkImportImage` import per slot with the relay harness's settings (`TRANSFER_SRC`, `FL_VK_IMPORT_NO_VIEW`), reading back a grid of luma and chroma texels (including chroma rows past the first 64 KiB) every frame.
+- **[`nv12_import_repro.cpp`](nv12_import_repro.cpp)**, without FrameLink by default: linear GBM NV12 buffers as FrameLink allocates them, imported and kept, read back each round; `per-plane`, `combined` and `separate` (two buffers) imports. Options isolate each difference from the probe: `--reverse`, `--nondedicated`, `--dummy K`, `--lazy`, `--interleave`, `--release`, `--legacy` (no synchronization2), `--transfer-only`, `--plane-barrier`, and, built with `-DWITH_FRAMELINK`, `--framelink-ring` (FrameLink-allocated slots), `--fl-extensions` and `--fl-import` (FrameLink's own `flVkImportImage`). On a bad read it checks the CPU and a fresh import.
 
-**Through FrameLink** (`nv12-fl-probe.log`, `nv12-fl-probe-wide.log`): every case correct. 4K and 1080p, pool 4, 24 frames; 4K with pools 2, 4 and 7, 120 frames, default (which takes the combined path) and per-plane.
+Build: `g++ -O1 -std=c++17 nv12_import_repro.cpp -I/usr/include/libdrm -lgbm -lvulkan` (add `-DWITH_FRAMELINK -Iinclude -lframelink` for the FrameLink options); the probe `-Iinclude -lframelink -lvulkan`. Hashes: `binaries.sha256`.
 
-## Findings
+## Evidence
 
-1. **The zeros are a combined-import effect, not a per-plane one.** Without FrameLink, a kept dedicated `G8_B8R8_2PLANE_420` import of linear NV12 at 4K reads chroma zeros past its first rows for two buffers of each set, with the same signature as 6a and decision 11: the storage is right, a fresh import is right, the kept import stays wrong. The per-plane import, and two separate buffers, read correctly in every case.
-2. **The earlier attribution was wrong.** The relay harness that saw the zeros imports with `TRANSFER_SRC` and default flags; on this driver that is the combined path (the FrameLink probe with the same settings reports "path combined"). The 6a record, VULKAN.md and the `framelink_vulkan.h` comment name the per-plane import instead. The 6a record carries a correction; the guidance in VULKAN.md and `framelink_vulkan.h` (which tells applications to re-import per-plane NV12) goes to Jon, because what it should advise is a choice.
-3. **FrameLink's own ring did not show it** in 15 probe runs (in one process), so the trigger that made the relay's ring hit it in its first frames, and these two standalone buffers hit it permanently, is not established. Where it applied it was the combined import, which FrameLink chooses by default for NV12.
+**Through FrameLink** (`nv12-fl-probe-slots.log`, 4K unless stated):
+
+| Import | Pool | Slots imported | Result |
+|---|---|---|---|
+| default (combined) | 4 | 2 | **15/30 frames bad** (slot 1) |
+| default (combined) | 7 | 5 | **12/30 bad** (slots 1 and 2) |
+| `FL_VK_IMPORT_COMBINED` | 7 | 5 | **17/42 bad** (slots 1 and 2) |
+| default (combined) | 16 | 14 | **6/42 bad** (slots 1 and 2) |
+| `FL_VK_IMPORT_PLANES` | 4, 7 | 2, 5 | pass |
+| default and planes, 1080p | 7 | 5 | pass |
+
+**Without FrameLink** (`standalone-first.log`, `nv12-repro-*.log`, `nv12-trigger-*.log`): the combined import fails the same way at 4K with 2 to 14 buffers and passes at 1080p; per-plane and separate pass everywhere. The failing imports follow import order, not allocation (`--reverse`: the 2nd and 3rd imported buffers fail; `--dummy`: unchanged). Not the cause: dedicated versus not, write before or after import, all imports up front versus each before its first read, interleaved write–import–read, release barriers, legacy barriers without synchronization2, transfer-only usage, the barrier's aspect, FrameLink-allocated buffers, FrameLink's device extensions, or FrameLink's own `flVkImportImage` (all still fail).
+
+**Correction to this record's first version** (`1c51fae3`): it reported FrameLink's own ring reading correctly in 15 probe runs. That probe produced and consumed one frame at a time, so every frame reused slot 0 and only one import was ever made (`nv12-fl-probe.log`, `nv12-fl-probe-wide.log`). Those runs say nothing about later imports.
 
 ## Not established
 
-- Why the combined import goes wrong, why for those buffers, and why FrameLink's ring (in one process) avoided it while the relay's did not.
-- Whether other drivers or GPUs do this.
+- Why the driver's 2nd and 3rd combined NV12 imports in a device read this way, and why from 4K; whether the boundary is the chroma plane's size or offset.
+- Other drivers and GPUs; Android and Windows do not use this path (Windows refuses NV12 for Vulkan; Android imports NV12 as an external format).

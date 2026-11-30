@@ -2,7 +2,10 @@
 // a producer that writes luma and chroma on the CPU (flImageMapPlanes), and a
 // consumer that keeps one flVkImportImage import per slot (as the relay
 // harness's keep-import mode did) and copies a grid of luma and chroma texels
-// back on the GPU each frame.
+// back on the GPU each frame. Frames are produced in batches of pool - 2 that
+// stay unread (receive queue pool - 2) before they are consumed, so the
+// producer writes into distinct slots; produced one at a time, every frame
+// reused slot 0 and only one import was ever made (the first version did that).
 //
 //   fl_nv12_import_probe --import default|planes|combined [--size WxH] [--pool N] [--frames F]
 //
@@ -74,9 +77,12 @@ int main(int argc, char** argv) {
     VkDeviceMemory rbm; CHECK(vkAllocateMemory(dev, &rba, nullptr, &rbm) == VK_SUCCESS); CHECK(vkBindBufferMemory(dev, rb, rbm, 0) == VK_SUCCESS);
     uint8_t* rbp; CHECK(vkMapMemory(dev, rbm, 0, VK_WHOLE_SIZE, 0, (void**)&rbp) == VK_SUCCESS);
 
+    const uint32_t batch = pool > 3 ? pool - 2 : 1;
+    if (batch > 1) CHECK(flSetReceiveQueue(consumer, batch) == FL_OK);
     std::map<uint32_t, flVkImage> imports;
     int bad = 0; std::string path;
-    for (uint64_t f = 0; f < frames; ++f) {
+    for (uint64_t first = 0; first < frames; first += batch) {
+    for (uint64_t f = first; f < first + batch && f < frames; ++f) {
         // Produce frame f: every luma byte lumaFor(f), every chroma pair (uFor, vFor).
         flBuffer b{}; CHECK(flAcquireBuffer(producer, &b, 2000) == FL_OK);
         flMappedImage view{}; CHECK(flImageMapPlanes(b.image, &view) == FL_OK && view.planes == 2);
@@ -84,7 +90,9 @@ int main(int argc, char** argv) {
         for (uint32_t y = 0; y < H / 2; ++y) { uint8_t* row = (uint8_t*)view.plane[1].pixels + size_t(y) * view.plane[1].stride; for (uint32_t x = 0; x < W / 2; ++x) { row[2 * x] = uFor(f); row[2 * x + 1] = vFor(f); } }
         flImageUnmap(b.image);
         CHECK(flSubmit(producer, &b, int64_t(f)) == FL_OK);
-
+    }
+    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    for (uint64_t f = first; f < first + batch && f < frames; ++f) {
         flFrame fr{}; CHECK(flAcquireFrame(consumer, &fr, 2000) == FL_OK && fr.ptsNs == int64_t(f));
         auto it = imports.find(fr.slot);
         if (it == imports.end()) {
@@ -126,7 +134,8 @@ int main(int argc, char** argv) {
         printf("\n");
         CHECK(flRelease(consumer, &fr) == FL_OK);
     }
-    printf("import %s (path %s), %ux%u pool %u: %s, %d bad frames of %u\n", mode.c_str(), path.c_str(), W, H, pool, bad ? "FAIL" : "PASS", bad, frames);
+    }
+    printf("import %s (path %s), %ux%u pool %u, %zu slots imported: %s, %d bad frames of %u\n", mode.c_str(), path.c_str(), W, H, pool, imports.size(), bad ? "FAIL" : "PASS", bad, frames);
     for (auto& kv : imports) flVkDestroyImage(&vk, &kv.second);
     flClose(producer); flClose(consumer);
     return bad ? 3 : 0;

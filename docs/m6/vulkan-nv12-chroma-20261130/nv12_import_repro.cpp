@@ -8,6 +8,26 @@
 //                     [--size WxH] [--order fill-import|import-fill] [--lazy]
 // --render: allocate NV12 with GBM_BO_USE_RENDERING | LINEAR, as FrameLink's
 // FL_MAP_CPU rings prefer. --transfer-only: image usage TRANSFER_SRC only.
+// --reverse: import the buffers last first. --nondedicated: combined import
+// without VkMemoryDedicatedAllocateInfo. --dummy K: allocate K unused NV12
+// buffers before the tested ones.
+// --plane-barrier: the combined image's acquire barrier names PLANE_0|PLANE_1
+// (invalid for a non-disjoint image, which must use COLOR; the first runs of
+// this program did this). Default: COLOR, as flVkAcquireBarriers does.
+// --release: release each image back to VK_QUEUE_FAMILY_FOREIGN_EXT after
+// the read, as flVkReleaseBarriers does.
+// --legacy: no synchronization2 feature; vkCmdPipelineBarrier, as
+// flVkAcquireBarriers/flVkReleaseBarriers callers record them.
+// --framelink-ring (build with -DWITH_FRAMELINK, -Iinclude -lframelink): the
+// buffers are the slots of a FrameLink FL_MAP_CPU | FL_VULKAN_IMPORT NV12
+// consumer ring (flSnapshotDmabufConsumerPool) instead of this program's GBM.
+// --fl-import (with --framelink-ring --mode combined): import each slot with
+// FrameLink's flVkImportImage (producer side, TRANSFER_SRC, NO_VIEW, COMBINED)
+// instead of this program's import.
+// --fl-extensions: create the device with flVkRequiredDeviceExtensions
+// (implied by --fl-import).
+// --interleave: in the first round, write each buffer just before importing
+// and reading it (a producer's first frame per slot), not all up front.
 // --lazy: import each buffer just before its first read (as a FrameLink
 // consumer does on a slot's first frame), not all buffers up front.
 //
@@ -24,6 +44,13 @@
 // The chroma grid includes texels past the first 64 KiB of the chroma plane,
 // where kept per-plane imports read zeros in the 6a captures.
 #include <gbm.h>
+#ifdef WITH_FRAMELINK
+#include "framelink.h"
+#include "framelink_dmabuf.h"
+#include "framelink_vulkan.h"
+#include <thread>
+#include <chrono>
+#endif
 #include <drm_fourcc.h>
 #include <vulkan/vulkan.h>
 #include <fcntl.h>
@@ -44,6 +71,10 @@ static uint32_t W = 3840, H = 2160; // default: the 4K30 cell where the limit wa
 struct Plane { gbm_bo* bo = nullptr; int fd = -1; uint32_t stride = 0, offset = 0; size_t size = 0; uint8_t* map = nullptr; };
 struct Buf { Plane y, uv; };
 struct Imp { VkImage image[2]{}; VkDeviceMemory memory[2]{}; };
+#ifdef WITH_FRAMELINK
+static flChannel* ch = nullptr;
+static std::string ringName;
+#endif
 
 static gbm_device* openGbm() {
     for (int i = 128; i < 136; ++i) {
@@ -93,7 +124,7 @@ static Plane planeOf(gbm_bo* bo, int p) {
 }
 
 int main(int argc, char** argv) {
-    uint32_t n = 4, rounds = 6; std::string mode = "per-plane", order = "fill-import"; bool lazy = false, render = false, transferOnly = false;
+    uint32_t n = 4, rounds = 6; std::string mode = "per-plane", order = "fill-import"; bool lazy = false, render = false, transferOnly = false, reverse = false, nondedicated = false; uint32_t dummy = 0; bool planeBarrier = false, release = false, legacy = false, framelinkRing = false, flImport = false, flExts = false, interleave = false;
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
         if (a == "--buffers" && i + 1 < argc) n = atoi(argv[++i]);
@@ -102,6 +133,16 @@ int main(int argc, char** argv) {
         else if (a == "--order" && i + 1 < argc) order = argv[++i];
         else if (a == "--lazy") lazy = true;
         else if (a == "--render") render = true;
+        else if (a == "--reverse") reverse = true;
+        else if (a == "--plane-barrier") planeBarrier = true;
+        else if (a == "--release") release = true;
+        else if (a == "--legacy") legacy = true;
+        else if (a == "--framelink-ring") framelinkRing = true;
+        else if (a == "--fl-import") flImport = flExts = true;
+        else if (a == "--fl-extensions") flExts = true;
+        else if (a == "--interleave") interleave = lazy = true;
+        else if (a == "--nondedicated") nondedicated = true;
+        else if (a == "--dummy" && i + 1 < argc) dummy = atoi(argv[++i]);
         else if (a == "--transfer-only") transferOnly = true;
         else if (a == "--size" && i + 1 < argc) { if (sscanf(argv[++i], "%ux%u", &W, &H) != 2) return 1; }
         else { fprintf(stderr, "unknown %s\n", a.c_str()); return 1; }
@@ -109,7 +150,29 @@ int main(int argc, char** argv) {
     if (mode != "per-plane" && mode != "separate" && mode != "combined") { fprintf(stderr, "unknown mode\n"); return 1; }
     gbm_device* g = openGbm();
     if (!g) { fprintf(stderr, "no gbm device\n"); return 1; }
+    for (uint32_t k = 0; k < dummy; ++k) if (!gbm_bo_create(g, W, H, GBM_FORMAT_NV12, GBM_BO_USE_LINEAR)) { fprintf(stderr, "dummy allocation failed\n"); return 1; }
     std::vector<Buf> bufs(n);
+    if (framelinkRing) {
+#ifdef WITH_FRAMELINK
+        ringName = "nv12ring-" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count());
+        flDmabufPoolSnapshot* snap = nullptr;
+        if (flCreateChannelEx(ringName.c_str(), W, H, FL_FORMAT_NV12, n, FL_MAP_CPU | FL_VULKAN_IMPORT, &ch) != FL_OK ||
+            flSnapshotDmabufConsumerPool(ch, &snap) != FL_OK) { fprintf(stderr, "FrameLink ring failed\n"); return 1; }
+        for (uint32_t i = 0; i < n; ++i) {
+            flDmabuf d{}; if (flDmabufPoolSnapshotImage(snap, i, &d) != FL_OK || d.planes != 2) { fprintf(stderr, "snapshot image failed\n"); return 1; }
+            for (int p = 0; p < 2; ++p) {
+                Plane& pl = p ? bufs[i].uv : bufs[i].y;
+                pl.fd = fcntl(d.fd[p], F_DUPFD_CLOEXEC, 0); pl.stride = uint32_t(d.stride[p]); pl.offset = uint32_t(d.offset[p]);
+                pl.size = size_t(lseek(pl.fd, 0, SEEK_END));
+                pl.map = static_cast<uint8_t*>(mmap(nullptr, pl.size, PROT_READ | PROT_WRITE, MAP_SHARED, pl.fd, 0));
+                if (pl.map == MAP_FAILED) { perror("mmap"); return 1; }
+            }
+        }
+        flReleaseDmabufPoolSnapshot(snap); // the fds are duplicated; a held snapshot refuses producers
+#else
+        fprintf(stderr, "built without WITH_FRAMELINK\n"); return 1;
+#endif
+    } else
     for (auto& b : bufs) {
         if (mode == "separate") {
             gbm_bo* y = gbm_bo_create(g, W, H, GBM_FORMAT_R8, GBM_BO_USE_LINEAR);
@@ -122,7 +185,7 @@ int main(int argc, char** argv) {
             b.y = planeOf(bo, 0); b.uv = planeOf(bo, 1);
         }
     }
-    printf("mode %s%s%s%s, order %s, %u buffers %ux%u, luma stride %u offset %u, chroma stride %u offset %u, same object %s\n", mode.c_str(), lazy ? " (lazy)" : "", render ? " (render)" : "", transferOnly ? " (transfer-only)" : "", order.c_str(), n, W, H,
+    printf("mode %s%s%s%s%s, order %s, %u buffers %ux%u, luma stride %u offset %u, chroma stride %u offset %u, same object %s\n", mode.c_str(), framelinkRing ? " (FrameLink ring)" : "", lazy ? " (lazy)" : "", render ? " (render)" : "", transferOnly ? " (transfer-only)" : "", order.c_str(), n, W, H,
            bufs[0].y.stride, bufs[0].y.offset, bufs[0].uv.stride, bufs[0].uv.offset, mode == "separate" ? "no" : "yes");
 
     VkApplicationInfo app{VK_STRUCTURE_TYPE_APPLICATION_INFO}; app.apiVersion = VK_API_VERSION_1_3;
@@ -139,8 +202,11 @@ int main(int argc, char** argv) {
                           VK_EXT_IMAGE_DRM_FORMAT_MODIFIER_EXTENSION_NAME, VK_EXT_QUEUE_FAMILY_FOREIGN_EXTENSION_NAME};
     VkPhysicalDeviceVulkan11Features f11{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_1_FEATURES}; f11.samplerYcbcrConversion = VK_TRUE;
     VkPhysicalDeviceVulkan13Features f13{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES}; f13.synchronization2 = VK_TRUE; f13.pNext = &f11;
-    VkDeviceCreateInfo dci{VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO}; dci.pNext = &f13;
+    VkDeviceCreateInfo dci{VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO}; dci.pNext = legacy ? (void*)&f11 : (void*)&f13;
     dci.queueCreateInfoCount = 1; dci.pQueueCreateInfos = &qci; dci.enabledExtensionCount = 4; dci.ppEnabledExtensionNames = exts;
+#ifdef WITH_FRAMELINK
+    if (flExts) { uint32_t c = 0; dci.ppEnabledExtensionNames = flVkRequiredDeviceExtensions(&c); dci.enabledExtensionCount = c; }
+#endif
     VkDevice dev; CHECK(vkCreateDevice(phys, &dci, nullptr, &dev));
     VkQueue q; vkGetDeviceQueue(dev, qf, 0, &q);
     auto getFdProps = (PFN_vkGetMemoryFdPropertiesKHR)vkGetDeviceProcAddr(dev, "vkGetMemoryFdPropertiesKHR");
@@ -202,15 +268,30 @@ int main(int argc, char** argv) {
         VkImportMemoryFdInfoKHR imp{VK_STRUCTURE_TYPE_IMPORT_MEMORY_FD_INFO_KHR}; imp.handleType = VK_EXTERNAL_MEMORY_HANDLE_TYPE_DMA_BUF_BIT_EXT;
         imp.fd = fcntl(fd, F_DUPFD_CLOEXEC, 0);
         VkMemoryDedicatedAllocateInfo ded{VK_STRUCTURE_TYPE_MEMORY_DEDICATED_ALLOCATE_INFO}; ded.pNext = &imp; ded.image = image;
-        VkMemoryAllocateInfo ai{VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO}; ai.pNext = offset ? (void*)&imp : (void*)&ded;
+        VkMemoryAllocateInfo ai{VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO}; ai.pNext = (offset || nondedicated) ? (void*)&imp : (void*)&ded;
         ai.allocationSize = size; ai.memoryTypeIndex = pick(req.memoryTypeBits & fp.memoryTypeBits, 0);
         VkDeviceMemory m; CHECK(vkAllocateMemory(dev, &ai, nullptr, &m)); CHECK(vkBindImageMemory(dev, image, m, offset)); return m;
     };
 
     std::vector<Imp> imps(n);
-    if (order == "fill-import") for (uint32_t i = 0; i < n; ++i) fill(bufs[i], i, 0);
+    if (order == "fill-import" && !interleave) for (uint32_t i = 0; i < n; ++i) fill(bufs[i], i, 0);
     auto importOne = [&](uint32_t i) {
         Buf& b = bufs[i]; Imp& m = imps[i];
+#ifdef WITH_FRAMELINK
+        if (flImport) {
+            static flChannel* producer = nullptr; static std::vector<flBuffer> slots; static flVkContext vk;
+            if (!producer) {
+                for (int t = 0; t < 100 && !producer; ++t) { flOpenProducer(ringName.c_str(), &producer); if (!producer) std::this_thread::sleep_for(std::chrono::milliseconds(10)); }
+                if (!producer || flVkInitContext(&vk, inst, phys, dev, vkGetInstanceProcAddr, nullptr) != FL_OK) { fprintf(stderr, "producer or context failed\n"); exit(1); }
+                slots.resize(n); for (auto& sb : slots) if (flAcquireBuffer(producer, &sb, 1000) != FL_OK) { fprintf(stderr, "acquire failed\n"); exit(1); }
+            }
+            flBuffer* sb = nullptr; for (auto& x : slots) if (x.slot == i) sb = &x;
+            flVkImportDesc desc{}; desc.usage = VK_IMAGE_USAGE_TRANSFER_SRC_BIT; desc.flags = FL_VK_IMPORT_NO_VIEW | FL_VK_IMPORT_COMBINED;
+            flVkImage img{}; if (!sb || flVkImportImage(&vk, producer, sb->image, &desc, &img) != FL_OK) { fprintf(stderr, "flVkImportImage failed\n"); exit(1); }
+            m.image[0] = img.image[0]; m.memory[0] = img.memory[0];
+            return;
+        }
+#endif
         if (mode == "combined") {
             VkSubresourceLayout layouts[2]{}; layouts[0].offset = b.y.offset; layouts[0].rowPitch = b.y.stride; layouts[1].offset = b.uv.offset; layouts[1].rowPitch = b.uv.stride;
             m.image[0] = makeImage(VK_FORMAT_G8_B8R8_2PLANE_420_UNORM, W, H, layouts, 2);
@@ -223,11 +304,23 @@ int main(int argc, char** argv) {
             m.memory[1] = bind(m.image[1], b.uv.fd, b.uv.offset, b.uv.size);
         }
     };
-    if (!lazy) for (uint32_t i = 0; i < n; ++i) importOne(i);
+    if (!lazy) for (uint32_t k = 0; k < n; ++k) importOne(reverse ? n - 1 - k : k);
 
-    if (order != "fill-import") for (uint32_t i = 0; i < n; ++i) fill(bufs[i], i, 0);
+    if (order != "fill-import" && !interleave) for (uint32_t i = 0; i < n; ++i) fill(bufs[i], i, 0);
     // Grid rows of the chroma plane: 9 rows spread over the plane; at 4K the
     // first 64 KiB of chroma is about the first 17 rows (stride 3840).
+    // A sync2 barrier, or the same as a legacy vkCmdPipelineBarrier (--legacy).
+    auto emit = [&](const VkDependencyInfo& dep) {
+        if (!legacy) { vkCmdPipelineBarrier2(cmd, &dep); return; }
+        const VkImageMemoryBarrier2& b2 = dep.pImageMemoryBarriers[0];
+        VkImageMemoryBarrier b{VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER};
+        b.srcAccessMask = VkAccessFlags(b2.srcAccessMask); b.dstAccessMask = VkAccessFlags(b2.dstAccessMask);
+        b.oldLayout = b2.oldLayout; b.newLayout = b2.newLayout; b.srcQueueFamilyIndex = b2.srcQueueFamilyIndex;
+        b.dstQueueFamilyIndex = b2.dstQueueFamilyIndex; b.image = b2.image; b.subresourceRange = b2.subresourceRange;
+        const bool acquire = b2.dstQueueFamilyIndex == qf;
+        vkCmdPipelineBarrier(cmd, acquire ? VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT : VK_PIPELINE_STAGE_TRANSFER_BIT,
+                             acquire ? VK_PIPELINE_STAGE_TRANSFER_BIT : VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, 0, 0, nullptr, 0, nullptr, 1, &b);
+    };
     struct Read { uint32_t lumaOk, chromaOk, chromaZero; };
     auto readBack = [&](const Imp& imp, uint32_t i, uint32_t round) -> Read {
             vkResetCommandBuffer(cmd, 0);
@@ -238,9 +331,9 @@ int main(int argc, char** argv) {
                 acq.dstStageMask = VK_PIPELINE_STAGE_2_COPY_BIT; acq.dstAccessMask = VK_ACCESS_2_TRANSFER_READ_BIT;
                 acq.oldLayout = VK_IMAGE_LAYOUT_GENERAL; acq.newLayout = VK_IMAGE_LAYOUT_GENERAL;
                 acq.srcQueueFamilyIndex = VK_QUEUE_FAMILY_FOREIGN_EXT; acq.dstQueueFamilyIndex = qf; acq.image = imp.image[k];
-                acq.subresourceRange = {mode == "combined" ? VkImageAspectFlags(VK_IMAGE_ASPECT_PLANE_0_BIT | VK_IMAGE_ASPECT_PLANE_1_BIT) : VkImageAspectFlags(VK_IMAGE_ASPECT_COLOR_BIT), 0, 1, 0, 1};
+                acq.subresourceRange = {(mode == "combined" && planeBarrier) ? VkImageAspectFlags(VK_IMAGE_ASPECT_PLANE_0_BIT | VK_IMAGE_ASPECT_PLANE_1_BIT) : VkImageAspectFlags(VK_IMAGE_ASPECT_COLOR_BIT), 0, 1, 0, 1};
                 VkDependencyInfo dep{VK_STRUCTURE_TYPE_DEPENDENCY_INFO}; dep.imageMemoryBarrierCount = 1; dep.pImageMemoryBarriers = &acq;
-                vkCmdPipelineBarrier2(cmd, &dep);
+                emit(dep);
             }
             for (uint32_t plane = 0; plane < 2; ++plane) {
                 VkBufferImageCopy regions[144];
@@ -254,6 +347,16 @@ int main(int argc, char** argv) {
                 }
                 VkImage src = mode == "combined" ? imp.image[0] : imp.image[plane];
                 vkCmdCopyImageToBuffer(cmd, src, VK_IMAGE_LAYOUT_GENERAL, rb, 144, regions);
+            }
+            // Hand each image back to the external owner, as a FrameLink consumer does.
+            if (release) for (uint32_t k = 0; k < (mode == "combined" ? 1u : 2u); ++k) {
+                VkImageMemoryBarrier2 rel{VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2};
+                rel.srcStageMask = VK_PIPELINE_STAGE_2_COPY_BIT; rel.srcAccessMask = VK_ACCESS_2_TRANSFER_READ_BIT;
+                rel.oldLayout = VK_IMAGE_LAYOUT_GENERAL; rel.newLayout = VK_IMAGE_LAYOUT_GENERAL;
+                rel.srcQueueFamilyIndex = qf; rel.dstQueueFamilyIndex = VK_QUEUE_FAMILY_FOREIGN_EXT; rel.image = imp.image[k];
+                rel.subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1};
+                VkDependencyInfo dep{VK_STRUCTURE_TYPE_DEPENDENCY_INFO}; dep.imageMemoryBarrierCount = 1; dep.pImageMemoryBarriers = &rel;
+                emit(dep);
             }
             vkEndCommandBuffer(cmd);
             VkSubmitInfo si{VK_STRUCTURE_TYPE_SUBMIT_INFO}; si.commandBufferCount = 1; si.pCommandBuffers = &cmd;
@@ -273,6 +376,7 @@ int main(int argc, char** argv) {
         if (round) for (uint32_t i = 0; i < n; ++i) fill(bufs[i], i, round);
         printf("round %u:", round);
         for (uint32_t i = 0; i < n; ++i) {
+            if (interleave && round == 0) fill(bufs[i], i, 0);
             if (lazy && round == 0) importOne(i);
             const Read rd = readBack(imps[i], i, round);
             const uint32_t lumaOk = rd.lumaOk, chromaOk = rd.chromaOk, chromaZero = rd.chromaZero;
