@@ -43,7 +43,7 @@ Build: `g++ -O1 -std=c++17 nv12_import_repro.cpp -I/usr/include/libdrm -lgbm -lv
 
 ## Change (Jon, 2026-11-30)
 
-`flVkImportImage` imports NV12 per plane on Linux whenever both planes can be imported for the requested usage; combined only with `FL_VK_IMPORT_COMBINED` or when the planes cannot be. The header comments and [VULKAN.md](../../VULKAN.md) now name the limit on the combined import. New test `vulkan_nv12-slots` (Linux; skips elsewhere): a CPU-written 4K NV12 ring, pool 7, frames in batches of 5 so 5 slots are imported and kept, every frame compared byte for byte; it passes (5 per-plane imports, 20 frames), and its negative control `FL_VK_NEGATIVE=combined-nv12` fails (frame 4, slot 3: chroma `0,0` at row 17).
+`flVkImportImage` imports NV12 per plane on Linux whenever both planes can be imported for the requested usage; combined only with `FL_VK_IMPORT_COMBINED` or when the planes cannot be. The header comments and [VULKAN.md](../../VULKAN.md) now name the limit on the combined import. New test `vulkan_nv12-slots` (Linux; skips elsewhere): a CPU-written 4K NV12 ring, pool 7, frames in batches of 5 so 5 slots are imported and kept, every frame compared byte for byte; it passes (5 per-plane imports, 20 frames), and its negative control `FL_VK_NEGATIVE=combined-nv12` fails (frame 4, slot 3: chroma `0,0` at row 17). Suites at `e5f609d9` (`suites/`): Linux 206/206 (1 skip), Android 153/155 (2 skips, one this Linux-only test), Windows 200/200 (this test skipped).
 
 ## Not established
 
