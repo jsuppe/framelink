@@ -113,6 +113,7 @@ struct flChannel {
     ComPtr<ID3D11Fence> readyFence, consumedFence;
     HANDLE readyShared = nullptr, consumedShared = nullptr;
     HANDLE waitEvent = nullptr;
+    HANDLE creditTimer = nullptr; // producer: precise pauses while waiting for credit
     // Producer credit (decision 16): the consumer's shared block, mapped on both sides.
     HANDLE creditShared = nullptr;
     fl::CreditBlock* creditView = nullptr;
@@ -422,6 +423,24 @@ void releaseCreditBlock(flChannel* ch) {
     if (ch->creditView) UnmapViewOfFile(ch->creditView);
     if (ch->creditShared) CloseHandle(ch->creditShared);
     ch->creditView = nullptr; ch->creditShared = nullptr;
+}
+
+// Producer: a 0.5 ms pause on a high-resolution waitable timer, independent of
+// the system timer resolution; a yield where such a timer is unavailable.
+#ifndef CREATE_WAITABLE_TIMER_HIGH_RESOLUTION
+#define CREATE_WAITABLE_TIMER_HIGH_RESOLUTION 0x00000002
+#endif
+void creditPause(flChannel* ch) {
+    if (!ch->creditTimer)
+        ch->creditTimer = CreateWaitableTimerExW(nullptr, nullptr, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS);
+    if (ch->creditTimer) {
+        LARGE_INTEGER due; due.QuadPart = -5000; // relative, 100 ns units
+        if (SetWaitableTimer(ch->creditTimer, &due, 0, nullptr, nullptr, FALSE)) {
+            WaitForSingleObject(ch->creditTimer, INFINITE);
+            return;
+        }
+    }
+    SwitchToThread();
 }
 
 bool handOverRing(flChannel* ch, fl::Channel& link, uint32_t peerPid) {
@@ -1040,7 +1059,7 @@ FL_API flResult flAcquireBuffer(flChannel* ch, flBuffer* out, uint32_t timeoutMs
         if(ch->creditView){fl::FrameTakenMsg m{};m.takenValue=ch->creditView->taken.load(std::memory_order_acquire);
             m.depth=ch->creditView->depth.load(std::memory_order_acquire);ch->producerCredit.apply(m);}
         const bool credited=ch->producerCredit.permits(ch->readyValue);
-        bool localBlocked = !credited;
+        bool localBlocked = false;
         for (size_t i = 0; credited && i < ch->images.size(); ++i) {
             // Free once the consumer has promised never to read this slot's
             // previous contents again.
@@ -1081,6 +1100,11 @@ FL_API flResult flAcquireBuffer(flChannel* ch, flBuffer* out, uint32_t timeoutMs
         // here can miss a finalizer release between the scan and wait, then
         // sleep on an unrelated outstanding remote fence for the full timeout.
         // Poll local finalizers without accumulating repeated GPU event requests.
+        // Waiting for credit (the consumer to take a frame): pause briefly and
+        // precisely. Sleep(1) sleeps up to a whole timer tick (about 15.6 ms by
+        // default), longer than a typical buffer-wait-ms, which turned a
+        // burst the consumer could absorb into counted drops (decision 14).
+        if (!credited) { creditPause(ch); continue; }
         if (localBlocked) { Sleep(1); continue; }
         uint64_t oldest = UINT64_MAX;
         for (uint64_t v : ch->slotReadyValue)
@@ -1380,6 +1404,7 @@ FL_API void flClose(flChannel* ch) {
     if (ch->readyShared) CloseHandle(ch->readyShared);
     if (ch->consumedShared) CloseHandle(ch->consumedShared);
     if (ch->waitEvent) CloseHandle(ch->waitEvent);
+    if (ch->creditTimer) CloseHandle(ch->creditTimer);
     releaseCreditBlock(ch);
     delete ch;
 }

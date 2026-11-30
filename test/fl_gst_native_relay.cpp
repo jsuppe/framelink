@@ -65,6 +65,7 @@
 #include <thread>
 #ifdef __ANDROID__
 #include <dlfcn.h>
+#include "fl_test_loopback.h"
 #endif
 
 using relaytest::nativeAvPolicy;

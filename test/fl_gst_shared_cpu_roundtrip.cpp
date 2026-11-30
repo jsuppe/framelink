@@ -11,6 +11,7 @@ extern "C" {GST_PLUGIN_STATIC_DECLARE(framelink);GST_PLUGIN_STATIC_DECLARE(app);
 #endif
 #define CHECK(x) do{if(!(x)){fprintf(stderr,"line%d %s\n",__LINE__,#x);exit(1);}}while(0)
 #include "fl_gst_cpu_test_pair.hpp"
+#include "fl_test_loopback.h"
 static GstElement* pipeline(const char*text){GError*e=nullptr;auto*p=gst_parse_launch(text,&e);CHECK(p&&!e);return p;}
 static void context(GstElement*e,FlGstSession*s){auto*c=fl_gst_session_create_context(s);gst_element_set_context(e,c);gst_context_unref(c);}
 static void terminal(GstElement*p,GstMessageType type){auto*b=gst_element_get_bus(p);auto*m=gst_bus_timed_pop_filtered(b,3*GST_SECOND,GstMessageType(GST_MESSAGE_EOS|GST_MESSAGE_ERROR));if(m&&GST_MESSAGE_TYPE(m)==GST_MESSAGE_ERROR){GError*e=nullptr;gchar*debug=nullptr;gst_message_parse_error(m,&e,&debug);fprintf(stderr,"bus: %s %s\n",e->message,debug?debug:"");g_free(debug);g_clear_error(&e);}CHECK(m&&GST_MESSAGE_TYPE(m)==type);gst_message_unref(m);gst_object_unref(b);}
@@ -26,7 +27,7 @@ int main(int argc,char**argv){gst_init(&argc,&argv);
   flSessionCapabilities offers{};offers.version=2;offers.videoCount=1;offers.video[0]=cfg.video;
   CHECK(fl_gst_session_configure(s,&cfg,&offers,&offers)==FL_GST_SESSION_READY);CHECK(fl_gst_session_configure(r,&cfg,&offers,&offers)==FL_GST_SESSION_READY);
 #ifdef _WIN32
-  auto*listener=g_socket_listener_new();auto port=g_socket_listener_add_any_inet_port(listener,nullptr,nullptr);CHECK(port);
+  auto*listener=g_socket_listener_new();auto port=flTestLoopbackPort(listener);CHECK(port);
   GSocketConnection*ea=nullptr;std::thread accept([&]{ea=g_socket_listener_accept(listener,nullptr,nullptr,nullptr);});
   auto*eventClient=g_socket_client_new();auto*eb=g_socket_client_connect_to_host(eventClient,"127.0.0.1",port,nullptr,nullptr);accept.join();CHECK(ea&&eb);g_object_unref(eventClient);g_object_unref(listener);
 #else
