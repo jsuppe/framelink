@@ -25,18 +25,28 @@ static Outcome normal(Mode pm,Mode cm,const std::string&tracks,bool native,bool 
  if(!native)CHECK(c.uniform);
  o.consumer+=" "+c.features;return o;
 }
+// The producer sink's counted drops (framelink-sink-stats at EOS), or
+// G_MAXUINT64 when it posted none.
+static guint64 sinkDropped(Side& p){std::lock_guard<std::mutex> lock(p.statsMutex);
+ for(auto it=p.stats.rbegin();it!=p.stats.rend();++it){guint64 v=0;
+  if(gst_structure_has_name(*it,"framelink-sink-stats")&&gst_structure_get_uint64(*it,"dropped",&v))return v;}
+ return G_MAXUINT64;}
 // A clock-paced file-like producer that starts 300ms behind its timeline
 // bursts frames faster than real time, beyond the default receive queue
 // (video-queue-frames=2). The coordinated producer is bounded by that queue
 // (producer credit, decision 16), so it waits for the reader instead of
-// replacing an unread frame: every frame arrives in order and both end with EOS.
+// replacing an unread frame. A frame it cannot place within buffer-wait-ms is
+// dropped and counted (D2 B): both end with EOS and every frame is delivered
+// or counted (measured: all 60 on Linux; 57 + 3 counted for one Android bin
+// producer, which releases its held backlog at once).
 // Element: the application starts PLAYING 300ms after applying the clock.
 // Bin: PLAYING 300ms before the consumer exists, so media is held meanwhile.
 static Outcome burst(Mode pm,Mode cm){
  auto path=sessionPath();Producer p(pm,path,"av",FRAMES*2,80,true);p.lateMs=300;Consumer c(cm,path,"av");
  if(pm==Mode::Bin){p.start();g_usleep(300000);c.start();}else{c.start();p.start();}
  c.finish();p.finish();Outcome o{p.result,c.result};log("burst",pm,cm,p,c,o);
- CHECK(o.producer=="EOS"&&o.consumer=="EOS"&&c.frames==FRAMES*2&&c.contiguous);
+ const guint64 dropped=sinkDropped(p);
+ CHECK(o.producer=="EOS"&&o.consumer=="EOS"&&c.contiguous&&dropped!=G_MAXUINT64&&c.frames+dropped==FRAMES*2);
  return o;
 }
 // The same burst within a receive queue that covers it (14 frames, ring 16):
@@ -68,7 +78,8 @@ static Outcome consumerPause(Mode pm,Mode cm){
  // (D2 B; marking is gated by gst_av_bench_fault_consumer_stall). The stream
  // continues and both sides end normally, with fewer frames and all audio.
  CHECK(o.producer=="EOS"&&o.consumer=="EOS");
- CHECK(c.frames<FRAMES*2&&c.frames>=FRAMES&&c.samples==guint64(BLOCKS)*BLOCK*2&&c.contiguous);
+ const guint64 dropped=sinkDropped(p);
+ CHECK(c.frames<FRAMES*2&&c.frames>=FRAMES&&c.samples==guint64(BLOCKS)*BLOCK*2&&c.contiguous&&dropped!=G_MAXUINT64&&c.frames+dropped==FRAMES*2);
  CHECK(std::max(p.endedAt,c.endedAt)-resumed<6000000);
  return o;
 }
