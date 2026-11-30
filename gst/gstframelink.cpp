@@ -57,6 +57,7 @@
 
 #include "framelink.h"
 #include "fl_gst_metadata.hpp"
+#include "fl_gst_copy_hint.hpp"
 #include "framelink_memory_policy.h"
 #ifdef FL_GST_EGL_READBACK
 #include "fl_gst_egl_readback.hpp"
@@ -275,6 +276,7 @@ typedef struct _GstFrameLinkSink {
     gboolean errorOnRingFull;
     gboolean testOpenDelayed;
     guint64 submitted, dropped, received, ringFullDrops;
+    FlCopyHint* copyHint; // decision 16 (A1): Android performance hint on the copy thread
 #ifdef _WIN32
     GByteArray* uploadScratch; // one CPU staging buffer, serialized by BaseSink
 #endif
@@ -308,6 +310,7 @@ static GstStaticPadTemplate sinkTemplate =
 
 static void sinkDisconnect(GstFrameLinkSink* self) {
     if(self->cpuChannel){flSharedCpuClose(self->cpuChannel);self->cpuChannel=nullptr;}
+    delete self->copyHint;self->copyHint=nullptr;
 #ifdef _WIN32
     g_clear_pointer(&self->uploadScratch, g_byte_array_unref);
 #endif
@@ -783,6 +786,8 @@ static GstFlowReturn sinkRenderImpl(GstBaseSink* base, GstBuffer* buffer) {
         r=flImageMapPlanes(fb.image,&view);
         if(r==FL_OK) {
             {
+            if(!self->copyHint)self->copyHint=new FlCopyHint;
+            const int64_t hinted=self->copyHint->begin((uint64_t)w*h*3/2);
             gsttrace::Scope copyTrace("gst.cpu_copy_sink_duration",gsttrace::id(self->channel));
             wrote=view.planes==2;
             for(guint p=0;p<2 && wrote;p++) {
@@ -793,6 +798,7 @@ static GstFlowReturn sinkRenderImpl(GstBaseSink* base, GstBuffer* buffer) {
                            (guint8*)GST_VIDEO_FRAME_PLANE_DATA(&vframe,p)+(gsize)y*pitch,w);
                 gsttrace::payload("gst.cpu_copy_sink",gsttrace::id(self->channel),(uint64_t)w*view.plane[p].rows,FL_MEMORY_COPY);
             }
+            self->copyHint->end(hinted);
             }
             flImageUnmap(fb.image);
         }
@@ -801,7 +807,10 @@ static GstFlowReturn sinkRenderImpl(GstBaseSink* base, GstBuffer* buffer) {
     {
     r = flImageMap(fb.image, &dst, &dstStride);
     if (r == FL_OK) {
+        if(!self->copyHint)self->copyHint=new FlCopyHint;
+        const int64_t hinted=self->copyHint->begin((uint64_t)w*h*4);
         copyPixels((guint8*)dst, (gsize)dstStride, src, srcStride, w, h, swap);
+        self->copyHint->end(hinted);
         gsttrace::payload("gst.cpu_copy_sink",gsttrace::id(self->channel),(uint64_t)w*h*4,FL_MEMORY_COPY|(swap?FL_MEMORY_CONVERT:0));
         flImageUnmap(fb.image);
         wrote = TRUE;
@@ -1149,6 +1158,7 @@ typedef struct _GstFrameLinkSrc {
     gboolean gpuReadback;
     gboolean sharedCpu;
     flSharedCpuChannel* cpuChannel;
+    FlCopyHint* copyHint; // decision 16 (A1): Android performance hint on the copy thread
 #ifdef FL_GST_EGL_READBACK
     FrameLinkEglReader* eglReadback;
 #endif
@@ -1468,6 +1478,7 @@ static gboolean srcStop(GstBaseSrc* base) {
     srcDropCpuOutput(self);
     gst_clear_buffer(&self->pendingDelivery);
     if(self->cpuChannel){flSharedCpuClose(self->cpuChannel);self->cpuChannel=nullptr;}
+    delete self->copyHint;self->copyHint=nullptr;
 #ifdef FL_GST_EGL_READBACK
     delete self->eglReadback;self->eglReadback=nullptr;
 #endif
@@ -1844,6 +1855,8 @@ static GstFlowReturn srcCreateImpl(GstPushSrc* push, GstBuffer** outbuf) {
             flMappedImage view{};
             if(flImageMapPlanes(frame.image,&view)==FL_OK) {
                 {
+                if(!self->copyHint)self->copyHint=new FlCopyHint;
+                const int64_t hinted=self->copyHint->begin((uint64_t)w*h*3/2);
                 gsttrace::Scope copyTrace("gst.cpu_copy_source_duration",gsttrace::id(self->channel));
                 filled=view.planes==2;
                 memset(map.data,0,map.size);
@@ -1854,6 +1867,7 @@ static GstFlowReturn srcCreateImpl(GstPushSrc* push, GstBuffer** outbuf) {
                                (guint8*)view.plane[p].pixels+y*view.plane[p].stride,w);
                     gsttrace::payload("gst.cpu_copy_source",gsttrace::id(self->channel),(uint64_t)w*view.plane[p].rows,FL_MEMORY_COPY);
                 }
+                self->copyHint->end(hinted);
                 }
                 flImageUnmap(frame.image);
             }
@@ -1865,8 +1879,11 @@ static GstFlowReturn srcCreateImpl(GstPushSrc* push, GstBuffer** outbuf) {
         if (flImageMap(frame.image, &pixels, &stride) == FL_OK) {
             // WC-aware copy: see wcCopy - a plain memcpy here ran at 10 MB/s.
             {
+            if(!self->copyHint)self->copyHint=new FlCopyHint;
+            const int64_t hinted=self->copyHint->begin((uint64_t)w*h*4);
             gsttrace::Scope copyTrace("gst.cpu_copy_source_duration",gsttrace::id(self->channel));
             wcCopy(map.data, (gsize)w * 4, (const guint8*)pixels, (gsize)stride, w, h);
+            self->copyHint->end(hinted);
             }
             gsttrace::payload("gst.cpu_copy_source",gsttrace::id(self->channel),(uint64_t)w*h*4,FL_MEMORY_COPY);
             flImageUnmap(frame.image);

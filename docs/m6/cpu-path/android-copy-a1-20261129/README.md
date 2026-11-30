@@ -1,6 +1,6 @@
 # Decision 16 (A1): what sets the Android frame copy — 2026-11-29
 
-The Android burst diagnostic ([android-intake](../../fault-coverage/burst-transport/android-intake/README.md)) found the producer's copy into the ring taking about 4.2–4.9 ms per 1080p RGBA frame (8.3 MB, about 2 GB/s). A1 asked whether that is the device's memory bandwidth or the AHardwareBuffer mapping. **Diagnostic only; no product change.** Host: TCL 8483A (MT6768: 6x Cortex-A55 cpu0–5, 2x Cortex-A75 cpu6–7; Mali-G52), Android 15.
+The Android burst diagnostic ([android-intake](../../fault-coverage/burst-transport/android-intake/README.md)) found the producer's copy into the ring taking about 4.2–4.9 ms per 1080p RGBA frame (8.3 MB, about 2 GB/s). A1 asked whether that is the device's memory bandwidth or the AHardwareBuffer mapping. The probe is diagnostic; the product change Jon chose from it, and its burst results, follow below. Host: TCL 8483A (MT6768: 6x Cortex-A55 cpu0–5, 2x Cortex-A75 cpu6–7; Mali-G52), Android 15.
 
 Probe: [`fl_ahb_copy_probe.cpp`](fl_ahb_copy_probe.cpp), built standalone with the NDK (`aarch64-linux-android33-clang++ -O2 -std=c++17 -static-libstdc++ ... -landroid -lnativewindow`; hash in `probe.sha256`). It copies a 1920x1080 RGBA frame row by row, as the sink's `copyPixels` does, between heap buffers or into an AHardwareBuffer locked for CPU write, as the producer does.
 
@@ -35,8 +35,22 @@ One lock, copy and unlock every 16.7 ms, from a source rewritten each frame, as 
 2. **An `APerformanceHint` session on the copying thread halves it** when its target is the copy's budget (2.5 ms target: 2.45 ms p50, 2.84 ms p95), matching a big core without pinning. A target of one frame period helps little, because the work already fits it.
 3. The API is NDK level 33 (Android 13); FrameLink's Android build targets 29, so a product use would load it at run time and do nothing below 33. uclamp needs privileges an app does not have.
 
+## The hint in FrameLink (Jon, 2026-11-30)
+
+Jon chose to put the hint in FrameLink. `gst/fl_gst_copy_hint.hpp`: the sink's CPU copy-in and the source's CPU copy-out each open an `APerformanceHint` session on the thread that copies, with a target of the frame's bytes at 3.3 GB/s (2.5 ms for 1080p RGBA, 10 ms for 4K RGBA) and the actual copy time reported each frame. The API is loaded from `libandroid.so` at run time, so Android 12 and older are unaffected; a refused session is not retried; on other platforms the helper compiles to nothing. The session is closed when the element stops, and recreated if the copying thread changes.
+
+**Queued bursts with the hint** (`bursts-hint/`, the same driver and profile as [`credit-3066a00b`](../../fault-coverage/burst-transport/credit-3066a00b/README.md); Android bench `e5efbaacfb1f1074`):
+
+| Android native RGBA, 200 ms burst | Without the hint (`3066a00b`) | With the hint |
+|---|---|---|
+| pool 2 / queue 1 (primary profile) | 1/5, drain 7.86–8.96 ms | **5/5, drain 4.97–5.57 ms** (about 3x real time) |
+| pool 3 / queue 1 | 5/5, 6.94–7.40 ms | 5/5, 4.46–5.20 ms |
+| pool 4 / queue 2 | 5/5, 3.48–4.00 ms | 5/5, **2.68–3.35 ms** (about 5.5x) |
+
+All 30 runs passed (the 5 ms bursts 15/15), every run with 720/720 frames. Total recovery after the 200 ms burst: 16–18 frames at pool 2 / queue 1 (was 22–25), 14–15 at pool 4 / queue 2. Suites with the hint (`suites/`): Linux 205/205 (1 skip), Android 153/154 (1 skip).
+
 ## Not established
 
-- The effect inside FrameLink's own copies (the producer sink's copy-in, the CPU receiver's copy-out) and on the burst drain and the CPU receiver's recovery margin (B1); this probe copies in isolation.
+- The hint's effect on the CPU receiver's recovery margin (B1).
 - Power and thermal cost of the hint over an 1800 s run.
 - Other devices and Android versions.
