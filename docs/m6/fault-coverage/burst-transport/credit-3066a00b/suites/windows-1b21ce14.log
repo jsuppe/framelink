@@ -1,0 +1,56 @@
+build exit 0
+revision 1b21ce1476998f0a6aaa6dbf7d63e771b801adc0
+exports: exports match windows.txt: framelink.dll (89), framelink_gst_session.dll (50), gstframelink.dll (2)
+test: Test project C:/Users/USER/dev/apichk/d16/1b21ce14/build
+test:     Start 38: receive_queue
+test: 1/2 Test #38: receive_queue ....................   Passed    1.70 sec
+test:     Start 39: producer_credit
+test: 2/2 Test #39: producer_credit ..................   Passed    2.44 sec
+test: 
+test: 100% tests passed, 0 tests failed out of 2
+test: 
+test: Label Time Summary:
+test: gpu            =   4.14 sec*proc (2 tests)
+test: integration    =   4.14 sec*proc (2 tests)
+test: 
+test: Total Test time (real) =   4.18 sec
+suite:  55/199 Test  #55: gst_relay_local_bin_win ...................***Failed    0.71 sec
+suite:  60/199 Test  #60: gst_relay_local_bin_pause_win .............***Failed    0.48 sec
+suite:  61/199 Test  #61: gst_relay_local_bin_paused_cancel_win .....***Failed    0.48 sec
+suite:  62/199 Test  #62: gst_relay_bin_win .........................***Failed    0.27 sec
+suite:  63/199 Test  #63: gst_relay_lease_win .......................***Failed    0.28 sec
+suite:  64/199 Test  #64: gst_relay_bin_cancel_win ..................***Failed    0.27 sec
+suite:  65/199 Test  #65: gst_relay_bin_events_win ..................***Failed    0.27 sec
+suite:  66/199 Test  #66: gst_relay_bin_supervised_downstream_win ...***Failed    0.27 sec
+suite:  67/199 Test  #67: gst_relay_bin_supervised_upstream_win .....***Failed    0.27 sec
+suite:  68/199 Test  #68: gst_relay_pool_lifetime_win ...............***Failed    0.27 sec
+suite:  69/199 Test  #69: gst_relay_authenticated_pool_win ..........***Failed    6.79 sec
+suite:  70/199 Test  #70: gst_relay_local_pool_win ..................***Failed    1.79 sec
+suite:  71/199 Test  #71: gst_relay_local_cancel_downstream_win .....***Failed    0.29 sec
+suite:  72/199 Test  #72: gst_relay_local_cancel_upstream_win .......***Failed    0.28 sec
+suite:  73/199 Test  #73: gst_relay_local_events_win ................***Failed    0.28 sec
+suite:         Start 113: ready_fence_timeout
+suite: 113/199 Test #113: ready_fence_timeout .......................   Passed    0.25 sec
+suite: 177/199 Test #177: gst_av_parity .............................***Failed   16.90 sec
+suite: 182/199 Test #182: gst_av_bench_fault_consumer_stall .........***Failed    6.87 sec
+suite: 91% tests passed, 17 tests failed out of 199
+suite: The following tests FAILED:
+suite: 	 55 - gst_relay_local_bin_win (Failed)                  gpu
+suite: 	 60 - gst_relay_local_bin_pause_win (Failed)            gpu
+suite: 	 61 - gst_relay_local_bin_paused_cancel_win (Failed)    gpu
+suite: 	 62 - gst_relay_bin_win (Failed)                        gpu
+suite: 	 63 - gst_relay_lease_win (Failed)                      gpu
+suite: 	 64 - gst_relay_bin_cancel_win (Failed)                 gpu
+suite: 	 65 - gst_relay_bin_events_win (Failed)                 gpu
+suite: 	 66 - gst_relay_bin_supervised_downstream_win (Failed)  gpu
+suite: 	 67 - gst_relay_bin_supervised_upstream_win (Failed)    gpu
+suite: 	 68 - gst_relay_pool_lifetime_win (Failed)              gpu
+suite: 	 69 - gst_relay_authenticated_pool_win (Failed)         gpu
+suite: 	 70 - gst_relay_local_pool_win (Failed)                 gpu
+suite: 	 71 - gst_relay_local_cancel_downstream_win (Failed)    gpu
+suite: 	 72 - gst_relay_local_cancel_upstream_win (Failed)      gpu
+suite: 	 73 - gst_relay_local_events_win (Failed)               gpu
+suite: 	177 - gst_av_parity (Failed)                            m5b_av
+suite: 	182 - gst_av_bench_fault_consumer_stall (Failed)
+suite: Use "--rerun-failed --output-on-failure" to re-run the failed cases verbosely.
+done

@@ -1,0 +1,114 @@
+arrival.budget_ms=17
+complete=yes
+config=RGBA 1920x1080@60 bin native 12s
+consumer.audio.arrival.all.ms=n=1200 p50=2.06 p95=3.56 p99=3.96 max=5.26 min=0.89
+consumer.audio.arrival.ms=n=1000 p50=2.10 p95=3.59 p99=3.99 max=5.26 min=0.91
+consumer.audio.contiguous=yes
+consumer.audio.deadline_misses=0/1200
+consumer.audio.gap_event_ns=0
+consumer.audio.gap_events=0
+consumer.audio.output_queue.admission_residence.ms=n=1200 p50=0.27 p95=0.70 p99=0.89 max=1.90 min=0.07
+consumer.audio.output_queue.pending=0
+consumer.audio.output_queue.sampled_max_buffers=0
+consumer.audio.output_queue.unmatched=0
+consumer.audio.pts_jump_ns=0
+consumer.audio.pts_jumps=0
+consumer.audio.render.all.ms=n=1200 p50=2.40 p95=4.10 p99=4.70 max=7.29 min=1.00
+consumer.audio.render.ms=n=1000 p50=2.43 p95=4.12 p99=4.70 max=7.29 min=1.08
+consumer.audio.render_interval.ms=n=999 p50=9.88 p95=12.15 p99=12.79 max=15.34 min=5.17
+consumer.audio.render_jitter.p1_p99.ms=3.40
+consumer.av_offset.abs.ms=n=10 p50=5.58 p95=6.23 p99=6.23 max=6.23 min=5.35
+consumer.av_offset.ms=n=10 p50=5.58 p95=6.23 p99=6.23 max=6.23 min=5.35
+consumer.cpu.percent=16.03
+consumer.ended_monotonic_us=5724026117256
+consumer.fault.recovery_frames=21
+consumer.frames=720
+consumer.handles=27..27 min=26 max=27
+consumer.handles.slope.per_min=5.11
+consumer.mem.kb=43424..43424 min=43424 max=43424
+consumer.mem.kind=rss
+consumer.mem.slope.kb_per_min=0.00
+consumer.memory=memory:FrameLinkAHardwareBuffer
+consumer.pid=9212
+consumer.queue.accounting=complete
+consumer.result=EOS
+consumer.samples=576000
+consumer.scope=transport-consumer
+consumer.series.t_cpums_memkb_handles_threads=0.0:191:40228:6:2;1.0:356:43424:27:10;2.0:508:43424:27:10;3.0:666:43424:27:10;4.0:839:43424:27:10;5.0:995:43424:27:10;6.0:1154:43424:26:10;7.0:1309:43424:27:10;8.1:1476:43424:26:10;9.1:1640:43424:27:10;10.1:1800:43424:27:10;11.1:1961:43424:27:10;12.1:2121:43424:27:10;12.5:2178:43424:13:6;
+consumer.threads=10..10 min=10 max=10
+consumer.threads.slope.per_min=0.00
+consumer.video.arrival.all.ms=n=720 p50=7.67 p95=10.12 p99=152.27 max=210.68 min=5.31
+consumer.video.arrival.ms=n=600 p50=7.68 p95=10.40 p99=161.26 max=210.68 min=5.31
+consumer.video.callback_refcount_hist=0,0,0,720,0,0,0,0
+consumer.video.deadline_misses=22/720
+consumer.video.discont_after_first=0
+consumer.video.gap_event_ns=0
+consumer.video.gap_events=0
+consumer.video.output_queue.admission_residence.ms=n=720 p50=0.22 p95=0.35 p99=0.45 max=0.61 min=0.07
+consumer.video.output_queue.pending=0
+consumer.video.output_queue.sampled_max_buffers=0
+consumer.video.output_queue.unmatched=0
+consumer.video.render.all.ms=n=720 p50=8.02 p95=10.65 p99=152.56 max=210.97 min=5.58
+consumer.video.render.ms=n=600 p50=8.02 p95=10.77 p99=161.63 max=210.97 min=5.58
+consumer.video.render_interval.ms=n=599 p50=16.40 p95=18.46 p99=19.02 max=218.92 min=3.98
+consumer.video.render_jitter.p1_p99.ms=155.52
+exit=0/0
+expected.frames=720
+expected.samples=576000
+fault=producer-burst
+fault.bound_ms=2000
+fault.burst=yes
+fault.drain_frames=20
+fault.drain_mean_gap_ms=7.14
+fault.expect=absorbed
+fault.frame=360
+fault.ms=200
+fault.pass=yes
+fault.recovery_limit_frames=15
+fault.total_recovery_frames=21
+fault.transport_matched=yes
+fault.transport_recovery_frames=2
+fault.transport_share_after_fault.ms=n=361 p50=6.94 p95=8.89 p99=9.64 max=20.64 min=4.88
+harness.malloc=default
+label=android-native-p3q1-burst200-4
+output.async=false
+output.queue_buffers=1
+output.sync=false
+playback.latency_ms=0
+producer.audio.push_burst.max=0
+producer.audio.push_interval.ms=n=1000 p50=9.99 p95=10.65 p99=10.93 max=12.43 min=8.01
+producer.audio.push_lateness.ms=n=1000 p50=0.60 p95=1.16 p99=1.46 max=2.89 min=0.29
+producer.cpu.percent=79.22
+producer.ended_monotonic_us=5724026118856
+producer.fault.dropped_blocks=0
+producer.fault.dropped_samples=0
+producer.fault.elapsed_us=200387
+producer.fault.executed=1
+producer.fault.gap_ns=-1
+producer.fault.start_monotonic_us=5724019999534
+producer.handles=31..31 min=31 max=31
+producer.handles.slope.per_min=0.00
+producer.injection.elapsed_us=0
+producer.injection.executed=0
+producer.injection.frame=0
+producer.injection.requested_ms=0
+producer.injection.stage=none
+producer.injection.start_monotonic_us=0
+producer.mem.kb=76508..173660 min=76508 max=173660
+producer.mem.kind=rss
+producer.mem.slope.kb_per_min=0.00
+producer.pid=9218
+producer.pushed.frames=720
+producer.pushed.samples=576000
+producer.result=EOS
+producer.series.t_cpums_memkb_handles_threads=0.0:217:40040:6:2;1.0:1008:76508:31:9;2.0:1781:76508:31:9;3.0:2558:76508:31:9;4.0:3443:76508:31:9;5.0:4213:76508:31:9;6.0:4994:76508:31:9;7.0:5798:173660:31:9;8.1:6634:173660:31:9;9.1:7410:173660:31:9;10.1:8191:173660:31:9;11.1:8971:173660:31:9;12.1:9756:173660:31:9;12.4:9871:44120:18:7;
+producer.stats.framelink-audio-sink-stats=framelink-audio-sink-stats, blocks=(guint64)1200, pcm-bytes=(guint64)2304000, sample-frames=(guint64)576000, generation=(guint64)1, shared-pcm=(boolean)false;
+producer.stats.framelink-sink-stats=framelink-sink-stats, received=(guint64)720, submitted=(guint64)720, dropped=(guint64)0, ring-full-drops=(guint64)0;
+producer.threads=9..9 min=9 max=9
+producer.threads.slope.per_min=-0.00
+producer.video.push_burst.max=0
+producer.video.push_interval.ms=n=600 p50=16.66 p95=16.89 p99=17.19 max=217.18 min=5.54
+producer.video.push_lateness.ms=n=600 p50=0.68 p95=0.92 p99=153.87 max=201.17 min=0.28
+seconds=12
+video.pool=3
+video.queue=1

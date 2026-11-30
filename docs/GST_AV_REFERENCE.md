@@ -59,10 +59,15 @@ These hold for the individual elements attached to a session and for the bins.
 - **Pacing.** The coordinated sinks do not synchronize to the clock (their
   `sync` is off). Producer sources must deliver in real time: live sources, or
   `clocksync` after a non-live chain.
-- **Video accounting.** Every frame is accounted for. A frame replaced in the
-  ring before the consumer read it fails the consumer at once ("coordinated
-  video frame replaced before it was read"); a stream never silently drops.
-  When no slot frees within `buffer-wait-ms`, the producer drops the frame and
+- **Video accounting.** Every frame is accounted for. The coordinated
+  producer is bounded by the consumer's unread queue (`video-queue-frames`,
+  producer credit): it writes a frame only while fewer than that many are
+  unread, so a ring larger than the queue absorbs a burst and a consumer that
+  falls behind makes the producer wait instead of losing the session. A frame
+  replaced in the ring before the consumer read it (a producer without credit)
+  still fails the consumer at once ("coordinated video frame replaced before
+  it was read"); a stream never silently drops.
+  When no slot or credit frees within `buffer-wait-ms`, the producer drops the frame and
   counts it (`framelink-sink-stats` `dropped`, `ring-full-drops`), or fails
   with `error-on-ring-full=true`. A drop is also reported to the consumer:
   consecutive drops become one GAP event over their media interval, and the

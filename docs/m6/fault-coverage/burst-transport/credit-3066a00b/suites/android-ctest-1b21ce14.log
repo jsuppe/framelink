@@ -1,0 +1,214 @@
+PASS native_cpu_write_visibility 3.0s
+PASS read_lease_egl 0.9s
+PASS read_lease_egl_producer_death 0.8s
+SKIP read_lease_egl_delayed_completion 0.5s rc=77
+PASS read_lease_egl_gpu_busy_completion 1.7s
+PASS read_leases 0.4s
+PASS frame_metadata_contract 0.1s
+PASS read_ledger 0.1s
+PASS session_contract 0.3s
+PASS session_optional_tracks 0.3s
+PASS session_contract_c_api 0.3s
+PASS memory_boundary 0.3s
+PASS shared_cpu_reconnect 2.2s
+PASS shared_cpu_eos 0.4s
+PASS shared_cpu_channel_c 0.3s
+PASS shared_cpu_channel 0.4s
+PASS shared_cpu_release 0.3s
+PASS shared_cpu_control 0.5s
+PASS shared_cpu_imported_pool 0.3s
+PASS shared_cpu_allocation 0.3s
+PASS shared_cpu_pool 0.3s
+PASS shared_cpu_contract 0.3s
+PASS shared_cpu_contract_c_api 0.3s
+PASS memory_contract 0.3s
+PASS memory_contract_c_api 0.3s
+PASS external_pool_1 0.6s
+PASS external_pool_broker_1 0.6s
+PASS external_pool_2 0.6s
+PASS external_pool_broker_2 0.6s
+PASS external_pool_3 0.6s
+PASS external_pool_broker_3 0.6s
+PASS external_pool_4 0.7s
+PASS external_pool_broker_4 0.6s
+PASS ahb_pool_snapshot 0.4s
+PASS buffer_references 0.5s
+PASS submit_ownership 0.4s
+PASS memory_resource_1 0.4s
+PASS memory_resource_2 0.3s
+PASS memory_resource_3 0.4s
+PASS memory_resource_4 0.4s
+PASS ipc_expanded_capacity 0.2s
+PASS ipc_connected_fd 0.2s
+PASS frame_metadata 0.6s
+PASS expanded_pool 0.5s
+PASS receive_queue 1.9s
+PASS producer_credit 2.6s
+PASS roundtrip 0.6s
+PASS android_connected_fd 1.1s
+PASS nv12_layout 0.1s
+PASS nv21_conversion 0.2s
+PASS trace_disabled 0.1s
+PASS trace_default_capacity 0.1s
+PASS trace_override_capacity 0.2s
+PASS trace_invalid_capacity 0.1s
+PASS trace_bounded_concurrent 0.1s
+PASS trace_thread_limit 0.2s
+PASS portable_map_nv12 0.4s
+PASS portable_map_rgba 0.4s
+PASS portable_map_bgra 0.4s
+PASS portable_map_rgb10a2 0.4s
+PASS vulkan_header_contract 0.3s
+PASS vulkan_formats 2.1s
+PASS vulkan_ordering 1.1s
+PASS vulkan_adapter 0.4s
+PASS vulkan_generation 0.7s
+PASS sync_fd_contract 0.7s
+PASS device_lost_ready_fence 0.4s
+PASS device_lost_lease_fence 0.4s
+PASS reconnect_held 0.5s
+PASS av_rendezvous 0.3s
+PASS gst_pool_policy 2.4s
+PASS m5a_transport_relay 1.8s
+PASS m5a_transport_relay_audio_leads 1.9s
+PASS m5a_transport_relay_sync_negative 0.9s
+PASS m4_transport_audio_lags 1.3s
+PASS m4_transport_audio_leads 1.3s
+PASS m4_transport_jitter_drift 1.4s
+PASS m4_transport_negative_retimestamps 0.6s
+PASS av_memory_agreement 0.4s
+PASS ahb_memory_binding 0.4s
+PASS gst_policy_generation 0.9s
+PASS native_relay_android 0.4s
+PASS trace_details 0.1s
+PASS trace_compiled_out 0.1s
+PASS av_memory_adversarial 0.4s
+PASS native_relay_process_android 1.4s
+PASS gst_session_transport 2.4s
+PASS gst_session_epoch_c_api 0.3s
+PASS gst_shared_cpu_session 0.3s
+PASS gst_session_context 0.3s
+PASS gst_audio_sink 2.7s
+PASS gst_audio_source 2.5s
+PASS gst_shared_cpu_source 0.4s
+PASS gst_shared_cpu_roundtrip 0.4s
+PASS gst_shared_cpu_av 3.2s
+PASS gst_native_av_android 2.8s
+PASS gst_relay_local_session_android 0.4s
+PASS gst_relay_local_source_control_android 0.8s
+PASS gst_relay_video_event_controls_android 0.3s
+PASS gst_relay_supervisor_controls_android 0.3s
+PASS gst_relay_local_process_android 0.8s
+PASS gst_relay_local_pool_failures_android 1.2s
+PASS gst_relay_local_three_process_android 0.9s
+PASS gst_relay_local_three_process_av_android 0.9s
+PASS gst_relay_local_replacement_android 1.4s
+PASS gst_relay_local_recovery_android 1.4s
+FAIL gst_relay_local_bin_android 0.7s rc=1
+  | line 546: relay.initialize()==FL_OK
+PASS gst_relay_local_bin_negatives_android 1.3s
+PASS gst_relay_setup_negatives_android 4.4s
+FAIL gst_relay_local_bin_pause_android 0.6s rc=1
+  | line 890: video.initialize()==FL_OK
+FAIL gst_relay_local_bin_paused_cancel_android 0.6s rc=1
+  | line 890: video.initialize()==FL_OK
+FAIL gst_relay_bin_android 0.3s rc=1
+  | native relay mode 0 lease=0
+  | line 469: relaytest::createRelayPool(pool,(name+"-lease").c_str(),cfg,2,true,&leaseReader,&leaseWriter)==FL_OK
+FAIL gst_relay_lease_android 0.4s rc=1
+  | native relay mode 0 lease=1
+  | line 469: relaytest::createRelayPool(pool,(name+"-lease").c_str(),cfg,2,true,&leaseReader,&leaseWriter)==FL_OK
+FAIL gst_relay_bin_cancel_android 0.4s rc=1
+  | native relay mode 6 lease=0
+  | line 469: relaytest::createRelayPool(pool,(name+"-lease").c_str(),cfg,2,true,&leaseReader,&leaseWriter)==FL_OK
+FAIL gst_relay_bin_events_android 0.4s rc=1
+  | native relay mode 7 lease=0
+  | line 469: relaytest::createRelayPool(pool,(name+"-lease").c_str(),cfg,2,true,&leaseReader,&leaseWriter)==FL_OK
+FAIL gst_relay_bin_supervised_downstream_android 0.4s rc=1
+  | native relay mode 8 lease=0
+  | line 469: relaytest::createRelayPool(pool,(name+"-lease").c_str(),cfg,2,true,&leaseReader,&leaseWriter)==FL_OK
+  | relay pool setup: held-slot BUSY is bounded; geometry/capacity mismatch rejects; all temporary reservations returned
+FAIL gst_relay_bin_supervised_upstream_android 0.4s rc=1
+  | native relay mode 9 lease=0
+  | line 469: relaytest::createRelayPool(pool,(name+"-lease").c_str(),cfg,2,true,&leaseReader,&leaseWriter)==FL_OK
+FAIL gst_relay_pool_lifetime_android 0.4s rc=1
+  | native relay mode 10 lease=0
+  | line 377: relaytest::createRelayPool(pool,testName.c_str(),cfg,2,true,&reader,&writer)==FL_OK
+FAIL gst_relay_authenticated_pool_android 6.9s rc=1
+  | native relay mode 11 lease=0
+  | line 464: sent==FL_OK&&received==FL_OK&&leaseReader&&leaseWriter
+FAIL gst_relay_local_pool_android 1.9s rc=1
+  | native relay mode 12 lease=0
+  | line 444: exported.prepare(pool,cfg,2)==FL_OK
+FAIL gst_relay_local_cancel_downstream_android 0.4s rc=1
+  | native relay mode 13 lease=0
+  | line 444: exported.prepare(pool,cfg,2)==FL_OK
+FAIL gst_relay_local_cancel_upstream_android 0.4s rc=1
+  | native relay mode 14 lease=0
+  | line 444: exported.prepare(pool,cfg,2)==FL_OK
+FAIL gst_relay_local_events_android 0.4s rc=1
+  | native relay mode 15 lease=0
+  | line 444: exported.prepare(pool,cfg,2)==FL_OK
+PASS gst_relay_pool_controls_android 0.3s
+PASS gst_relay_av_android 4.5s
+PASS gst_relay_process_android 1.7s
+PASS gst_relay_reservation_android 1.0s
+PASS gst_relay_death_android 1.6s
+PASS gst_relay_downstream_death_android 2.1s
+PASS gst_relay_cancel_android 1.8s
+PASS gst_relay_automatic_negative_android 0.6s
+PASS gst_relay_decoder_android 1.5s
+PASS gst_shared_cpu_events 1.7s
+PASS gst_av_timeline 3.0s
+PASS gst_av_validation 15.1s
+PASS gst_av_bin 26.2s
+PASS gst_av_src_bin 18.7s
+FAIL gst_av_parity 14.9s rc=1
+  | CASE consumer-first av
+  |   consumer-first   producer=element consumer=element | producer=EOS consumer=EOS | frames 30/30 samples 24000/24000 lag v 150.2..150.6 a 150.1..150.6ms memory:SystemMemory
+  |   consumer-first   producer=element consumer=bin     | producer=EOS consumer=EOS | frames 30/30 samples 24000/24000 lag v 150.2..150.9 a 150.2..151.2ms memory:SystemMemory
+  |   consumer-first   producer=bin     consumer=element | producer=EOS consumer=EOS | frames 30/30 samples 24000/24000 lag v 150.2..150.8 a 150.2..150.7ms memory:SystemMemory
+  |   consumer-first   producer=bin     consumer=bin     | producer=EOS consumer=EOS | frames 30/30 samples 24000/24000 lag v 150.2..150.6 a 150.1..151.1ms memory:SystemMemory
+  |   => parity: producer=EOS consumer=EOS memory:SystemMemory
+  | CASE producer-first av
+  |   producer-first   producer=element consumer=element | producer=EOS consumer=EOS | frames 30/30 samples 24000/24000 lag v 150.2..150.6 a 150.2..150.6ms memory:SystemMemory
+  |   producer-first   producer=element consumer=bin     | producer=EOS consumer=EOS | frames 30/30 samples 24000/24000 lag v 150.2..150.9 a 150.2..151.0ms memory:SystemMemory
+  |   producer-first   producer=bin     consumer=element | producer=EOS consumer=EOS | frames 30/30 samples 24000/24000 lag v 150.2..150.9 a 150.2..150.8ms memory:SystemMemory
+  |   producer-first   producer=bin     consumer=bin     | producer=EOS consumer=EOS | frames 30/30 samples 24000/24000 lag v 150.2..150.9 a 150.2..150.7ms memory:SystemMemory
+  |   => parity: producer=EOS consumer=EOS memory:SystemMemory
+  | CASE burst
+  |   burst            producer=element consumer=element | producer=EOS consumer=EOS | frames 60/60 samples 48000/48000 lag v 150.1..312.7 a 150.1..311.9ms memory:SystemMemory
+  | line38 o.consumer.find("coordinated video frame replaced before it was read")!=std::string::npos&&o.producer.rfind("error: ",0)==0&&c.frames<FRAMES*2
+PASS gst_av_qualification 54.4s
+PASS gst_av_bench_smoke 7.2s
+PASS gst_av_bench_fault_producer_kill 3.7s
+PASS gst_av_bench_fault_consumer_kill 3.7s
+FAIL gst_av_bench_fault_consumer_stall 7.2s rc=1
+  | producer.pid=22954
+  | producer.pushed.frames=180
+  | producer.pushed.samples=288000
+  | producer.result=EOS
+  | producer.series.t_cpums_memkb_handles_threads=0.0:193:40952:6:2;1.0:380:44756:28:7;2.0:520:44756:28:7;3.0:663:44756:28:7;4.0:805:44756:28:7;5.0:944:44756:28:7;6.0:1087:44756:28:7;6.3:1109:44756:18:5;
+  | producer.stats.framelink-audio-sink-stats=framelink-audio-sink-stats, blocks=(guint64)600, pcm-bytes=(guint64)1152000, sample-frames=(guint64)288000, generation=(guint64)1, shared-pcm=(boolean)false;
+  | producer.stats.framelink-sink-stats=framelink-sink-stats, received=(guint64)180, submitted=(guint64)175, dropped=(guint64)5, ring-full-drops=(guint64)5;
+  | producer.threads=7..7 min=7 max=7
+  | producer.threads.slope.per_min=0.00
+  | producer.video.push_burst.max=0
+  | producer.video.push_interval.ms=n=120 p50=33.33 p95=33.52 p99=33.60 max=33.60 min=33.03
+  | producer.video.push_lateness.ms=n=120 p50=0.35 p95=0.49 p99=0.52 max=0.55 min=0.20
+  | seconds=6
+  | video.pool=2
+  | video.queue=1
+PASS gst_av_bench_fault_audio_drop 4.0s
+PASS gst_av_bench_fault_audio_gap 7.1s
+PASS gst_av_bench_fault_consumer_stall_native 7.1s
+PASS gst_av_bench_fault_consumer_stall_native_tail 7.2s
+PASS gst_av_bench_fault_video-no-pts 4.0s
+PASS gst_av_bench_fault_video-stale-meta 4.0s
+PASS gst_av_bench_fault_audio-no-pts 3.9s
+PASS gst_av_bench_fault_audio-misaligned 4.0s
+PASS gst_local_av 3.7s
+PASS gst_local_audio 1.8s
+PASS gst_event_channel 3.1s
+TOTAL pass=136 fail=17 skip=1 of 154
+FAILED: gst_relay_local_bin_android gst_relay_local_bin_pause_android gst_relay_local_bin_paused_cancel_android gst_relay_bin_android gst_relay_lease_android gst_relay_bin_cancel_android gst_relay_bin_events_android gst_relay_bin_supervised_downstream_android gst_relay_bin_supervised_upstream_android gst_relay_pool_lifetime_android gst_relay_authenticated_pool_android gst_relay_local_pool_android gst_relay_local_cancel_downstream_android gst_relay_local_cancel_upstream_android gst_relay_local_events_android gst_av_parity gst_av_bench_fault_consumer_stall

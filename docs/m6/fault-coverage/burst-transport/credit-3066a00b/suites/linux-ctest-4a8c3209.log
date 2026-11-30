@@ -1,0 +1,424 @@
+Test project build-gst
+        Start   1: egl_readback
+  1/205 Test   #1: egl_readback ....................................   Passed    1.85 sec
+        Start   2: native_cpu_write_visibility
+  2/205 Test   #2: native_cpu_write_visibility .....................   Passed    0.59 sec
+        Start   3: read_lease_egl
+  3/205 Test   #3: read_lease_egl ..................................   Passed    0.09 sec
+        Start   4: read_lease_egl_producer_death
+  4/205 Test   #4: read_lease_egl_producer_death ...................   Passed    0.09 sec
+        Start   5: read_lease_egl_delayed_completion
+  5/205 Test   #5: read_lease_egl_delayed_completion ...............***Skipped   0.08 sec
+        Start   6: read_lease_egl_gpu_busy_completion
+  6/205 Test   #6: read_lease_egl_gpu_busy_completion ..............   Passed    0.70 sec
+        Start   7: read_leases
+  7/205 Test   #7: read_leases .....................................   Passed    0.09 sec
+        Start   8: frame_metadata_contract
+  8/205 Test   #8: frame_metadata_contract .........................   Passed    0.00 sec
+        Start   9: read_ledger
+  9/205 Test   #9: read_ledger .....................................   Passed    0.00 sec
+        Start  10: session_contract
+ 10/205 Test  #10: session_contract ................................   Passed    0.00 sec
+        Start  11: session_optional_tracks
+ 11/205 Test  #11: session_optional_tracks .........................   Passed    0.00 sec
+        Start  12: session_contract_c_api
+ 12/205 Test  #12: session_contract_c_api ..........................   Passed    0.00 sec
+        Start  13: memory_boundary
+ 13/205 Test  #13: memory_boundary .................................   Passed    0.00 sec
+        Start  14: shared_cpu_reconnect
+ 14/205 Test  #14: shared_cpu_reconnect ............................   Passed    0.03 sec
+        Start  15: shared_cpu_eos
+ 15/205 Test  #15: shared_cpu_eos ..................................   Passed    0.00 sec
+        Start  16: shared_cpu_channel_c
+ 16/205 Test  #16: shared_cpu_channel_c ............................   Passed    0.00 sec
+        Start  17: shared_cpu_channel
+ 17/205 Test  #17: shared_cpu_channel ..............................   Passed    0.06 sec
+        Start  18: shared_cpu_release
+ 18/205 Test  #18: shared_cpu_release ..............................   Passed    0.03 sec
+        Start  19: shared_cpu_control
+ 19/205 Test  #19: shared_cpu_control ..............................   Passed    0.04 sec
+        Start  20: shared_cpu_imported_pool
+ 20/205 Test  #20: shared_cpu_imported_pool ........................   Passed    0.01 sec
+        Start  21: shared_cpu_allocation
+ 21/205 Test  #21: shared_cpu_allocation ...........................   Passed    0.01 sec
+        Start  22: shared_cpu_pool
+ 22/205 Test  #22: shared_cpu_pool .................................   Passed    0.00 sec
+        Start  23: shared_cpu_contract
+ 23/205 Test  #23: shared_cpu_contract .............................   Passed    0.00 sec
+        Start  24: shared_cpu_contract_c_api
+ 24/205 Test  #24: shared_cpu_contract_c_api .......................   Passed    0.00 sec
+        Start  25: memory_contract
+ 25/205 Test  #25: memory_contract .................................   Passed    0.00 sec
+        Start  26: memory_contract_c_api
+ 26/205 Test  #26: memory_contract_c_api ...........................   Passed    0.00 sec
+        Start  27: external_pool_1
+ 27/205 Test  #27: external_pool_1 .................................   Passed    0.25 sec
+        Start  28: external_pool_2
+ 28/205 Test  #28: external_pool_2 .................................   Passed    0.34 sec
+        Start  29: external_pool_3
+ 29/205 Test  #29: external_pool_3 .................................   Passed    0.25 sec
+        Start  30: external_pool_4
+ 30/205 Test  #30: external_pool_4 .................................   Passed    0.35 sec
+        Start  31: dmabuf_pool_snapshot
+ 31/205 Test  #31: dmabuf_pool_snapshot ............................   Passed    0.16 sec
+        Start  32: buffer_references
+ 32/205 Test  #32: buffer_references ...............................   Passed    0.11 sec
+        Start  33: submit_ownership
+ 33/205 Test  #33: submit_ownership ................................   Passed    0.27 sec
+        Start  34: memory_resource_1
+ 34/205 Test  #34: memory_resource_1 ...............................   Passed    0.04 sec
+        Start  35: memory_resource_2
+ 35/205 Test  #35: memory_resource_2 ...............................   Passed    0.03 sec
+        Start  36: memory_resource_3
+ 36/205 Test  #36: memory_resource_3 ...............................   Passed    0.04 sec
+        Start  37: memory_resource_4
+ 37/205 Test  #37: memory_resource_4 ...............................   Passed    0.04 sec
+        Start  38: ipc_expanded_capacity
+ 38/205 Test  #38: ipc_expanded_capacity ...........................   Passed    0.14 sec
+        Start  39: ipc_connected_fd
+ 39/205 Test  #39: ipc_connected_fd ................................   Passed    0.05 sec
+        Start  40: frame_metadata
+ 40/205 Test  #40: frame_metadata ..................................   Passed    0.19 sec
+        Start  41: expanded_pool
+ 41/205 Test  #41: expanded_pool ...................................   Passed    0.22 sec
+        Start  42: receive_queue
+ 42/205 Test  #42: receive_queue ...................................   Passed    1.49 sec
+        Start  43: producer_credit
+ 43/205 Test  #43: producer_credit .................................   Passed    2.17 sec
+        Start  44: roundtrip
+ 44/205 Test  #44: roundtrip .......................................   Passed    0.20 sec
+        Start  45: nv12_layout
+ 45/205 Test  #45: nv12_layout .....................................   Passed    0.00 sec
+        Start  46: nv21_conversion
+ 46/205 Test  #46: nv21_conversion .................................   Passed    0.03 sec
+        Start  47: nv12_roundtrip
+ 47/205 Test  #47: nv12_roundtrip ..................................   Passed    0.34 sec
+        Start  48: gst_egl_readback
+ 48/205 Test  #48: gst_egl_readback ................................   Passed    1.47 sec
+        Start  49: gst_native_producer_linux
+ 49/205 Test  #49: gst_native_producer_linux .......................   Passed    0.08 sec
+        Start  50: gst_native_source
+ 50/205 Test  #50: gst_native_source ...............................   Passed    0.48 sec
+        Start  51: gst_nv12_roundtrip
+ 51/205 Test  #51: gst_nv12_roundtrip ..............................   Passed    1.47 sec
+        Start  52: gst_rgb10a2_roundtrip
+ 52/205 Test  #52: gst_rgb10a2_roundtrip ...........................   Passed    1.49 sec
+        Start  53: sample_bgra
+ 53/205 Test  #53: sample_bgra .....................................   Passed    0.49 sec
+        Start  54: sample_nv12
+ 54/205 Test  #54: sample_nv12 .....................................   Passed    0.20 sec
+        Start  55: sample_slow
+ 55/205 Test  #55: sample_slow .....................................   Passed    0.44 sec
+        Start  56: sample_metadata
+ 56/205 Test  #56: sample_metadata .................................   Passed    0.14 sec
+        Start  57: sample_reconnect
+ 57/205 Test  #57: sample_reconnect ................................   Passed    0.33 sec
+        Start  58: sample_release_disconnected
+ 58/205 Test  #58: sample_release_disconnected .....................   Passed    0.19 sec
+        Start  59: sample_consumed_disconnected
+ 59/205 Test  #59: sample_consumed_disconnected ....................   Passed    0.19 sec
+        Start  60: sample_geometry
+ 60/205 Test  #60: sample_geometry .................................   Passed    0.38 sec
+        Start  61: sample_slots
+ 61/205 Test  #61: sample_slots ....................................   Passed    0.45 sec
+        Start  62: sample_gpu_sync
+ 62/205 Test  #62: sample_gpu_sync .................................   Passed    0.19 sec
+        Start  63: sample_invalid_cli
+ 63/205 Test  #63: sample_invalid_cli ..............................   Passed    0.00 sec
+        Start  64: sample_wrong_role
+ 64/205 Test  #64: sample_wrong_role ...............................   Passed    0.00 sec
+        Start  65: sample_corruption
+ 65/205 Test  #65: sample_corruption ...............................   Passed    0.14 sec
+        Start  66: trace_disabled
+ 66/205 Test  #66: trace_disabled ..................................   Passed    0.01 sec
+        Start  67: trace_default_capacity
+ 67/205 Test  #67: trace_default_capacity ..........................   Passed    0.01 sec
+        Start  68: trace_override_capacity
+ 68/205 Test  #68: trace_override_capacity .........................   Passed    0.01 sec
+        Start  69: trace_invalid_capacity
+ 69/205 Test  #69: trace_invalid_capacity ..........................   Passed    0.01 sec
+        Start  70: trace_bounded_concurrent
+ 70/205 Test  #70: trace_bounded_concurrent ........................   Passed    0.00 sec
+        Start  71: trace_thread_limit
+ 71/205 Test  #71: trace_thread_limit ..............................   Passed    0.00 sec
+        Start  72: portable_map_nv12
+ 72/205 Test  #72: portable_map_nv12 ...............................   Passed    0.15 sec
+        Start  73: portable_map_rgba
+ 73/205 Test  #73: portable_map_rgba ...............................   Passed    0.33 sec
+        Start  74: portable_map_bgra
+ 74/205 Test  #74: portable_map_bgra ...............................   Passed    0.33 sec
+        Start  75: portable_map_rgb10a2
+ 75/205 Test  #75: portable_map_rgb10a2 ............................   Passed    0.33 sec
+        Start  76: vulkan_header_contract
+ 76/205 Test  #76: vulkan_header_contract ..........................   Passed    0.00 sec
+        Start  77: vulkan_formats
+ 77/205 Test  #77: vulkan_formats ..................................   Passed    1.26 sec
+        Start  78: vulkan_ordering
+ 78/205 Test  #78: vulkan_ordering .................................   Passed    0.73 sec
+        Start  79: vulkan_adapter
+ 79/205 Test  #79: vulkan_adapter ..................................   Passed    0.30 sec
+        Start  80: vulkan_generation
+ 80/205 Test  #80: vulkan_generation ...............................   Passed    0.33 sec
+        Start  81: sync_fd_contract
+ 81/205 Test  #81: sync_fd_contract ................................   Passed    0.41 sec
+        Start  82: device_lost_ready_fence
+ 82/205 Test  #82: device_lost_ready_fence .........................   Passed    0.03 sec
+        Start  83: device_lost_lease_fence
+ 83/205 Test  #83: device_lost_lease_fence .........................   Passed    0.03 sec
+        Start  84: reconnect_held
+ 84/205 Test  #84: reconnect_held ..................................   Passed    0.07 sec
+        Start  85: gst_av_session
+ 85/205 Test  #85: gst_av_session ..................................   Passed    3.26 sec
+        Start  86: gst_av_faults
+ 86/205 Test  #86: gst_av_faults ...................................   Passed    2.57 sec
+        Start  87: gst_timestamp_contract
+ 87/205 Test  #87: gst_timestamp_contract ..........................   Passed    0.22 sec
+        Start  88: gst_device_lost
+ 88/205 Test  #88: gst_device_lost .................................   Passed    0.02 sec
+        Start  89: session_contract_peers
+ 89/205 Test  #89: session_contract_peers ..........................   Passed    0.03 sec
+        Start  90: av_rendezvous
+ 90/205 Test  #90: av_rendezvous ...................................   Passed    0.01 sec
+        Start  91: av_connected_fd
+ 91/205 Test  #91: av_connected_fd .................................   Passed    0.00 sec
+        Start  92: av_auth
+ 92/205 Test  #92: av_auth .........................................   Passed    0.01 sec
+        Start  93: av_producer_help
+ 93/205 Test  #93: av_producer_help ................................   Passed    0.00 sec
+        Start  94: av_consumer_help
+ 94/205 Test  #94: av_consumer_help ................................   Passed    0.00 sec
+        Start  95: m3_av_apps
+ 95/205 Test  #95: m3_av_apps ......................................   Passed   28.42 sec
+        Start  96: gst_pool_policy
+ 96/205 Test  #96: gst_pool_policy .................................   Passed    1.82 sec
+        Start  97: m5a_transport_relay
+ 97/205 Test  #97: m5a_transport_relay .............................   Passed    1.02 sec
+        Start  98: m5a_transport_relay_audio_leads
+ 98/205 Test  #98: m5a_transport_relay_audio_leads .................   Passed    0.99 sec
+        Start  99: m5a_transport_relay_sync_negative
+ 99/205 Test  #99: m5a_transport_relay_sync_negative ...............   Passed    0.46 sec
+        Start 100: m4_transport_audio_lags
+100/205 Test #100: m4_transport_audio_lags .........................   Passed    0.56 sec
+        Start 101: m4_transport_audio_leads
+101/205 Test #101: m4_transport_audio_leads ........................   Passed    0.54 sec
+        Start 102: m4_transport_jitter_drift
+102/205 Test #102: m4_transport_jitter_drift .......................   Passed    0.72 sec
+        Start 103: m4_transport_negative_retimestamps
+103/205 Test #103: m4_transport_negative_retimestamps ..............   Passed    0.19 sec
+        Start 104: audio_alignment
+104/205 Test #104: audio_alignment .................................   Passed    0.05 sec
+        Start 105: av_offer_bounds
+105/205 Test #105: av_offer_bounds .................................   Passed    0.02 sec
+        Start 106: m4_av_recovery
+106/205 Test #106: m4_av_recovery ..................................   Passed    9.19 sec
+        Start 107: m5_finite_budget
+107/205 Test #107: m5_finite_budget ................................   Passed   18.72 sec
+        Start 108: m4_authenticated_offsets
+108/205 Test #108: m4_authenticated_offsets ........................   Passed    5.76 sec
+        Start 109: m4_source_drift
+109/205 Test #109: m4_source_drift .................................   Passed   37.87 sec
+        Start 110: av_audio_segment
+110/205 Test #110: av_audio_segment ................................   Passed    0.01 sec
+        Start 111: m5_external_pipeline
+111/205 Test #111: m5_external_pipeline ............................   Passed    5.63 sec
+        Start 112: gst_sink_stats
+112/205 Test #112: gst_sink_stats ..................................   Passed    0.32 sec
+        Start 113: gst_preconnect_slots
+113/205 Test #113: gst_preconnect_slots ............................   Passed    0.02 sec
+        Start 114: m5_startup
+114/205 Test #114: m5_startup ......................................   Passed   30.39 sec
+        Start 115: m5_preconnect
+115/205 Test #115: m5_preconnect ...................................   Passed   19.49 sec
+        Start 116: m5_consumer_drain
+116/205 Test #116: m5_consumer_drain ...............................   Passed   25.78 sec
+        Start 117: frame_accounting_negative_controls
+117/205 Test #117: frame_accounting_negative_controls ..............   Passed    0.05 sec
+        Start 118: renderer_identity_negative_controls
+118/205 Test #118: renderer_identity_negative_controls .............   Passed    0.05 sec
+        Start 119: broker_producer_stream
+119/205 Test #119: broker_producer_stream ..........................   Passed   22.74 sec
+        Start 120: broker_memory_extension
+120/205 Test #120: broker_memory_extension .........................   Passed    4.86 sec
+        Start 121: av_memory_agreement
+121/205 Test #121: av_memory_agreement .............................   Passed    0.02 sec
+        Start 122: broker_memory_binding
+122/205 Test #122: broker_memory_binding ...........................   Passed    1.37 sec
+        Start 123: gst_policy_generation
+123/205 Test #123: gst_policy_generation ...........................   Passed    0.48 sec
+        Start 124: native_relay_linux
+124/205 Test #124: native_relay_linux ..............................   Passed    0.12 sec
+        Start 125: trace_details
+125/205 Test #125: trace_details ...................................   Passed    0.00 sec
+        Start 126: trace_compiled_out
+126/205 Test #126: trace_compiled_out ..............................   Passed    0.00 sec
+        Start 127: av_memory_adversarial
+127/205 Test #127: av_memory_adversarial ...........................   Passed    0.01 sec
+        Start 128: native_relay_process_linux
+128/205 Test #128: native_relay_process_linux ......................   Passed    0.24 sec
+        Start 129: broker_video_factory
+129/205 Test #129: broker_video_factory ............................   Passed   20.71 sec
+        Start 130: local_native_bench_analyzer
+130/205 Test #130: local_native_bench_analyzer .....................   Passed    0.17 sec
+        Start 131: boundary_av_analyzer
+131/205 Test #131: boundary_av_analyzer ............................   Passed    0.55 sec
+        Start 132: relay_trace_checker
+132/205 Test #132: relay_trace_checker .............................   Passed    0.03 sec
+        Start 133: gst_session_transport
+133/205 Test #133: gst_session_transport ...........................   Passed    1.12 sec
+        Start 134: gst_session_epoch_c_api
+134/205 Test #134: gst_session_epoch_c_api .........................   Passed    0.02 sec
+        Start 135: gst_shared_cpu_session
+135/205 Test #135: gst_shared_cpu_session ..........................   Passed    0.02 sec
+        Start 136: gst_session_context
+136/205 Test #136: gst_session_context .............................   Passed    0.02 sec
+        Start 137: gst_audio_sink
+137/205 Test #137: gst_audio_sink ..................................   Passed    1.19 sec
+        Start 138: gst_audio_source
+138/205 Test #138: gst_audio_source ................................   Passed    1.25 sec
+        Start 139: gst_shared_cpu_source
+139/205 Test #139: gst_shared_cpu_source ...........................   Passed    0.07 sec
+        Start 140: gst_shared_cpu_roundtrip
+140/205 Test #140: gst_shared_cpu_roundtrip ........................   Passed    0.19 sec
+        Start 141: gst_shared_cpu_av
+141/205 Test #141: gst_shared_cpu_av ...............................   Passed    2.21 sec
+        Start 142: gst_native_av_linux
+142/205 Test #142: gst_native_av_linux .............................   Passed    2.64 sec
+        Start 143: gst_relay_local_session_linux
+143/205 Test #143: gst_relay_local_session_linux ...................   Passed    0.04 sec
+        Start 144: gst_relay_local_source_control_linux
+144/205 Test #144: gst_relay_local_source_control_linux ............   Passed    0.11 sec
+        Start 145: gst_relay_local_process_linux
+145/205 Test #145: gst_relay_local_process_linux ...................   Passed    0.17 sec
+        Start 146: gst_relay_local_pool_failures_linux
+146/205 Test #146: gst_relay_local_pool_failures_linux .............   Passed    0.95 sec
+        Start 147: gst_relay_local_three_process_linux
+147/205 Test #147: gst_relay_local_three_process_linux .............   Passed    0.17 sec
+        Start 148: gst_relay_local_three_process_av_linux
+148/205 Test #148: gst_relay_local_three_process_av_linux ..........   Passed    0.20 sec
+        Start 149: gst_relay_local_replacement_linux
+149/205 Test #149: gst_relay_local_replacement_linux ...............   Passed    0.32 sec
+        Start 150: gst_relay_local_recovery_linux
+150/205 Test #150: gst_relay_local_recovery_linux ..................   Passed    0.36 sec
+        Start 151: gst_relay_local_bin_linux
+151/205 Test #151: gst_relay_local_bin_linux .......................   Passed    0.25 sec
+        Start 152: gst_relay_local_bin_negatives_linux
+152/205 Test #152: gst_relay_local_bin_negatives_linux .............   Passed    1.05 sec
+        Start 153: gst_relay_setup_negatives_linux
+153/205 Test #153: gst_relay_setup_negatives_linux .................   Passed    4.04 sec
+        Start 154: gst_relay_video_event_controls_linux
+154/205 Test #154: gst_relay_video_event_controls_linux ............   Passed    0.02 sec
+        Start 155: gst_relay_supervisor_controls_linux
+155/205 Test #155: gst_relay_supervisor_controls_linux .............   Passed    0.01 sec
+        Start 156: gst_relay_local_bin_pause_linux
+156/205 Test #156: gst_relay_local_bin_pause_linux .................   Passed    0.28 sec
+        Start 157: gst_relay_local_bin_paused_cancel_linux
+157/205 Test #157: gst_relay_local_bin_paused_cancel_linux .........   Passed    0.57 sec
+        Start 158: gst_relay_bin_linux
+158/205 Test #158: gst_relay_bin_linux .............................   Passed    0.32 sec
+        Start 159: gst_relay_lease_linux
+159/205 Test #159: gst_relay_lease_linux ...........................   Passed    0.45 sec
+        Start 160: gst_relay_bin_cancel_linux
+160/205 Test #160: gst_relay_bin_cancel_linux ......................   Passed    0.63 sec
+        Start 161: gst_relay_bin_events_linux
+161/205 Test #161: gst_relay_bin_events_linux ......................   Passed    0.32 sec
+        Start 162: gst_relay_bin_supervised_downstream_linux
+162/205 Test #162: gst_relay_bin_supervised_downstream_linux .......   Passed    0.50 sec
+        Start 163: gst_relay_bin_supervised_upstream_linux
+163/205 Test #163: gst_relay_bin_supervised_upstream_linux .........   Passed    0.36 sec
+        Start 164: gst_relay_pool_lifetime_linux
+164/205 Test #164: gst_relay_pool_lifetime_linux ...................   Passed    6.56 sec
+        Start 165: gst_relay_authenticated_pool_linux
+165/205 Test #165: gst_relay_authenticated_pool_linux ..............   Passed    0.33 sec
+        Start 166: gst_relay_local_pool_linux
+166/205 Test #166: gst_relay_local_pool_linux ......................   Passed    0.33 sec
+        Start 167: gst_relay_local_cancel_downstream_linux
+167/205 Test #167: gst_relay_local_cancel_downstream_linux .........   Passed    0.54 sec
+        Start 168: gst_relay_local_cancel_upstream_linux
+168/205 Test #168: gst_relay_local_cancel_upstream_linux ...........   Passed    0.32 sec
+        Start 169: gst_relay_local_events_linux
+169/205 Test #169: gst_relay_local_events_linux ....................   Passed    0.32 sec
+        Start 170: gst_relay_pool_controls_linux
+170/205 Test #170: gst_relay_pool_controls_linux ...................   Passed    0.01 sec
+        Start 171: gst_relay_av_linux
+171/205 Test #171: gst_relay_av_linux ..............................   Passed    2.67 sec
+        Start 172: gst_relay_process_linux
+172/205 Test #172: gst_relay_process_linux .........................   Passed    0.30 sec
+        Start 173: gst_relay_reservation_linux
+173/205 Test #173: gst_relay_reservation_linux .....................   Passed    0.24 sec
+        Start 174: gst_relay_death_linux
+174/205 Test #174: gst_relay_death_linux ...........................   Passed    0.14 sec
+        Start 175: gst_relay_downstream_death_linux
+175/205 Test #175: gst_relay_downstream_death_linux ................   Passed    0.16 sec
+        Start 176: gst_relay_cancel_linux
+176/205 Test #176: gst_relay_cancel_linux ..........................   Passed    0.52 sec
+        Start 177: gst_relay_automatic_negative_linux
+177/205 Test #177: gst_relay_automatic_negative_linux ..............   Passed    0.27 sec
+        Start 178: gst_relay_decoder_linux
+178/205 Test #178: gst_relay_decoder_linux .........................   Passed    0.99 sec
+        Start 179: gst_shared_cpu_events
+179/205 Test #179: gst_shared_cpu_events ...........................   Passed    1.33 sec
+        Start 180: gst_av_timeline
+180/205 Test #180: gst_av_timeline .................................   Passed    2.04 sec
+        Start 181: gst_av_validation
+181/205 Test #181: gst_av_validation ...............................   Passed   12.88 sec
+        Start 182: gst_av_bin
+182/205 Test #182: gst_av_bin ......................................   Passed   25.04 sec
+        Start 183: gst_av_src_bin
+183/205 Test #183: gst_av_src_bin ..................................   Passed   17.62 sec
+        Start 184: gst_av_parity
+184/205 Test #184: gst_av_parity ...................................   Passed   99.34 sec
+        Start 185: gst_av_qualification
+185/205 Test #185: gst_av_qualification ............................   Passed   46.79 sec
+        Start 186: gst_av_bench_gpu_readback
+186/205 Test #186: gst_av_bench_gpu_readback .......................   Passed    6.51 sec
+        Start 187: gst_av_bench_smoke
+187/205 Test #187: gst_av_bench_smoke ..............................   Passed    6.41 sec
+        Start 188: gst_av_bench_fault_producer_kill
+188/205 Test #188: gst_av_bench_fault_producer_kill ................   Passed    3.26 sec
+        Start 189: gst_av_bench_fault_consumer_kill
+189/205 Test #189: gst_av_bench_fault_consumer_kill ................   Passed    3.29 sec
+        Start 190: gst_av_bench_fault_consumer_stall
+190/205 Test #190: gst_av_bench_fault_consumer_stall ...............   Passed    6.36 sec
+        Start 191: gst_av_bench_fault_audio_drop
+191/205 Test #191: gst_av_bench_fault_audio_drop ...................   Passed    3.36 sec
+        Start 192: gst_av_bench_fault_audio_gap
+192/205 Test #192: gst_av_bench_fault_audio_gap ....................   Passed    6.36 sec
+        Start 193: gst_av_bench_fault_consumer_stall_native
+193/205 Test #193: gst_av_bench_fault_consumer_stall_native ........   Passed    6.35 sec
+        Start 194: gst_av_bench_fault_consumer_stall_native_tail
+194/205 Test #194: gst_av_bench_fault_consumer_stall_native_tail ...   Passed    6.52 sec
+        Start 195: gst_av_bench_fault_video-no-pts
+195/205 Test #195: gst_av_bench_fault_video-no-pts .................   Passed    3.30 sec
+        Start 196: gst_av_bench_fault_video-stale-meta
+196/205 Test #196: gst_av_bench_fault_video-stale-meta .............   Passed    3.26 sec
+        Start 197: gst_av_bench_fault_audio-no-pts
+197/205 Test #197: gst_av_bench_fault_audio-no-pts .................   Passed    3.26 sec
+        Start 198: gst_av_bench_fault_audio-misaligned
+198/205 Test #198: gst_av_bench_fault_audio-misaligned .............   Passed    3.30 sec
+        Start 199: gst_local_av
+199/205 Test #199: gst_local_av ....................................   Passed    3.13 sec
+        Start 200: m5b_gst_av_example
+200/205 Test #200: m5b_gst_av_example ..............................   Passed   58.22 sec
+        Start 201: gst_local_audio
+201/205 Test #201: gst_local_audio .................................   Passed    1.13 sec
+        Start 202: gst_event_channel
+202/205 Test #202: gst_event_channel ...............................   Passed    2.35 sec
+        Start 203: gst_local_native_bench_smoke_linux
+203/205 Test #203: gst_local_native_bench_smoke_linux ..............   Passed    3.53 sec
+        Start 204: local_decoder_checker
+204/205 Test #204: local_decoder_checker ...........................   Passed    0.05 sec
+        Start 205: local_decoder_rate_checker
+205/205 Test #205: local_decoder_rate_checker ......................   Passed    0.20 sec
+
+100% tests passed, 0 tests failed out of 205
+
+Label Time Summary:
+gpu                     = 125.45 sec*proc (52 tests)
+gst_video_regression    =   8.85 sec*proc (12 tests)
+integration             =  85.18 sec*proc (8 tests)
+m5b_av                  = 272.12 sec*proc (14 tests)
+
+Total Test time (real) = 637.14 sec
+
+The following tests did not run:
+	  5 - read_lease_egl_delayed_completion (Skipped)
