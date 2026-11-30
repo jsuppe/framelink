@@ -8,12 +8,15 @@
 //                 and the producer waits for the consumer's GPU completion.
 //   --adapter     flVkCheckAdapter accepts the ring's GPU and rejects another.
 //   --generation  a geometry change invalidates imports; re-import works.
+//   --nv12-slots  (Linux) kept per-slot imports of a CPU-written 4K NV12 ring,
+//                 across several slots, read every frame byte for byte.
 //
 // Exit 77 (skip) when there is no Vulkan loader or no device with the required
 // extensions. FL_VK_NEGATIVE=skip-ready-wait|early-consumed-signal breaks the
 // ordering test on purpose, and =no-import-flag drops FL_VULKAN_IMPORT from
 // --formats; each must then fail (the last only where the default allocation
-// is not importable, e.g. Linux/NVIDIA).
+// is not importable, e.g. Linux/NVIDIA). =combined-nv12 forces the combined
+// import in --nv12-slots, which must then fail on NVIDIA Linux 580.x.
 #if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
@@ -31,6 +34,7 @@
 
 #include "framelink_vulkan.h"
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cstdio>
@@ -890,6 +894,89 @@ int orderingTest(Vk& vk) {
     return 0;
 }
 
+// ---- --nv12-slots ------------------------------------------------------------------
+// Linux: on NVIDIA 580.x the 2nd and 3rd combined NV12 imports in a device read
+// wrong chroma at 4K for their whole life (docs/m6/vulkan-nv12-chroma-20261130).
+// flVkImportImage imports NV12 per plane by default since; this checks that
+// kept imports of several slots read every frame. Frames are produced in
+// batches that stay unread, so they land in distinct slots (one frame at a
+// time reuses slot 0 and imports only once).
+int nv12SlotsTest(Vk& vk) {
+#if defined(_WIN32) || defined(__ANDROID__)
+    (void)vk;
+    std::printf("SKIP --nv12-slots: Linux DMA-BUF imports only\n");
+    return 77;
+#else
+    const uint32_t W = 3840, H = 2160, pool = 7, batch = pool - 2, frames = 20;
+    std::string name = channelName("nv12slots");
+    flChannel* c = nullptr;
+    const flResult created = flCreateChannelEx(name.c_str(), W, H, FL_FORMAT_NV12, pool,
+                                               FL_GPU_SYNC | FL_MAP_CPU | FL_VULKAN_IMPORT, &c);
+    if (created == FL_FORMAT_UNSUPPORTED) { std::printf("SKIP --nv12-slots: NV12 ring unsupported\n"); return 77; }
+    CHECK(created == FL_OK);
+    CHECK(flSetReceiveQueue(c, batch) == FL_OK);
+    flChannel* p = openProducer(name);
+    flVkSync csync{};
+    CHECK(flVkCreateSync(&vk.cons.ctx, c, &csync) == FL_OK);
+    VkSemaphore readyBinary = VK_NULL_HANDLE;
+    VkSemaphoreCreateInfo sci{VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO};
+    CHECK(vk.CreateSemaphore(vk.cons.device, &sci, nullptr, &readyBinary) == VK_SUCCESS);
+    HostBuffer readback = makeHostBuffer(vk, vk.cons, (VkDeviceSize)W * H * 3 / 2);
+    flVkImportDesc desc{};
+    desc.usage = VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
+    desc.flags = FL_VK_IMPORT_NO_VIEW;
+    const char* negative = std::getenv("FL_VK_NEGATIVE");
+    if (negative && !std::strcmp(negative, "combined-nv12")) desc.flags |= FL_VK_IMPORT_COMBINED;
+    uint32_t perPlane = 0;
+    {
+        ImportCache imports(vk, vk.cons);
+        Gpu cg(vk, vk.cons);
+        for (uint32_t first = 1; first <= frames; first += batch) {
+            const uint32_t last = std::min(frames, first + batch - 1);
+            for (uint32_t k = first; k <= last; ++k) {
+                flBuffer b{};
+                CHECK(flAcquireBuffer(p, &b, 3000) == FL_OK);
+                cpuWrite(b.image, FL_FORMAT_NV12, W, H, pattern(k));
+                CHECK(flSubmit(p, &b, (int64_t)k) == FL_OK);
+            }
+            for (uint32_t k = first; k <= last; ++k) {
+                flFrame f{};
+                CHECK(flAcquireFrame(c, &f, 3000) == FL_OK);
+                CHECK(f.ptsNs == (int64_t)k);
+                const flVkImage* img = nullptr;
+                const size_t before = imports.slots.size();
+                CHECK(imports.get(c, f.slot, f.image, desc, &img) == FL_OK);
+                if (imports.slots.size() > before) perPlane += img->imageCount == 2;
+                flVkSemaphoreOp wait, signal;
+                CHECK(flVkFrameReady(&vk.cons.ctx, &csync, &f, readyBinary, &wait) == FL_OK);
+                CHECK(flVkFrameConsumed(&vk.cons.ctx, &csync, &f, &signal) == FL_OK);
+                cg.begin();
+                recordRead(cg, *img, readback);
+                cg.submit(&wait, &signal);
+                CHECK(flVkFrameRelease(&vk.cons.ctx, &csync, &f) == FL_OK);
+                cg.wait();
+                const std::string bad = compareReadback(*img, readback, pattern(k));
+                if (!bad.empty()) {
+                    std::fprintf(stderr, "FAIL nv12-slots frame %u slot %u (%s import): %s\n", k, f.slot,
+                                 img->imageCount == 2 ? "per-plane" : "combined", bad.c_str());
+                    failNow();
+                }
+            }
+        }
+        std::printf("nv12-slots: %zu slots kept, %u per-plane, %u frames read exactly\n",
+                    imports.slots.size(), perPlane, frames);
+        CHECK(imports.slots.size() >= 3); // the 2nd and 3rd imports are the ones at risk
+    }
+    vk.DeviceWaitIdle(vk.cons.device);
+    freeHostBuffer(vk, readback);
+    vk.DestroySemaphore(vk.cons.device, readyBinary, nullptr);
+    flVkDestroySync(&vk.cons.ctx, &csync);
+    flClose(p);
+    flClose(c);
+    return 0;
+#endif
+}
+
 // ---- --adapter / --generation -----------------------------------------------------
 
 int adapterTest(Vk& vk, flChannel* ring) {
@@ -979,8 +1066,8 @@ int main(int argc, char** argv) {
         failNow();
     }).detach();
     std::string mode = argc > 1 ? argv[1] : "";
-    if (mode != "--formats" && mode != "--ordering" && mode != "--adapter" && mode != "--generation") {
-        std::fprintf(stderr, "usage: %s --formats|--ordering|--adapter|--generation\n", argv[0]);
+    if (mode != "--formats" && mode != "--ordering" && mode != "--adapter" && mode != "--generation" && mode != "--nv12-slots") {
+        std::fprintf(stderr, "usage: %s --formats|--ordering|--adapter|--generation|--nv12-slots\n", argv[0]);
         return 2;
     }
     // A probe ring names the GPU FrameLink allocates on; Vulkan must match it.
@@ -995,6 +1082,7 @@ int main(int argc, char** argv) {
     if (mode == "--formats") rc = formatsTest(vk);
     else if (mode == "--ordering") rc = orderingTest(vk);
     else if (mode == "--adapter") rc = adapterTest(vk, probe);
+    else if (mode == "--nv12-slots") rc = nv12SlotsTest(vk);
     else rc = generationTest(vk);
     flClose(probe);
     destroyVulkan(vk);

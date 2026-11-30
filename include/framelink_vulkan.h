@@ -283,11 +283,15 @@ FL_VK_INLINE VkFormat flVkFormat(flFormat format) {
 // flVkImportDesc::flags
 // NV12 only: import luma and chroma as two images (R8 w x h, R8G8 w/2 x h/2)
 // instead of one multi-planar image. Linux only (D3D11 and AHardwareBuffer
-// expose one object); chosen automatically there when the driver cannot use
-// the buffer's modifier as multi-planar NV12. Planes render and store like any
-// RGB image; the combined form needs a YCbCr sampler and is SAMPLED/transfer.
+// expose one object), and there the DEFAULT whenever the planes can be
+// imported for the requested usage: on NVIDIA Linux (580.x) kept combined
+// imports read wrong chroma at 4K (M6, docs/m6/vulkan-nv12-chroma-20261130).
+// Planes render and store like any RGB image and are converted to RGB by the
+// consumer; the combined form needs a YCbCr sampler and is SAMPLED/transfer.
 #define FL_VK_IMPORT_PLANES 0x1u
-// Never fall back to per-plane NV12; FL_FORMAT_UNSUPPORTED instead.
+// NV12: import one multi-planar image (with its YCbCr conversion when
+// sampled), never per-plane; FL_FORMAT_UNSUPPORTED if the driver cannot. On
+// NVIDIA Linux at 4K, keep such imports only per use (see FL_VK_IMPORT_PLANES).
 #define FL_VK_IMPORT_COMBINED 0x2u
 // Do not create image views or a YCbCr conversion.
 #define FL_VK_IMPORT_NO_VIEW 0x4u
@@ -335,11 +339,11 @@ typedef struct flVkImage {
 // zeros from a slot's second use (M6 decision 11). For whole-image imports the
 // cause was the driver's non-dedicated DMA-BUF import; flVkImportImage now
 // imports those dedicated, and one import per slot and generation holds (M6
-// decision 12). Known limit: a per-plane NV12 import (FL_VK_IMPORT_PLANES, or
-// the fallback when the combined format is not importable) binds its chroma
-// image at an offset, which cannot be dedicated; kept imports read that chroma
-// as zeros (past its first 64 KiB) in the first frames at 4K30. Import such
-// frames afresh for each use until that is understood.
+// decision 12). Known limit: a combined NV12 import (FL_VK_IMPORT_COMBINED, or
+// the fallback when the planes cannot be imported) reads wrong chroma at 4K
+// when it is the 2nd or 3rd such import in a device, for its whole life; a
+// later import of the same buffer reads correctly. The per-plane import, the
+// Linux default, does not (M6, 2026-11-30; earlier records blamed per-plane).
 FL_VK_INLINE int flVkImageCurrent(flChannel* ch, const flVkImage* image) {
     flChannelInfo info;
     if (!ch || !image || flQuery(ch, &info) != FL_OK) return 0;
@@ -739,6 +743,17 @@ FL_VK_INLINE flResult flVkImportNative_(const flVkContext* ctx, flImage* image,
     VkFormatFeatureFlags need = flVkUsageFeatures_(desc->usage);
     int nv12 = img->format == FL_FORMAT_NV12;
     int planar = nv12 && (desc->flags & FL_VK_IMPORT_PLANES);
+    // Per-plane by default on Linux (M6, 2026-11-30): on NVIDIA 580.x the 2nd
+    // and 3rd combined NV12 imports in a device read wrong chroma at 4K for
+    // their whole life; the per-plane import reads correctly. Combined only
+    // when asked for (FL_VK_IMPORT_COMBINED) or when the planes cannot be
+    // imported for this usage.
+    if (nv12 && !planar && !(desc->flags & FL_VK_IMPORT_COMBINED) && d.planes == 2) {
+        planar = flVkModifierFeatures_(ctx, VK_FORMAT_R8_UNORM, d.modifier, 1, need) &&
+                 flVkImportable_(ctx, VK_FORMAT_R8_UNORM, d.modifier, desc->usage, 0) &&
+                 flVkModifierFeatures_(ctx, VK_FORMAT_R8G8_UNORM, d.modifier, 1, need) &&
+                 flVkImportable_(ctx, VK_FORMAT_R8G8_UNORM, d.modifier, desc->usage, 0);
+    }
     if (nv12 && !planar) {
         VkImageCreateFlags flags = disjoint ? VK_IMAGE_CREATE_DISJOINT_BIT : 0;
         VkFormatFeatureFlags needCombined = need | (disjoint ? VK_FORMAT_FEATURE_DISJOINT_BIT : 0);

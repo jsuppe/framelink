@@ -777,7 +777,7 @@ if(FRAMELINK_BUILD_TESTS AND FRAMELINK_BUILD_VULKAN_TESTS)
 
     add_executable(fl_vulkan test/fl_vulkan.cpp)
     target_link_libraries(fl_vulkan PRIVATE framelink fl_vulkan_headers ${CMAKE_DL_LIBS})
-    foreach(_mode formats ordering adapter generation)
+    foreach(_mode formats ordering adapter generation nv12-slots)
         add_test(NAME vulkan_${_mode} COMMAND fl_vulkan --${_mode})
         set_tests_properties(vulkan_${_mode} PROPERTIES TIMEOUT 60 SKIP_RETURN_CODE 77 LABELS "gpu")
     endforeach()
