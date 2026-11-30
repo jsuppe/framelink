@@ -12,12 +12,14 @@
 #  - native receivers hold the slot while downstream holds the buffer: a 200 ms
 #    consumer stall is a counted drop at the producer (and an explicit failure
 #    under error-on-ring-full); a 200 ms burst is absorbed.
-#  - copy-out receivers (gpu-readback, cpu) free the slot as they copy, so a
-#    200 ms stall overwrites the one-frame unread queue: the consumer's
-#    replacement failure (pilot: docs/m6/fault-coverage/remaining-cells/pilot).
-#    A 200 ms burst races between that failure and counted drops (first
-#    campaign, 2026-11-28); Jon declared either outcome acceptable provided no
-#    loss is hidden: replaced-or-counted-drop.
+#  - copy-out receivers (gpu-readback, cpu) free the slot as they copy. Since
+#    producer credit (decision 16, A3) the producer is bounded by the one-frame
+#    unread queue, so a 200 ms stall is a counted drop, no longer the
+#    consumer's replacement failure. A 200 ms burst (pilots,
+#    docs/m6/fault-coverage/remaining-cells/b1-f1c78089/pilot): GPU-staged is a
+#    counted drop at the bench's own two-buffer feed; the Android CPU receiver
+#    absorbs it at 1080p60 and drops and counts at 4K30. Before credit these
+#    were the replacement failure and replaced-or-counted-drop.
 #  - shared CPU delivers late instead: a 200 ms stall or burst is absorbed
 #    (the Linux shared-CPU reference records).
 set -eu
@@ -36,8 +38,9 @@ esac
 fmt=$(echo "$format" | tr a-z A-Z)
 case $memory in
  native) mem="--native --format $fmt"; stall200=counted-drop; burst200=absorbed; strict=yes;;
- gpu-readback) mem="--gpu-readback --format $fmt"; stall200=replacement-failure; burst200=replaced-or-counted-drop; strict=no;;
- cpu) mem="--format $fmt"; stall200=replacement-failure; burst200=replaced-or-counted-drop; strict=no;;
+ gpu-readback) mem="--gpu-readback --format $fmt"; stall200=counted-drop; burst200=counted-drop; strict=no;;
+ cpu) mem="--format $fmt"; stall200=counted-drop; strict=no
+  if [ $size = 1080p60 ]; then burst200=absorbed; else burst200=counted-drop; fi;;
  shared-cpu) mem="--shared-cpu --format $fmt"; stall200=absorbed; burst200=absorbed; strict=no;;
  *) echo "unknown memory $memory"; exit 2;;
 esac
