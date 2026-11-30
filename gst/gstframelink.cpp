@@ -1437,6 +1437,12 @@ static gboolean srcStart(GstBaseSrc* base) {
         }
         self->receiveQueue=self->sessionConfig.videoQueueFrames;
         if(flSetReceiveQueue(self->ch,self->receiveQueue)!=FL_OK){GST_ELEMENT_ERROR(self,RESOURCE,SETTINGS,("cannot set the video receive queue"),(NULL));return FALSE;}
+        // Decision 16 (A3): a coordinated producer is bounded by this unread
+        // queue, so a ring larger than it absorbs a burst instead of replacing
+        // an unread frame (which is fatal below). Past buffer-wait-ms the
+        // producer drops and counts, as for a full ring.
+        if(const flResult credit=flSetProducerCredit(self->ch,1);credit!=FL_OK){
+            GST_ELEMENT_ERROR(self,RESOURCE,SETTINGS,("coordinated video producer cannot honour the unread queue (producer credit)"),("%s",flResultString(credit)));return FALSE;}
         GST_INFO_OBJECT(self,"receive queue %u frames (video-queue-frames %u, ring %u)",self->receiveQueue,self->sessionConfig.videoQueueFrames,self->cinfo.poolSize);
     }
 #ifdef FL_GST_NATIVE
