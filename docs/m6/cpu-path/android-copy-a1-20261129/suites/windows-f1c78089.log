@@ -1,0 +1,20 @@
+build exit 0
+revision f1c7808926902c2f0efcff25dcb6eeb7651f0aa0
+exports: exports match windows.txt: framelink.dll (89), framelink_gst_session.dll (50), gstframelink.dll (2)
+test: Test project %USERPROFILE%/dev/apichk/d16/f1c78089/build
+test:     Start 38: receive_queue
+test: 1/2 Test #38: receive_queue ....................   Passed    1.72 sec
+test:     Start 39: producer_credit
+test: 2/2 Test #39: producer_credit ..................   Passed    2.45 sec
+test: 
+test: 100% tests passed, 0 tests failed out of 2
+test: 
+test: Label Time Summary:
+test: gpu            =   4.17 sec*proc (2 tests)
+test: integration    =   4.17 sec*proc (2 tests)
+test: 
+test: Total Test time (real) =   4.21 sec
+suite:         Start 113: ready_fence_timeout
+suite: 113/199 Test #113: ready_fence_timeout .......................   Passed    0.26 sec
+suite: 100% tests passed, 0 tests failed out of 199
+done

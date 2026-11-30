@@ -47,7 +47,7 @@ Jon chose to put the hint in FrameLink. `gst/fl_gst_copy_hint.hpp`: the sink's C
 | pool 3 / queue 1 | 5/5, 6.94–7.40 ms | 5/5, 4.46–5.20 ms |
 | pool 4 / queue 2 | 5/5, 3.48–4.00 ms | 5/5, **2.68–3.35 ms** (about 5.5x) |
 
-All 30 runs passed (the 5 ms bursts 15/15), every run with 720/720 frames. Total recovery after the 200 ms burst: 16–18 frames at pool 2 / queue 1 (was 22–25), 14–15 at pool 4 / queue 2. Suites with the hint (`suites/`): Linux 205/205 (1 skip), Android 153/154 (1 skip).
+All 30 runs passed (the 5 ms bursts 15/15), every run with 720/720 frames. Total recovery after the 200 ms burst: 16–18 frames at pool 2 / queue 1 (was 22–25), 14–15 at pool 4 / queue 2. Suites with the hint (`suites/`): Linux 205/205 (1 skip), Android 153/154 (1 skip), Windows 199/199 (helper compiled out).
 
 ## Not established
 
