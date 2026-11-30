@@ -1,0 +1,4 @@
+combined eager: FAIL: 8 bad reads | round 0: [0 ok] [1 luma 144/144 chroma 64/144 zero 80] [2 luma 144/144 chroma 0/144 zero 144] [3 ok] [4 ok] [5 ok] [6 ok]
+combined --lazy: FAIL: 8 bad reads | round 0: [0 ok] [1 luma 144/144 chroma 64/144 zero 80] [2 luma 144/144 chroma 0/144 zero 144] [3 ok] [4 ok] [5 ok] [6 ok]
+per-plane eager: PASS: 0 bad reads | round 0: [0 ok] [1 ok] [2 ok] [3 ok] [4 ok] [5 ok] [6 ok]
+per-plane --lazy: PASS: 0 bad reads | round 0: [0 ok] [1 ok] [2 ok] [3 ok] [4 ok] [5 ok] [6 ok]
