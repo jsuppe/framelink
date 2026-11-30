@@ -1039,10 +1039,7 @@ FL_API flResult flAcquireBuffer(flChannel* ch, flBuffer* out, uint32_t timeoutMs
         // Producer credit: stay within the consumer's unread queue.
         if(ch->creditView){fl::FrameTakenMsg m{};m.takenValue=ch->creditView->taken.load(std::memory_order_acquire);
             m.depth=ch->creditView->depth.load(std::memory_order_acquire);ch->producerCredit.apply(m);}
-        uint32_t reserved=0;
-        for(uint64_t v:ch->slotReadyValue)reserved+=v==UINT64_MAX;
-        if(ch->submittingValue&&reserved)--reserved; // counted in readyValue already
-        const bool credited=ch->producerCredit.permits(ch->readyValue,reserved);
+        const bool credited=ch->producerCredit.permits(ch->readyValue);
         bool localBlocked = !credited;
         for (size_t i = 0; credited && i < ch->images.size(); ++i) {
             // Free once the consumer has promised never to read this slot's

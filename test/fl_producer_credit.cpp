@@ -33,8 +33,8 @@ int main(){
  CHECK(fl::compatibleFeatures(fl::localFeatures(0,true),fl::localFeatures(0)));
  CHECK(!fl::compatibleFeatures(fl::localFeatures(0,true),fl::FrameMetadataFeature));
  CHECK(fl::compatibleFeatures(fl::localFeatures(0),fl::FrameMetadataFeature));
- {fl::ProducerCredit c;c.on=true;c.depth=2;CHECK(c.permits(0,0)&&c.permits(0,1)&&!c.permits(0,2)&&!c.permits(2,0));
-  c.apply({1,2,0});CHECK(c.permits(2,0)&&!c.permits(2,1));c.apply({1,0,0});CHECK(!c.on&&c.permits(9,9));}
+ {fl::ProducerCredit c;c.on=true;c.depth=2;CHECK(c.permits(0)&&c.permits(1)&&!c.permits(2));
+  c.apply({1,2,0});CHECK(c.permits(2)&&!c.permits(3));c.apply({1,0,0});CHECK(!c.on&&c.permits(9));}
 
  const std::string name="credit-"+std::to_string(std::chrono::steady_clock::now().time_since_epoch().count());
  flChannel *consumer=nullptr;
@@ -48,6 +48,10 @@ int main(){
  CHECK(flSetProducerCredit(producer,1)==FL_INVALID);
  settle();
 
+ // Reservations are not unread frames: a relay that pins every slot of its
+ // pool can still reserve them all.
+ {flBuffer pinned[4]{};for(auto&b:pinned)CHECK(flAcquireBuffer(producer,&b,0)==FL_OK);
+  for(auto&b:pinned)CHECK(flCancelBuffer(producer,&b)==FL_OK);}
  // Depth 2: two frames may be unread, the third waits and times out.
  CHECK(submitOne(producer,200)==FL_OK);CHECK(submitOne(producer,200)==FL_OK);
  auto t0=std::chrono::steady_clock::now();
@@ -105,5 +109,5 @@ int main(){
  CHECK(submitOne(producer,500)==FL_OK);settle();takeRelease(consumer,nextPts);
 
  flClose(producer);flClose(consumer);
- puts("producer credit: bounds, wait and timeout, held frame, burst without replacement, disable, enable after attach, reallocation, shrink, negotiation");
+ puts("producer credit: bounds, pinned reservations, wait and timeout, held frame, burst without replacement, disable, enable after attach, reallocation, shrink, negotiation");
 }

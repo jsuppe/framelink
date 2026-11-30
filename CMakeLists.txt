@@ -1730,9 +1730,12 @@ if(FRAMELINK_BUILD_TESTS AND TARGET framelink_gst_session)
         ${FL_BENCH_FAULT_ARGS} --fault producer-kill --fault-at-s 3 --label bench-fault-producer-kill)
     add_test(NAME gst_av_bench_fault_consumer_kill COMMAND fl_gst_av_bench $<TARGET_FILE:gstframelink>
         ${FL_BENCH_FAULT_ARGS} --fault consumer-kill --fault-at-s 3 --label bench-fault-consumer-kill)
+    # Decision 16 (A3): the coordinated producer is bounded by the unread queue,
+    # so a stalled consumer makes it wait, then drop and count (D2 B), as on the
+    # native path; before, the copy path replaced the unread frame (fatal).
     add_test(NAME gst_av_bench_fault_consumer_stall COMMAND fl_gst_av_bench $<TARGET_FILE:gstframelink>
         ${FL_BENCH_FAULT_ARGS} --fault consumer-stall --fault-frame 90 --fault-ms 300
-        --fault-expect replacement-failure --label bench-fault-consumer-stall)
+        --fault-expect counted-drop --label bench-fault-consumer-stall)
     # Audio underrun at the producer: unsignalled (refused) and signalled with
     # GAP + DISCONT (explicit, exact loss). Timing-bound cases stay out of CTest.
     add_test(NAME gst_av_bench_fault_audio_drop COMMAND fl_gst_av_bench $<TARGET_FILE:gstframelink>

@@ -4,8 +4,8 @@
 // slots, so a burst into a pool larger than the unread queue overwrites an
 // unread frame. With it, the consumer reports each frame it takes (or
 // discards) and its queue depth; the producer reserves a slot only while the
-// frames it has submitted but the consumer has not taken, plus the slots it
-// has reserved, stay below that depth. Otherwise it waits within its acquire
+// frames it has submitted but the consumer has not taken stay below that
+// depth. Otherwise it waits within its acquire
 // timeout, and the caller's timeout policy (drop and count) applies.
 //
 // Report: consumer -> producer, after the ring handover and on every take,
@@ -67,12 +67,15 @@ struct ProducerCredit {
         on = m.depth != 0;
         if (m.depth) depth = m.depth;
     }
-    // submitted: the producer's last ready value; reserved: slots acquired but
-    // not yet submitted.
-    bool permits(uint64_t submitted, uint32_t reserved) const {
+    // submitted: the producer's last ready value. Only submitted frames can
+    // replace an unread one, so the producer's own reservations do not count:
+    // a relay that pins every slot of its pool must still be able to reserve
+    // them. A producer that acquires and submits one buffer at a time stays
+    // within the queue exactly; one holding N reservations may exceed it by N-1.
+    bool permits(uint64_t submitted) const {
         if (!on) return true;
         const uint64_t unread = submitted > taken ? submitted - taken : 0;
-        return unread + reserved < depth;
+        return unread < depth;
     }
 };
 

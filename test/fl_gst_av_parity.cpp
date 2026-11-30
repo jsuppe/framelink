@@ -26,17 +26,18 @@ static Outcome normal(Mode pm,Mode cm,const std::string&tracks,bool native,bool 
  o.consumer+=" "+c.features;return o;
 }
 // A clock-paced file-like producer that starts 300ms behind its timeline
-// bursts frames faster than real time. The burst exceeds the default receive
-// queue (video-queue-frames=2), so coordinated video fails at once, naming the
-// cause, in both modes.
+// bursts frames faster than real time, beyond the default receive queue
+// (video-queue-frames=2). The coordinated producer is bounded by that queue
+// (producer credit, decision 16), so it waits for the reader instead of
+// replacing an unread frame: every frame arrives in order and both end with EOS.
 // Element: the application starts PLAYING 300ms after applying the clock.
 // Bin: PLAYING 300ms before the consumer exists, so media is held meanwhile.
 static Outcome burst(Mode pm,Mode cm){
  auto path=sessionPath();Producer p(pm,path,"av",FRAMES*2,80,true);p.lateMs=300;Consumer c(cm,path,"av");
  if(pm==Mode::Bin){p.start();g_usleep(300000);c.start();}else{c.start();p.start();}
  c.finish();p.finish();Outcome o{p.result,c.result};log("burst",pm,cm,p,c,o);
- CHECK(o.consumer.find("coordinated video frame replaced before it was read")!=std::string::npos&&o.producer.rfind("error: ",0)==0&&c.frames<FRAMES*2);
- return {"error","error: coordinated video frame replaced before it was read: the producer delivered faster than real time"};
+ CHECK(o.producer=="EOS"&&o.consumer=="EOS"&&c.frames==FRAMES*2&&c.contiguous);
+ return o;
 }
 // The same burst within a receive queue that covers it (14 frames, ring 16):
 // every frame arrives in order and the stream ends normally.
@@ -61,14 +62,15 @@ static Outcome consumerPause(Mode pm,Mode cm){
  CHECK(waitFor([&]{return c.frames.load()>=8;}));gst_element_set_state(c.p,GST_STATE_PAUSED);g_usleep(300000);gst_element_set_state(c.p,GST_STATE_PLAYING);
  const gint64 resumed=g_get_monotonic_time();
  c.finish();p.finish();Outcome o{p.result,c.result};log("consumer-pause",pm,cm,p,c,o);
- // A 300ms pause overflows the two-frame receive queue. The consumer fails
- // with its own cause and closes the session; the producer reports the one
- // stable peer error whichever of its tracks or writers notices first
- // (decision 9). Exact causes, bounded failure and incomplete delivery gate it.
- CHECK(o.consumer=="error: coordinated video frame replaced before it was read: the producer delivered faster than real time");
- CHECK(o.producer=="error: FrameLink peer closed or failed");
- CHECK(c.frames<FRAMES*2&&std::max(p.endedAt,c.endedAt)-resumed<6000000);
- return {"error: session cancelled",o.consumer};
+ // A 300ms pause overflows the two-frame receive queue. The producer is
+ // bounded by that queue (producer credit, decision 16): it waits, then drops
+ // and counts the frames it cannot deliver, marked to the consumer as a gap
+ // (D2 B; marking is gated by gst_av_bench_fault_consumer_stall). The stream
+ // continues and both sides end normally, with fewer frames and all audio.
+ CHECK(o.producer=="EOS"&&o.consumer=="EOS");
+ CHECK(c.frames<FRAMES*2&&c.frames>=FRAMES&&c.samples==guint64(BLOCKS)*BLOCK*2&&c.contiguous);
+ CHECK(std::max(p.endedAt,c.endedAt)-resumed<6000000);
+ return o;
 }
 // Producer application attempts a flushing seek mid-stream. The contract
 // rejects seeks; the coordinated sinks refuse it before it reaches the

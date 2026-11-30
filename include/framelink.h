@@ -219,8 +219,10 @@ FL_API flResult flSetReceiveQueue(flChannel*, uint32_t frames);
 // Consumer, opt-in (default off): bound the producer by this receive queue.
 // The consumer reports each frame it takes or discards; the producer's
 // flAcquireBuffer then reserves a slot only while its submitted-but-untaken
-// frames plus its reserved slots stay below the queue depth, and otherwise
-// waits within its timeout (FL_TIMEOUT: the caller's drop policy applies).
+// frames stay below the queue depth, and otherwise waits within its timeout
+// (FL_TIMEOUT: the caller's drop policy applies). The producer's own
+// reservations do not count, so one that holds N reserved buffers at once may
+// exceed the queue by N-1; one that acquires and submits one at a time cannot.
 // With credit a ring larger than the queue absorbs a producer burst instead of
 // replacing unread frames. Enabled before a producer attaches, a producer that
 // cannot honour it is refused; enabled with one attached that cannot,

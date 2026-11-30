@@ -697,11 +697,9 @@ FL_API flResult flAcquireBuffer(flChannel* ch, flBuffer* out, uint32_t timeoutMs
         // completion); the disconnect is reported only when no slot is free.
         const bool gone=!ch->link.connected();
         ch->sync.advance(ch->consumedValue);
-        // Producer credit: stay within the consumer's unread queue.
-        uint32_t reserved=0;
-        for(uint64_t v:ch->slotSubmitValue)reserved+=v==UINT64_MAX;
-        if(ch->submittingValue&&reserved)--reserved; // counted in readyValue already
-        const bool credited=ch->producerCredit.permits(ch->readyValue,reserved);
+        // Producer credit: stay within the consumer's unread queue. readyValue
+        // includes a frame between begin and end submit, which is in flight.
+        const bool credited=ch->producerCredit.permits(ch->readyValue);
         for (size_t i = 0; credited && i < ch->images.size(); ++i) {
             if (ch->slotSubmitValue[i] <= ch->consumedValue && !ch->bufferReferences.busy((uint32_t)i)) {
                 // Pin until flEndSubmit records the real value (the sentinel is
