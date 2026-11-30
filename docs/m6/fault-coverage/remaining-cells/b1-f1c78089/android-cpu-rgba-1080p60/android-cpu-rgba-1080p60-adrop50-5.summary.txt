@@ -1,0 +1,109 @@
+arrival.budget_ms=17
+complete=yes
+config=RGBA 1920x1080@60 bin cpu 12s
+consumer.audio.arrival.all.ms=n=599 p50=1.92 p95=3.09 p99=3.40 max=3.61 min=0.90
+consumer.audio.arrival.ms=n=399 p50=1.92 p95=3.09 p99=3.40 max=3.54 min=0.90
+consumer.audio.contiguous=yes
+consumer.audio.deadline_misses=0/599
+consumer.audio.gap_event_ns=0
+consumer.audio.gap_events=0
+consumer.audio.output_queue.admission_residence.ms=n=599 p50=0.33 p95=0.54 p99=0.83 max=1.00 min=0.07
+consumer.audio.output_queue.pending=0
+consumer.audio.output_queue.sampled_max_buffers=0
+consumer.audio.output_queue.unmatched=0
+consumer.audio.pts_jump_ns=0
+consumer.audio.pts_jumps=0
+consumer.audio.render.all.ms=n=599 p50=2.31 p95=3.65 p99=3.94 max=4.16 min=1.06
+consumer.audio.render.ms=n=399 p50=2.32 p95=3.70 p99=4.00 max=4.16 min=1.06
+consumer.audio.render_interval.ms=n=398 p50=9.99 p95=11.60 p99=12.07 max=12.84 min=7.75
+consumer.audio.render_jitter.p1_p99.ms=2.78
+consumer.av_offset.abs.ms=n=4 p50=4.55 p95=4.97 p99=4.97 max=4.97 min=4.42
+consumer.av_offset.ms=n=4 p50=4.55 p95=4.97 p99=4.97 max=4.97 min=4.42
+consumer.cpu.percent=27.62
+consumer.ended_monotonic_us=5754713518998
+consumer.frames=361
+consumer.handles=32..32 min=32 max=32
+consumer.handles.slope.per_min=0.00
+consumer.mem.kb=55836..55836 min=55836 max=55836
+consumer.mem.kind=rss
+consumer.mem.slope.kb_per_min=-0.00
+consumer.memory=memory:SystemMemory
+consumer.pid=5386
+consumer.queue.accounting=complete
+consumer.result=error: FrameLink producer failed: invalid input
+consumer.result.debug=audio peer closed before GDP EOS; gst/gstframelinkaudiosrc.cpp(67): readChunkImpl (): /GstPipeline:pipeline0/GstFrameLinkAvSrc:c/GstFrameLinkAudioSrc:audio/FlAudioReader:flaudioreader1
+consumer.result.source=/GstPipeline:pipeline0/GstFrameLinkAvSrc:c/GstFrameLinkAudioSrc:audio/FlAudioReader:flaudioreader1
+consumer.samples=287520
+consumer.scope=transport-consumer
+consumer.series.t_cpums_memkb_handles_threads=0.0:192:36384:6:2;1.0:466:55836:32:10;2.0:736:55836:32:10;3.0:999:55836:32:10;4.0:1269:55836:32:10;5.0:1556:55836:32:10;6.0:1848:55836:32:10;6.4:1955:39708:20:6;
+consumer.threads=10..10 min=10 max=10
+consumer.threads.slope.per_min=0.00
+consumer.video.arrival.all.ms=n=361 p50=6.75 p95=8.41 p99=10.14 max=31.76 min=5.62
+consumer.video.arrival.ms=n=241 p50=6.65 p95=8.34 p99=9.20 max=9.73 min=5.63
+consumer.video.callback_refcount_hist=0,0,0,361,0,0,0,0
+consumer.video.deadline_misses=2/361
+consumer.video.discont_after_first=0
+consumer.video.gap_event_ns=0
+consumer.video.gap_events=0
+consumer.video.output_queue.admission_residence.ms=n=361 p50=0.25 p95=0.35 p99=0.47 max=0.73 min=0.08
+consumer.video.output_queue.pending=0
+consumer.video.output_queue.sampled_max_buffers=0
+consumer.video.output_queue.unmatched=0
+consumer.video.render.all.ms=n=361 p50=7.05 p95=8.63 p99=10.49 max=32.15 min=5.83
+consumer.video.render.ms=n=241 p50=6.96 p95=8.57 p99=9.62 max=10.09 min=5.89
+consumer.video.render_interval.ms=n=240 p50=16.77 p95=17.61 p99=19.20 max=19.53 min=12.71
+consumer.video.render_jitter.p1_p99.ms=3.57
+exit=0/0
+expected.frames=720
+expected.samples=576000
+fault=audio-drop
+fault.bound_ms=2000
+fault.detection_ms=53.3
+fault.expect=explicit-failure
+fault.frame=600
+fault.ms=50
+fault.pass=yes
+fault.recovery_limit_frames=7
+harness.malloc=default
+label=android-cpu-rgba-1080p60-adrop50-5
+output.async=false
+output.queue_buffers=1
+output.sync=false
+playback.latency_ms=0
+producer.audio.push_burst.max=0
+producer.audio.push_interval.ms=n=400 p50=10.01 p95=10.32 p99=10.56 max=60.19 min=9.30
+producer.audio.push_lateness.ms=n=400 p50=0.34 p95=0.56 p99=0.80 max=0.91 min=0.15
+producer.cpu.percent=39.27
+producer.ended_monotonic_us=5754713517105
+producer.fault.dropped_blocks=5
+producer.fault.dropped_samples=2400
+producer.fault.elapsed_us=0
+producer.fault.executed=1
+producer.fault.gap_ns=-1
+producer.fault.start_monotonic_us=5754713465688
+producer.handles=28..28 min=28 max=28
+producer.handles.slope.per_min=0.00
+producer.injection.elapsed_us=0
+producer.injection.executed=0
+producer.injection.frame=0
+producer.injection.requested_ms=0
+producer.injection.stage=none
+producer.injection.start_monotonic_us=0
+producer.mem.kb=64532..64532 min=64532 max=64532
+producer.mem.kind=rss
+producer.mem.slope.kb_per_min=0.00
+producer.pid=5389
+producer.pushed.frames=361
+producer.pushed.samples=290400
+producer.result=error: PCM sample duration/continuity mismatch
+producer.result.debug=gst/gstframelinkaudio.cpp(29): reject (): /GstPipeline:pipeline0/GstFrameLinkAvSink:s/GstFrameLinkAudioSink:audio: FrameLink audio rejected before serialization
+producer.result.source=/GstPipeline:pipeline0/GstFrameLinkAvSink:s/GstFrameLinkAudioSink:audio
+producer.series.t_cpums_memkb_handles_threads=0.0:201:36760:6:2;1.0:652:64532:28:7;2.0:1041:64532:28:7;3.0:1432:64532:28:7;4.0:1820:64532:28:7;5.0:2219:64532:28:7;6.0:2623:64532:28:7;6.2:2685:40228:19:5;
+producer.threads=7..7 min=7 max=7
+producer.threads.slope.per_min=0.00
+producer.video.push_burst.max=0
+producer.video.push_interval.ms=n=241 p50=16.66 p95=16.81 p99=16.86 max=16.96 min=16.40
+producer.video.push_lateness.ms=n=241 p50=0.21 p95=0.34 p99=0.41 max=0.46 min=0.09
+seconds=12
+video.pool=2
+video.queue=1

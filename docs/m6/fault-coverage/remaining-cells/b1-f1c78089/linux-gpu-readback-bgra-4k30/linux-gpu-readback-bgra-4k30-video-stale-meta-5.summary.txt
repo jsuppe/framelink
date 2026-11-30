@@ -1,0 +1,123 @@
+arrival.budget_ms=34
+complete=yes
+config=BGRA 3840x2160@30 bin gpu-readback 12s
+consumer.audio.arrival.all.ms=n=597 p50=0.55 p95=0.58 p99=0.59 max=0.81 min=0.15
+consumer.audio.arrival.ms=n=397 p50=0.55 p95=0.58 p99=0.59 max=0.81 min=0.16
+consumer.audio.contiguous=yes
+consumer.audio.deadline_misses=0/597
+consumer.audio.gap_event_ns=0
+consumer.audio.gap_events=0
+consumer.audio.output_queue.admission_residence.ms=n=597 p50=0.09 p95=0.10 p99=0.11 max=0.12 min=0.01
+consumer.audio.output_queue.pending=0
+consumer.audio.output_queue.sampled_max_buffers=0
+consumer.audio.output_queue.unmatched=0
+consumer.audio.pts_jump_ns=0
+consumer.audio.pts_jumps=0
+consumer.audio.render.all.ms=n=597 p50=0.66 p95=0.68 p99=0.70 max=0.91 min=0.17
+consumer.audio.render.ms=n=397 p50=0.66 p95=0.68 p99=0.70 max=0.91 min=0.17
+consumer.audio.render_interval.ms=n=396 p50=10.00 p95=10.09 p99=10.20 max=10.26 min=9.57
+consumer.audio.render_jitter.p1_p99.ms=0.47
+consumer.av_offset.abs.ms=n=4 p50=11.92 p95=13.58 p99=13.58 max=13.58 min=11.09
+consumer.av_offset.ms=n=4 p50=11.92 p95=13.58 p99=13.58 max=13.58 min=11.09
+consumer.content.checked=179
+consumer.content.index_gaps=0
+consumer.content.layout=offset=0 stride=15360 size=33177600
+consumer.content.mismatches=0
+consumer.content.missing_frames=0
+consumer.content.rows=4
+consumer.cpu.percent=34.04
+consumer.ended_monotonic_us=808151068310
+consumer.frames=179
+consumer.handles=44..45 min=44 max=45
+consumer.handles.slope.per_min=0.00
+consumer.mem.kb=174768..176816 min=174768 max=176816
+consumer.mem.kind=rss
+consumer.mem.slope.kb_per_min=61284.85
+consumer.memory=memory:SystemMemory
+consumer.pid=1311525
+consumer.queue.accounting=complete
+consumer.result=error: FrameLink producer failed: invalid input
+consumer.result.debug=audio peer closed before GDP EOS; gst/gstframelinkaudiosrc.cpp(67): readChunkImpl (): /GstPipeline:pipeline0/GstFrameLinkAvSrc:c/GstFrameLinkAudioSrc:audio/FlAudioReader:flaudioreader1
+consumer.result.source=/GstPipeline:pipeline0/GstFrameLinkAvSrc:c/GstFrameLinkAudioSrc:audio/FlAudioReader:flaudioreader1
+consumer.samples=286560
+consumer.scope=transport-consumer
+consumer.series.t_cpums_memkb_handles_threads=0.0:9:13952:6:2;1.0:306:174640:44:12;2.0:634:174768:44:12;3.0:927:174768:44:12;4.0:1254:174768:45:12;5.0:1606:174768:45:12;6.0:1999:176816:45:12;6.5:2153:106888:29:8;
+consumer.threads=12..12 min=12 max=12
+consumer.threads.slope.per_min=0.00
+consumer.video.arrival.all.ms=n=179 p50=11.93 p95=14.20 p99=15.14 max=18.50 min=4.57
+consumer.video.arrival.ms=n=119 p50=12.49 p95=14.43 p99=15.14 max=18.50 min=4.57
+consumer.video.callback_refcount_hist=0,0,0,179,0,0,0,0
+consumer.video.deadline_misses=0/179
+consumer.video.discont_after_first=0
+consumer.video.gap_event_ns=0
+consumer.video.gap_events=0
+consumer.video.output_queue.admission_residence.ms=n=179 p50=0.09 p95=0.10 p99=0.12 max=0.12 min=0.01
+consumer.video.output_queue.pending=0
+consumer.video.output_queue.sampled_max_buffers=0
+consumer.video.output_queue.unmatched=0
+consumer.video.render.all.ms=n=179 p50=12.20 p95=14.45 p99=15.39 max=18.74 min=4.64
+consumer.video.render.ms=n=119 p50=12.73 p95=14.68 p99=15.39 max=18.74 min=4.64
+consumer.video.render_interval.ms=n=118 p50=33.74 p95=36.88 p99=40.23 max=40.34 min=26.25
+consumer.video.render_jitter.p1_p99.ms=10.59
+exit=0/0
+expected.frames=360
+expected.samples=576000
+fault=video-stale-meta
+fault.app_slot_drops=179
+fault.bound_ms=2000
+fault.content_ok=yes
+fault.detection_ms=0.9
+fault.expect=explicit-failure
+fault.expected_consumer_error=error: FrameLink producer failed: invalid input
+fault.expected_message=stale producer video metadata generation
+fault.frame=180
+fault.ms=0
+fault.pass=yes
+fault.recovery_limit_frames=2
+harness.malloc=producer-side mmap_threshold=8388608
+label=linux-gpu-readback-bgra-4k30-video-stale-meta-5
+output.async=false
+output.queue_buffers=1
+output.sync=false
+playback.latency_ms=0
+producer.audio.push_burst.max=0
+producer.audio.push_interval.ms=n=997 p50=10.00 p95=10.04 p99=10.07 max=10.14 min=9.89
+producer.audio.push_lateness.ms=n=997 p50=0.13 p95=0.14 p99=0.17 max=0.19 min=0.05
+producer.cpu.percent=2.71
+producer.ended_monotonic_us=808151067730
+producer.fault.dropped_blocks=0
+producer.fault.dropped_samples=0
+producer.fault.elapsed_us=0
+producer.fault.executed=1
+producer.fault.gap_ns=-1
+producer.fault.start_monotonic_us=808151067417
+producer.handles=16..18 min=16 max=18
+producer.handles.slope.per_min=0.00
+producer.injection.elapsed_us=0
+producer.injection.executed=0
+producer.injection.frame=0
+producer.injection.requested_ms=0
+producer.injection.stage=none
+producer.injection.start_monotonic_us=0
+producer.mem.kb=17016..17024 min=17016 max=17024
+producer.mem.kind=rss
+producer.mem.slope.kb_per_min=0.00
+producer.native.acquire_wait.ms=n=360 p50=0.01 p95=0.08 p99=0.09 max=5.56 min=0.00
+producer.native.acquired=181
+producer.native.slot_drop_frames=181 182 183 184 185 186 187 188 189 190 191 192 193 194 195 196 197 198 199 200 201 202 203 204 205 206 207 208 209 210 211 212 
+producer.native.slot_drops=179
+producer.pid=1311533
+producer.pushed.frames=180
+producer.pushed.samples=574560
+producer.result=error: stale producer video metadata generation
+producer.result.debug=gst/gstframelink.cpp(570): sinkRenderImpl (): /GstPipeline:pipeline0/GstFrameLinkAvSink:s/GstFrameLinkSink:video
+producer.result.source=/GstPipeline:pipeline0/GstFrameLinkAvSink:s/GstFrameLinkSink:video
+producer.series.t_cpums_memkb_handles_threads=0.0:14:13824:6:2;1.0:54:17016:16:9;2.0:102:17016:16:9;3.0:140:17020:16:9;4.0:188:17020:16:9;5.0:234:17020:16:9;6.0:282:17020:16:9;7.0:301:17024:18:8;8.0:317:17024:18:8;9.0:331:17024:18:8;10.0:345:17024:18:8;11.0:360:17024:18:8;12.0:374:17024:18:8;12.1:377:16988:14:6;
+producer.threads=9..8 min=8 max=9
+producer.threads.slope.per_min=0.00
+producer.video.push_burst.max=0
+producer.video.push_interval.ms=n=120 p50=33.34 p95=33.53 p99=33.65 max=33.72 min=32.89
+producer.video.push_lateness.ms=n=120 p50=0.61 p95=0.78 p99=0.80 max=0.84 min=0.18
+seconds=12
+video.pool=2
+video.queue=1
