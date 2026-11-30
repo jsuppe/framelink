@@ -12,7 +12,26 @@ FL_API flResult flSetReceiveQueue(flChannel* ch,uint32_t frames) {
     std::lock_guard<std::mutex> lock(ch->pendingMutex);
     if(frames>1 && frames+2>ch->info.poolSize)return FL_INVALID;
     ch->pending.setDepth(frames);
-    return FL_OK;
+    // Shrinking may discard unread frames; either way the producer's bound moves.
+    return sendCredit(ch,true)?FL_OK:FL_DISCONNECTED;
+}
+FL_API flResult flSetProducerCredit(flChannel* ch,uint32_t enable) {
+    if(!ch || !ch->isConsumer || enable>1)return FL_INVALID;
+    std::lock_guard<std::mutex> lock(ch->pendingMutex);
+    const bool attached=creditPeerAttached(ch);
+    if(enable && attached && !(ch->peerFeatures&fl::ProducerCreditFeature))return FL_VERSION_MISMATCH;
+    if(ch->credit.enabled==(enable!=0))return FL_OK;
+    if(!enable){
+        ch->credit.enabled=false;
+        if(!attached)return FL_OK;
+        fl::FrameTakenMsg off{};off.takenValue=ch->credit.taken; // depth 0: credit off
+        return publishCredit(ch,off)?FL_OK:FL_DISCONNECTED;
+    }
+    ch->credit.enabled=true;
+    // Frames already announced and still unread are not taken; frames taken
+    // before credit was enabled are. heldReady covers the frame being read.
+    ch->credit.note(ch->heldReady);
+    return sendCredit(ch,true)?FL_OK:FL_DISCONNECTED;
 }
 FL_API flResult flLeaseFrame(flChannel* ch, const flFrame* frame, uint64_t* lease) {
     fltrace::Scope trace("reader.acquire",fltrace::id(ch?ch->name.c_str():nullptr));

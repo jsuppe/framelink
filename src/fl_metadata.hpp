@@ -4,7 +4,9 @@
 #include <climits>
 namespace fl {
 constexpr uint32_t FrameMetadataFeature=1u;
-inline uint32_t localFeatures(uint32_t flags){return FrameMetadataFeature|((flags&FL_REQUIRE_FRAME_METADATA)?FrameMetadataFeature<<16:0);}
+// Producer credit (fl_credit.hpp) is bit 2: every backend supports it; a consumer
+// that enabled it requires it (credit=true).
+inline uint32_t localFeatures(uint32_t flags,bool credit=false){return FrameMetadataFeature|2u|((flags&FL_REQUIRE_FRAME_METADATA)?FrameMetadataFeature<<16:0)|(credit?2u<<16:0);}
 inline bool compatibleFeatures(uint32_t local,uint32_t peer){return !((local>>16)&~(peer&0xffffu))&&!((peer>>16)&~(local&0xffffu));}
 inline flResult validateMetadata(const flFrameMetadata& m){
  if(m.version!=FL_FRAME_METADATA_VERSION)return FL_VERSION_MISMATCH;
