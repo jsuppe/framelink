@@ -141,7 +141,7 @@ Physical scanout/acoustic alignment are separate from API completion and PTS.
 **Per-platform state, 2026-11-17.** The boxes below track all three platforms and stay unchecked until every target is done. For Windows:
 - **Done:** 2e (1800 s cells on the final revision `060c54e4`), 3a/3b (shared CPU and the retained device owner), 7c (final-revision qualification and the [evidence review](EVIDENCE_REVIEW_20261117.md)), and 9a–9c and 9e for D3D11.
 - **Partly done:** 4b/4c (existing-policy faults and owner faults; device removal untested) and 9d (native two-hop relay qualified; decoded relay limited, 4K30 excluded).
-- **Open:** 2b budget acceptance for the primary profile, 4a (D2 deferred), 5c (the native 1080p60 late wake-up) and 6a.
+- **Done 2026-12-01:** 2b (Jon: frame-period gates) and 2e on Linux and Android ([M6.2e](m62e-679fd97376/README.md): native 6/6). **Open:** 4a (D2 deferred), 5c (the native 1080p60 late wake-up) and 6a.
 
 Linux and Android remain open on every unchecked item. One-line states per task are in [ROADMAP_TASKS.md](../ROADMAP_TASKS.md#m6--reliability-performance-and-observability).
 
@@ -157,7 +157,7 @@ all-frame timing and explicit preroll controls are validated in
 budget acceptance remains open; these measurements do not prove physical output.
 - [x] 2a Audit timing/queue behavior in bins, elements, renderer and benchmark;
       publish where each wait/copy occurs and reconcile D1/D2 with current code.
-- [ ] 2b Parameterize latency, pool and unread depth independently; add primary
+- [x] 2b Parameterize latency, pool and unread depth independently; add primary
       zero-added-delay and explicit buffered-control profiles; expose effective
       settings. Reopen M6.1 budget acceptance for the primary profile.
 - [x] 2c Review a722b75 ownership, fence disposal, queue shrink, disconnect,
@@ -165,7 +165,7 @@ budget acceptance remains open; these measurements do not prove physical output.
 - [x] 2d Add deterministic fast-consumer, delayed-consumer and burst controls:
       distinguish producer gaps, overwritten pending frames, GPU-held slots,
       clock scheduling and upstream loss. Verify no wait-to-fill.
-- [ ] 2e Run affected full suites on Linux/Windows/Android; then 30-minute
+- [x] 2e Run affected full suites on Linux/Windows/Android; then 30-minute
       supported 1080p60/4K30 cases with zero-added-delay/small pools. Preserve
       startup, steady-state and drain accounting. Record other host load.
 - [x] 2f Publish all pass/fail cells and queue-age distributions. Large-pool or

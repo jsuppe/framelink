@@ -346,9 +346,10 @@ per-platform state. Windows readiness is the
 - [ ] **M6.2 Sustained A/V:** 30-minute soaks on each supported target.
   *Windows:* done on the final revision: shared CPU 4/4 and native 4K30 2/2 pass.
   Native 1080p60 is supported by Jon's decision without a clean pass
-  ([results](m6/windows-final-duration-060c54e4/README.md)). *Linux/Android:* native
-  1800 s cells measured ([primary results](m6/PRIMARY_RESULTS.md)); primary-profile
-  budget acceptance (M6.2b/2e) open; CPU target cells unsupported (M6.8).
+  ([results](m6/windows-final-duration-060c54e4/README.md)). *Linux/Android:* done on the frozen
+  `679fd97376` under the M6.2b budget (Jon: frame-period gates): native cells 6/6
+  pass ([M6.2e](m6/m62e-679fd97376/README.md)); GPU-staged and Android CPU cells
+  0/4, recorded, under M6.8.
 - [ ] **M6.3 Lifecycle endurance:** at least 100 restart/reconnect cycles per target.
   *Windows:* done: shared CPU 8/8; native through the retained device owner (option B),
   6/6 advertised cases plus BGRA 1080p60 and held leases, under the cycles 100–199

@@ -1,0 +1,38 @@
+{
+ "cell": "native-rgba-4k30",
+ "pass": true,
+ "budget_ms": 34.0,
+ "checks": {
+  "complete": true,
+  "video_counts": true,
+  "pcm_counts": true,
+  "video_arrival_misses_0": true,
+  "audio_arrival_misses_0": true,
+  "consumer_mem_slope_le_64": true,
+  "consumer_handle_slope_le_1": true,
+  "consumer_thread_slope_le_0.5": true,
+  "producer_mem_slope_le_64": true,
+  "producer_handle_slope_le_1": true,
+  "producer_thread_slope_le_0.5": true,
+  "exact_av_offset": true
+ },
+ "timing_error": null,
+ "reported": {
+  "video_arrival_ms": {
+   "p50": 9.684416,
+   "p95": 11.700247,
+   "p99": 14.45553,
+   "max": 22.752243
+  },
+  "audio_arrival_ms": {
+   "p50": 2.082223,
+   "p95": 2.912634,
+   "p99": 3.1622,
+   "max": 6.87539
+  },
+  "consumer_cpu_pct": "14.62",
+  "producer_cpu_pct": "56.79",
+  "consumer_mem_slope": "6.36",
+  "producer_mem_slope": "0.00"
+ }
+}

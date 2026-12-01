@@ -1,0 +1,38 @@
+{
+ "cell": "native-bgra-4k30",
+ "pass": true,
+ "budget_ms": 34.0,
+ "checks": {
+  "complete": true,
+  "video_counts": true,
+  "pcm_counts": true,
+  "video_arrival_misses_0": true,
+  "audio_arrival_misses_0": true,
+  "consumer_mem_slope_le_64": true,
+  "consumer_handle_slope_le_1": true,
+  "consumer_thread_slope_le_0.5": true,
+  "producer_mem_slope_le_64": true,
+  "producer_handle_slope_le_1": true,
+  "producer_thread_slope_le_0.5": true,
+  "exact_av_offset": true
+ },
+ "timing_error": null,
+ "reported": {
+  "video_arrival_ms": {
+   "p50": 13.059724,
+   "p95": 14.007324,
+   "p99": 14.124461,
+   "max": 17.239146
+  },
+  "audio_arrival_ms": {
+   "p50": 0.270284,
+   "p95": 0.448862,
+   "p99": 0.501059,
+   "max": 0.737865
+  },
+  "consumer_cpu_pct": "1.47",
+  "producer_cpu_pct": "44.52",
+  "consumer_mem_slope": "3.23",
+  "producer_mem_slope": "3.23"
+ }
+}
