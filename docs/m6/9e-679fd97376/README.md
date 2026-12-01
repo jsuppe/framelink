@@ -12,10 +12,12 @@ Revision: the frozen `679fd97376` product code (`git diff 679fd97376..HEAD` of `
 | Growth across faults, 100 cycles | **9/9** (native, shared CPU, GPU-staged; 1.3–3.2 KB/cycle) | **6/6** (native, CPU; 0.3–2.7 KB/cycle) |
 | Lifecycle, 100 cycles | native **8/8**, shared CPU **8/8** (≤ 3.04 KB/cycle) | native **4/4**, shared CPU **8/8** (≤ 3.24 KB/cycle) |
 | Held leases, 100 cycles | pass (0.005 KB/cycle) | pass (3.5 KB/cycle) |
-| Renderer identity, 5 s, 1080p60 | BGRA **5/5**, NV12 **5/5** | **0/5** (lock screen; below) |
+| Renderer identity, 5 s | 1080p60 BGRA **5/5**, NV12 **5/5** | set 1 **0/5** (lock screen); set 2 **5/5** (below) |
 
 **Android CPU 4K30, 60/70.** All 10 failures are one counted ring-full drop (359/360 submitted) under a 5-frame burst or a 50/200 ms audio stall, with recovery inside its limit. This is the Android CPU 4K30 limit Jon recorded in decision 16 ([PLATFORM_LIMITS.md](../PLATFORM_LIMITS.md)); b1 at `f1c78089` was 57/70.
 
 **Linux renderer:** 300/300 identities matched through present submission in every capture, PCM complete; A/V offset at present submission p50 20.1–35.5 ms (max 28.2–44.3 ms), as in the 2026-11-27 dedicated-import record (29.8–35.7 ms).
 
 **Android renderer, 0/5.** NV12 1280x720@60 ×3 and BGRA 640x360@60 ×2, latency 100 ms (the cells that passed on 2026-11-27). The tablet showed its secure lock screen when the phase started (20:35 UTC, after 3.5 h of bench runs; stay-awake on USB was on). The renderer started and its input was ready, the producer service reported `FAIL process deadline`, the renderer did not exit, and no traces were written. A test-host condition, recorded as failures.
+
+**Android renderer, set 2, 5/5** (22:18–22:20 UTC, after Jon unlocked the tablet; the lock state was checked before each capture and was off). Same cells and APK: 300/300 identities matched through present submission in each, PCM complete; A/V offset p50 17.2–22.1 ms (max 30.7–35.3 ms), as on 2026-11-27 (19.4–22.7 ms). Set 1's failures stand; set 2 is a separate set under the corrected host condition, not a rerun over them. Files: [`android/renderer-set2/`](android/renderer-set2/).

@@ -223,7 +223,7 @@ Receive-depth gate evidence: [review and platform tests](receive-depth/README.md
 - [ ] 9d Qualify real compatible decoder/renderer producers, native consumer,
       and two-hop relay with PCM; prove allocation identity and zero payload
       copies, not just absence of CPU mapping.
-- [ ] 9e Repeat affected endurance/performance/trace gates on the final integrated
+- [x] 9e Repeat affected endurance/performance/trace gates on the final integrated
       revision, review all unresolved decisions and verify CI/merge before M6 closes.
 
 ### M7 — Release and developer handoff
