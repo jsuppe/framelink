@@ -454,7 +454,7 @@ per-platform state. Windows readiness is the
   ([decision 11](m6/linux-native-relay-d11/README.md)). Stale long-lived Vulkan imports of linear rings reproduced; the header now documents the limit (Jon, B1). 9e not started.
   *Android (AHardwareBuffer):* 9a–9c done with focused checks (2026-11-18): the same
   profile with exact RGBA/RGB10A2_LE AHardwareBuffers
-  ([evidence](m6/android-native-av-session/README.md)). 9d and 9e not started.
+  ([evidence](m6/android-native-av-session/README.md)). 9d done 2026-11-19 to 11-22 ([plan](m6/android-native-relay/README.md), [qualification 40/40](m6/android-native-relay-qualification-57c0100/README.md), [rate cells at `0e8da988`](m6/android-native-relay-rate-0e8da98/README.md): 3/4, RGBA 1080p60 fails on one late audio block, open for Jon). 9e not started.
 
 ## M7 — Release and developer handoff
 
