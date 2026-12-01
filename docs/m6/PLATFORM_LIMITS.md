@@ -64,3 +64,4 @@ Final native a50841a two-hop cells: NV121080, NV124K and BGRA4K duration pass; B
 ## Shared-CPU lifecycle completion — November12/13
 
 All8format/target/persistent-role100x5s production lifecycle cells pass original warm resource limits. [Summary and exclusions](cpu-path/windows-cpu-lifecycle-summary/README.md). Native growth failures are not changed; no unlimited-rate reconnect claim.
+- **Android native relay RGBA 1080p60 is not qualified (Jon, 2026-12-01).** Its 1800 s cell at `0e8da988` failed zero-loss on one late audio block (17.80 ms against 17 ms): the relay process's PCM path stalled about 12 ms once in 30 minutes, video unaffected; the cause is not established ([evidence](android-native-relay-rate-0e8da98/README.md)). Android relay RGBA and NV12 1080p30 and NV12 1080p60 pass 1800 s. The relay cells stay on their recorded revision.
