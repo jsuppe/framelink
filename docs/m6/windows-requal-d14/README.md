@@ -38,3 +38,30 @@ Evidence: [`pass1-f156112b40/`](pass1-f156112b40/) (summaries and logs; `raw-sha
 | `1e4e50a4a0` | precise deadline (`steady_clock`) in both acquire loops | **74/75** (burst200 1/5 failed: 1 counted drop, 719/720, recovery 14 of 15) | **75/75** | 200/200 |
 
 The `Sleep(1)` explanation of finding 1 was wrong or incomplete: the 0.5 ms pause alone changed nothing. The deadline was the cause of most of it: `flAcquireBuffer` and `flAcquireFrame` measured it with `GetTickCount`, which advances in timer ticks (about 15.6 ms); with producer credit the producer loops in short pauses and re-reads it each time, so a tick boundary could end a 5 ms wait after a millisecond or two. A residual (1 burst in 10 here) is not explained. Linux 206/206 and Android 153/155 (2 skips) at `555957d120`; the later change is Windows-only. Jon chose to run pass 2 without tracing the residual first.
+
+## Pass 2, interrupted: `679fd97376` (2026-11-30, 22:32 UTC to 02:19 UTC)
+
+Fortnite was running on the host (`FortniteClient-Win64-Shipping`, about 16,800 s of CPU, a display request, 43% CPU load when found at 01:54 UTC). Jon chose to wait until the host was free; the pass was stopped at 02:19 UTC, Defender's task restored. **Not a requalification result**; recorded in [`pass2-interrupted-679fd97376/`](pass2-interrupted-679fd97376/): suite 200/200; native 1800 s 3/4 (BGRA 1080p60: one late audio packet, `source.submit` 7.18 ms); shared CPU BGRA 1080p60 4 video and 6 audio misses, NV12 1080p60 5,395 and 8,080; stopped during NV12 4K30.
+
+## Pass 2: `679fd97376`, vkrender `f2a8965` (2026-12-01, 03:53–10:11 UTC)
+
+Started early on Jon's word that the host was free. Evidence: [`pass2-679fd97376/`](pass2-679fd97376/) (`raw-sha256.json` for 3642 raw files; renderer identity checks in `renderer/identity/`, 60 raw trace files hashed).
+
+**Host conditions (H1).** As pass 1: display held, Defender's scheduled scan disabled for the window (no Defender scan ran; the next started at 10:15 UTC, after the run) and restored, real-time protection on. At the start these programs had windows open, recorded and not closed: Chrome, Claude, Discord, Epic Games Launcher, Steam's `steamwebhelper`, MIDI-OX, an MMC console, Settings, Windows Terminal. No firewall prompts (loopback test listeners).
+
+| Phase | Result |
+|---|---|
+| Build | exit 0; exports match `windows.txt` |
+| Suite | 200/200 (`vulkan_nv12-slots` skipped) |
+| Native 1800 s | **3/4**: NV12 1080p60 (max 7.45 ms), BGRA 4K30 (max 18.78 ms), NV12 4K30 (max 13.29 ms) pass; **BGRA 1080p60 fail**: `source.late_wake` 17.68 ms at frame 3759 (about 63 s; limit 3.0 ms), the test source's own video thread waking late |
+| Shared CPU 1800 s | **2/4**: BGRA and NV12 4K30 pass (0 misses); **BGRA 1080p60 and NV12 1080p60 fail, 1 video deadline miss each** in 108,000 (0 audio misses; memory 6.81 and 2.15 kB/min) |
+| Fault campaign | native BGRA 1080p60 **75/75**, NV12 1080p60 **75/75**; **BGRA 4K30 70/75, NV12 4K30 71/75**: the 200 ms burst, 3 counted ring-full drops each (357/360 frames, recovery 4 frames against 9, declared absorbed); shared CPU 4 × 70/70 |
+| Growth, 100 cycles | native NV12 1080p60, device-owner profile: **3/3** (−2.30, 10.47, −2.51 KB/cycle); shared CPU 3/3 (−2.61, −2.49, −2.62) |
+| Device loss | 10/10 (consumer reset 3, producer reset 3, forced reset 3, physical loss 1) |
+| Renderer | **6/6** (`tools/check_renderer_identity.py`): native NV12 1080p60 A/V into vkrender, 5 s, 300/300 identities matched through present submission, PCM complete; A/V offset p50 about 5.0 ms at latency 0, 3.8 ms at 100 ms |
+
+### Findings
+
+1. **The 1080p60 bursts are fixed**: 10/10 with the precise deadline, against 0/10 in pass 1.
+2. **Native 4K30 bursts drop 3 counted frames** (9/10 runs). With producer credit the producer waits for the consumer to take each frame; at 4K that take follows a slower per-frame path, and a back-to-back burst makes the producer wait past `buffer-wait-ms` (5 ms). Every loss counted and marked; recovery within limits. No Windows 4K burst result exists from before credit (pass 1's were spoiled by the coarse deadline). The same mechanism as the Android CPU 4K30 limit Jon recorded in decision 16.
+3. **Single timing events at 1080p60**, each failing a cell under a zero-miss gate: native BGRA 1080p60 in all three runs (pass 1: 76 ms receiver stall; interrupted pass: one late audio packet; pass 2: the test source woke 17.7 ms late, the 5c late-wake signature), and the two shared-CPU 1080p60 cells in pass 2 (one video miss each; none in pass 1). No system or Defender event at those times. The other cells passed in every run.

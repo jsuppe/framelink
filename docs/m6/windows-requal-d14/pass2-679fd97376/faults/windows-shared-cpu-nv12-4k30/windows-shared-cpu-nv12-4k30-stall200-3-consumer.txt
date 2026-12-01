@@ -1,0 +1,53 @@
+audio.arrival.all.ms=n=1200 p50=1.05 p95=1.94 p99=2.04 max=2.06 min=0.11
+audio.arrival.ms=n=1000 p50=1.05 p95=2.01 p99=2.05 max=2.06 min=0.11
+audio.contiguous=yes
+audio.deadline_misses=0/1200
+audio.gap_event_ns=0
+audio.gap_events=0
+audio.output_queue.admission_residence.ms=n=1200 p50=0.01 p95=0.01 p99=0.01 max=0.03 min=0.00
+audio.output_queue.pending=0
+audio.output_queue.sampled_max_buffers=0
+audio.output_queue.unmatched=0
+audio.pts_jump_ns=0
+audio.pts_jumps=0
+audio.render.all.ms=n=1200 p50=1.06 p95=1.95 p99=2.06 max=2.08 min=0.12
+audio.render.ms=n=1000 p50=1.06 p95=2.02 p99=2.06 max=2.08 min=0.12
+audio.render_interval.ms=n=999 p50=10.00 p95=11.01 p99=11.02 max=11.49 min=8.96
+audio.render_jitter.p1_p99.ms=1.92
+av_offset.abs.ms=n=10 p50=1.96 p95=2.29 p99=2.29 max=2.29 min=1.41
+av_offset.ms=n=10 p50=1.96 p95=2.29 p99=2.29 max=2.29 min=1.41
+cpu.percent=8.29
+ended_monotonic_us=1019354667348
+fault.elapsed_us=200435
+fault.executed=1
+fault.recovery_frames=6
+fault.start_monotonic_us=1019348654181
+frames=360
+handles=1504..1504 min=1504 max=1505
+handles.slope.per_min=-16.86
+mem.kb=39880..39880 min=39880 max=64232
+mem.kind=private
+mem.slope.kb_per_min=-0.00
+memory=memory:SystemMemory
+queue.accounting=complete
+result=EOS
+samples=576000
+scope=transport-consumer
+series.t_cpums_memkb_handles_threads=0.0:109:6572:277:12;1.1:1250:39260:2498:21;2.1:1766:39880:1504:21;3.2:1859:39880:1504:21;4.3:1906:39880:1504:21;5.3:2031:39880:1504:21;6.4:2094:64232:1504:21;7.5:2156:39880:1505:21;8.5:2234:39880:1505:21;9.6:2359:39880:1504:21;10.7:2469:39880:1504:21;11.8:2562:39880:1504:21;12.3:2609:15396:1489:18;
+threads=21..21 min=21 max=21
+threads.slope.per_min=-0.00
+video.arrival.all.ms=n=360 p50=3.01 p95=4.37 p99=11.82 max=104.18 min=1.66
+video.arrival.ms=n=300 p50=3.00 p95=4.35 p99=11.82 max=104.18 min=1.66
+video.callback_refcount_hist=0,0,0,360,0,0,0,0
+video.deadline_misses=3/360
+video.discont_after_first=0
+video.gap_event_ns=0
+video.gap_events=0
+video.output_queue.admission_residence.ms=n=360 p50=0.01 p95=0.01 p99=0.02 max=166.30 min=0.00
+video.output_queue.pending=0
+video.output_queue.sampled_max_buffers=1
+video.output_queue.unmatched=0
+video.render.all.ms=n=360 p50=3.03 p95=4.45 p99=104.83 max=203.05 min=1.67
+video.render.ms=n=300 p50=3.02 p95=4.45 p99=104.83 max=203.05 min=1.67
+video.render_interval.ms=n=299 p50=33.15 p95=34.99 p99=35.86 max=233.46 min=0.01
+video.render_jitter.p1_p99.ms=103.13

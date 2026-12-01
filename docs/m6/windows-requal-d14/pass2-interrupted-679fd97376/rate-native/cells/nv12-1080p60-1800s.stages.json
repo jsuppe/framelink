@@ -1,0 +1,124 @@
+{
+ "capture": "nv12-1080p60-1800s",
+ "rows": {
+  "source": 108000,
+  "relay": 108000,
+  "receiver": 108000,
+  "pace": 0
+ },
+ "last_identity": {
+  "source": 107999,
+  "relay": 107999,
+  "receiver": 107999
+ },
+ "pace_config": null,
+ "stages": {
+  "source.late_wake": {
+   "frames": 108000,
+   "p50_ms": 0.0,
+   "p99_ms": 0.0,
+   "max_ms": 1.816,
+   "max_frame": 44485
+  },
+  "source.acquire": {
+   "frames": 108000,
+   "p50_ms": 0.002,
+   "p99_ms": 0.003,
+   "max_ms": 0.034,
+   "max_frame": 21993
+  },
+  "source.upload": {
+   "frames": 108000,
+   "p50_ms": 0.119,
+   "p99_ms": 0.139,
+   "max_ms": 0.298,
+   "max_frame": 8534
+  },
+  "source.submit": {
+   "frames": 108000,
+   "p50_ms": 0.058,
+   "p99_ms": 0.08,
+   "max_ms": 10.012,
+   "max_frame": 64128
+  },
+  "source_to_relay": {
+   "frames": 108000,
+   "p50_ms": 2.176,
+   "p99_ms": 3.171,
+   "max_ms": 4.807,
+   "max_frame": 61926
+  },
+  "relay.forward": {
+   "frames": 108000,
+   "p50_ms": 0.034,
+   "p99_ms": 0.055,
+   "max_ms": 0.129,
+   "max_frame": 61854
+  },
+  "relay_to_receiver_pickup": {
+   "frames": 108000,
+   "p50_ms": 1.964,
+   "p99_ms": 1.985,
+   "max_ms": 6.41,
+   "max_frame": 80484
+  },
+  "receiver.complete": {
+   "frames": 108000,
+   "p50_ms": 2.023,
+   "p99_ms": 2.045,
+   "max_ms": 4.022,
+   "max_frame": 26922
+  },
+  "scheduled_to_receiver": {
+   "frames": 108000,
+   "p50_ms": 4.182,
+   "p99_ms": 5.372,
+   "max_ms": 16.476,
+   "max_frame": 64128
+  }
+ },
+ "outliers": [
+  {
+   "frame": 64128,
+   "stage": "scheduled_to_receiver",
+   "ms": 16.476,
+   "limit_ms": 16.116
+  },
+  {
+   "frame": 64128,
+   "stage": "source.submit",
+   "ms": 10.012,
+   "limit_ms": 3.08
+  },
+  {
+   "frame": 80484,
+   "stage": "relay_to_receiver_pickup",
+   "ms": 6.41,
+   "limit_ms": 5.956
+  }
+ ],
+ "outlier_frames": {
+  "64128": {
+   "source.late_wake": 0.0,
+   "source.acquire": 0.003,
+   "source.upload": 0.133,
+   "source.submit": 10.012,
+   "source_to_relay": 4.3,
+   "relay.forward": 0.039,
+   "relay_to_receiver_pickup": 1.964,
+   "receiver.complete": 2.015,
+   "scheduled_to_receiver": 16.476
+  },
+  "80484": {
+   "source.late_wake": 0.0,
+   "source.acquire": 0.003,
+   "source.upload": 0.121,
+   "source.submit": 0.077,
+   "source_to_relay": 2.548,
+   "relay.forward": 0.042,
+   "relay_to_receiver_pickup": 6.41,
+   "receiver.complete": 2.043,
+   "scheduled_to_receiver": 9.228
+  }
+ }
+}

@@ -1,0 +1,108 @@
+{
+ "scope": "synthetic authenticated transport; explicit upload/verification copies; no physical playback or isolated-hop budget claim",
+ "budget_ns": 17000000,
+ "roles": {
+  "source": {
+   "video": 108000,
+   "pcm_frames": 86400000,
+   "resource_slopes_per_min": {
+    "memory_kb": -0.07334251091796101,
+    "handles": 0.006199524351169686,
+    "threads": 0.006786284668326195
+   },
+   "cpu_percent": 24.574599036839935
+  },
+  "relay": {
+   "video": 108000,
+   "pcm_frames": 86400000,
+   "resource_slopes_per_min": {
+    "memory_kb": 0.1681877955186883,
+    "handles": 0.017156998100828325,
+    "threads": 0.006745761034453304
+   },
+   "cpu_percent": 4.028530801513364
+  },
+  "receiver": {
+   "video": 108000,
+   "pcm_frames": 86400000,
+   "resource_slopes_per_min": {
+    "memory_kb": 0.43090515578815025,
+    "handles": 0.0071335072594389355,
+    "threads": 0.0070932140800518025
+   },
+   "cpu_percent": 6.894094857333438
+  }
+ },
+ "timing_ms": {
+  "scheduled_to_final_arrival": {
+   "p50": 4.181934,
+   "p95": 5.268701,
+   "p99": 5.372001,
+   "max": 16.476434
+  },
+  "source_marker_to_relay": {
+   "p50": 2.355,
+   "p95": 3.2644,
+   "p99": 3.3497,
+   "max": 14.4459
+  },
+  "source_marker_to_final": {
+   "p50": 4.1571,
+   "p95": 5.2433,
+   "p99": 5.3466,
+   "max": 16.4495
+  },
+  "source_acquire_call": {
+   "p50": 0.002,
+   "p95": 0.0027,
+   "p99": 0.0032,
+   "max": 0.0335
+  },
+  "source_upload_call": {
+   "p50": 0.119,
+   "p95": 0.1267,
+   "p99": 0.1394,
+   "max": 0.2978
+  },
+  "source_submit_call": {
+   "p50": 0.0582,
+   "p95": 0.0698,
+   "p99": 0.0799,
+   "max": 10.0122
+  },
+  "relay_acquire_to_record": {
+   "p50": 0.0347,
+   "p95": 0.0473,
+   "p99": 0.0558,
+   "max": 0.1296
+  },
+  "relay_forward_call": {
+   "p50": 0.0342,
+   "p95": 0.0466,
+   "p99": 0.055,
+   "max": 0.1292
+  },
+  "final_acquire_to_completion": {
+   "p50": 2.0226,
+   "p95": 2.0333,
+   "p99": 2.0446,
+   "max": 4.0222
+  },
+  "audio_scheduled_to_final": {
+   "p50": 0.143634,
+   "p95": 0.173234,
+   "p99": 0.191034,
+   "max": 9.610234
+  }
+ },
+ "pass_all": true,
+ "video_arrival_misses": 0,
+ "audio_arrival_misses": 0,
+ "trace_checked": false,
+ "preroll": 38,
+ "exit": 0,
+ "wall_seconds": 1802.2,
+ "cell": "nv12-1080p60",
+ "seconds": 1800,
+ "trace": false
+}

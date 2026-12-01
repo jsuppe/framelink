@@ -1,0 +1,114 @@
+{
+ "scope": "synthetic authenticated transport; explicit upload/verification copies; no physical playback or isolated-hop budget claim",
+ "budget_ns": 17000000,
+ "roles": {
+  "source": {
+   "video": 300,
+   "pcm_frames": 240000,
+   "resource_slopes_per_min": {},
+   "cpu_percent": 50.54186807484331,
+   "trace_counts": {
+    "sent": 300,
+    "received": 0,
+    "preroll_sent": 38,
+    "preroll_received": 0
+   }
+  },
+  "relay": {
+   "video": 300,
+   "pcm_frames": 240000,
+   "resource_slopes_per_min": {},
+   "cpu_percent": 28.784619837971526,
+   "trace_counts": {
+    "sent": 300,
+    "received": 300,
+    "preroll_sent": 38,
+    "preroll_received": 38
+   }
+  },
+  "receiver": {
+   "video": 300,
+   "pcm_frames": 240000,
+   "resource_slopes_per_min": {},
+   "cpu_percent": 34.05839079504753,
+   "trace_counts": {
+    "sent": 0,
+    "received": 300,
+    "preroll_sent": 0,
+    "preroll_received": 38
+   }
+  }
+ },
+ "timing_ms": {
+  "scheduled_to_final_arrival": {
+   "p50": 4.719201,
+   "p95": 5.914068,
+   "p99": 6.716401,
+   "max": 6.839968
+  },
+  "source_marker_to_relay": {
+   "p50": 2.4124,
+   "p95": 3.6092,
+   "p99": 4.4104,
+   "max": 4.5788
+  },
+  "source_marker_to_final": {
+   "p50": 4.4127,
+   "p95": 5.6187,
+   "p99": 6.4083,
+   "max": 6.5751
+  },
+  "source_acquire_call": {
+   "p50": 0.0022,
+   "p95": 0.0029,
+   "p99": 0.0049,
+   "max": 0.0071
+  },
+  "source_upload_call": {
+   "p50": 0.3434,
+   "p95": 0.3556,
+   "p99": 0.3812,
+   "max": 0.3896
+  },
+  "source_submit_call": {
+   "p50": 0.0592,
+   "p95": 0.0704,
+   "p99": 0.0777,
+   "max": 0.0813
+  },
+  "relay_acquire_to_record": {
+   "p50": 0.0351,
+   "p95": 0.0465,
+   "p99": 0.0534,
+   "max": 0.0586
+  },
+  "relay_forward_call": {
+   "p50": 0.0347,
+   "p95": 0.0456,
+   "p99": 0.0523,
+   "max": 0.057
+  },
+  "final_acquire_to_completion": {
+   "p50": 2.0232,
+   "p95": 2.0364,
+   "p99": 4.0273,
+   "max": 4.0313
+  },
+  "audio_scheduled_to_final": {
+   "p50": 0.153034,
+   "p95": 0.185334,
+   "p99": 0.201134,
+   "max": 2.159334
+  }
+ },
+ "pass_all": true,
+ "video_arrival_misses": 0,
+ "audio_arrival_misses": 0,
+ "trace_checked": true,
+ "preroll": 38,
+ "exit": 0,
+ "wall_seconds": 7.3,
+ "cell": "bgra1080p60",
+ "seconds": 5,
+ "trace": true
+}

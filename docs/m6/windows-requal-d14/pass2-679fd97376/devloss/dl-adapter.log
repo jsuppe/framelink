@@ -1,0 +1,14 @@
+revision 679fd97376621998178cbdd977c14c8e33517f18
+adapter NVIDIA GeForce RTX 5090 status OK
+run 1 disable at 10:08:49.949 UTC
+run 1 adapter status after disable: Error
+run 1 : consumer: streaming for up to 40 s
+run 1 : consumer: flAcquireFrame=GPU device lost or reset after 299 frames; device removed reason 0x887a0005; 
+10:08:50.606 UTC
+run 1 : producer: flAcquireBuffer=GPU device lost or reset after 299 frames; device removed reason 0x887a0005; 
+10:08:50.606 UTC
+run 1 adapter status after enable: OK
+run 1 recovery: separate-process D3D11 shared-allocation GPU read, fence lease retirement and all-pixel verification 
+passed
+run 1 recovery exit 0
+done

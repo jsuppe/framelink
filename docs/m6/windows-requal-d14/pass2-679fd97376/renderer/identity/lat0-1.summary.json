@@ -1,0 +1,67 @@
+[
+  {
+    "case": "1920x1080-60-NV12-av",
+    "trace": "on",
+    "wall_s": 6.95459400000982,
+    "exit_codes": [
+      0,
+      0
+    ],
+    "native": true,
+    "media_run_ms": 5000,
+    "commands": [
+      [
+        "%USERPROFILE%\\dev\\apichk\\d14\\vkr\\vkrender\\build\\Release\\framelink_av_producer.exe",
+        "%USERPROFILE%\\dev\\apichk\\d14\\vkr\\vkrender\\build\\Release\\gstframelink.dll",
+        "--session",
+        "%USERPROFILE%\\dev\\apichk\\d14\\vkr\\results\\lat0-1\\1920x1080-60-NV12-av\\session",
+        "--format",
+        "NV12",
+        "--frames",
+        "300",
+        "--width",
+        "1920",
+        "--height",
+        "1080",
+        "--fps",
+        "60",
+        "--input-pipeline",
+        "%USERPROFILE%\\dev\\apichk\\d14\\vkr\\results\\lat0-1\\1920x1080-60-NV12-av\\source.pipeline",
+        "--timeout-ms",
+        "15000",
+        "--media-run-ms",
+        "5000"
+      ],
+      [
+        "%USERPROFILE%\\dev\\apichk\\d14\\vkr\\vkrender\\build\\Release\\vkrenderer.exe",
+        "--serve",
+        "1920x1080-60-NV12-av",
+        "--control-port",
+        "53071",
+        "--av-exit-on-end",
+        "--av-session",
+        "%USERPROFILE%\\dev\\apichk\\d14\\vkr\\results\\lat0-1\\1920x1080-60-NV12-av\\session",
+        "--av-plugin",
+        "%USERPROFILE%\\dev\\apichk\\d14\\vkr\\vkrender\\build\\Release\\gstframelink.dll",
+        "--av-format",
+        "NV12",
+        "--av-width",
+        "1920",
+        "--av-height",
+        "1080",
+        "--av-fps",
+        "60",
+        "--av-audio-sink",
+        "autoaudiosink",
+        "--av-clock",
+        "producer",
+        "--av-latency-ms",
+        "0",
+        "--av-timeout-ms",
+        "15000",
+        "--av-media-run-ms",
+        "5000"
+      ]
+    ]
+  }
+]

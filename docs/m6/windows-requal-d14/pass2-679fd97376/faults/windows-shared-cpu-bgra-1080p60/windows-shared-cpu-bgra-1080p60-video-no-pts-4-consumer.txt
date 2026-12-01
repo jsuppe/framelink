@@ -1,0 +1,51 @@
+audio.arrival.all.ms=n=599 p50=1.04 p95=2.03 p99=2.04 max=2.07 min=0.06
+audio.arrival.ms=n=399 p50=1.04 p95=2.03 p99=2.04 max=2.05 min=0.06
+audio.contiguous=yes
+audio.deadline_misses=0/599
+audio.gap_event_ns=0
+audio.gap_events=0
+audio.output_queue.admission_residence.ms=n=599 p50=0.01 p95=0.01 p99=0.01 max=0.01 min=0.00
+audio.output_queue.pending=0
+audio.output_queue.sampled_max_buffers=0
+audio.output_queue.unmatched=0
+audio.pts_jump_ns=0
+audio.pts_jumps=0
+audio.render.all.ms=n=599 p50=1.06 p95=2.04 p99=2.06 max=2.09 min=0.07
+audio.render.ms=n=399 p50=1.05 p95=2.04 p99=2.06 max=2.07 min=0.07
+audio.render_interval.ms=n=398 p50=10.00 p95=11.01 p99=11.03 max=11.16 min=8.96
+audio.render_jitter.p1_p99.ms=1.98
+av_offset.abs.ms=n=4 p50=1.21 p95=1.44 p99=1.44 max=1.44 min=1.15
+av_offset.ms=n=4 p50=1.21 p95=1.44 p99=1.44 max=1.44 min=1.15
+cpu.percent=7.42
+ended_monotonic_us=1017469558456
+frames=359
+handles=1504..1505 min=1504 max=1505
+handles.slope.per_min=57.00
+mem.kb=31828..31828 min=31828 max=31828
+mem.kind=private
+mem.slope.kb_per_min=0.00
+memory=memory:SystemMemory
+queue.accounting=complete
+result=error: FrameLink producer failed: invalid input
+result.debug=audio peer closed before GDP EOS; %USERPROFILE%\dev\apichk\d14\src\gst\gstframelinkaudiosrc.cpp(67): readChunkImpl (): /GstPipeline:pipeline0/GstFrameLinkAvSrc:c/GstFrameLinkAudioSrc:audio/FlAudioReader:flaudioreader1
+result.source=/GstPipeline:pipeline0/GstFrameLinkAvSrc:c/GstFrameLinkAudioSrc:audio/FlAudioReader:flaudioreader1
+samples=287520
+scope=transport-consumer
+series.t_cpums_memkb_handles_threads=0.0:125:6688:265:12;1.1:1203:31056:2499:21;2.1:1641:31828:1504:21;3.2:1734:31828:1504:21;4.2:1797:31828:1504:21;5.3:1875:31828:1505:21;6.2:1953:15468:1492:18;
+threads=21..21 min=21 max=21
+threads.slope.per_min=0.00
+video.arrival.all.ms=n=359 p50=2.22 p95=3.73 p99=4.10 max=4.27 min=1.23
+video.arrival.ms=n=239 p50=2.12 p95=3.78 p99=4.10 max=4.24 min=1.23
+video.callback_refcount_hist=0,0,0,359,0,0,0,0
+video.deadline_misses=0/359
+video.discont_after_first=0
+video.gap_event_ns=0
+video.gap_events=0
+video.output_queue.admission_residence.ms=n=359 p50=0.01 p95=0.01 p99=0.01 max=0.01 min=0.00
+video.output_queue.pending=0
+video.output_queue.sampled_max_buffers=0
+video.output_queue.unmatched=0
+video.render.all.ms=n=359 p50=2.23 p95=3.74 p99=4.10 max=4.28 min=1.24
+video.render.ms=n=239 p50=2.14 p95=3.79 p99=4.10 max=4.25 min=1.24
+video.render_interval.ms=n=238 p50=16.95 p95=18.95 p99=19.02 max=19.03 min=13.99
+video.render_jitter.p1_p99.ms=2.85
