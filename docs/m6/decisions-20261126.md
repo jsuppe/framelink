@@ -182,3 +182,9 @@ Not chosen: only what changed, keeping the 11-17 rate and renderer results (S2);
 ### M6.2b: the budget that accepts the primary profile (2026-12-01)
 
 The M6.1 budgets were derived for 150 ms buffered playback and cannot approve the primary zero-added-delay profile; D5 proposed an added-hop p95 ≤ 2 ms that no run measures. Before the final Linux and Android 1800 s runs (M6.2e), Jon chose **the frame-period gates** already used for every 1800 s cell as the acceptance budget: zero video and audio arrivals over the frame period (17 ms at 60 fps, 34 ms at 30 fps), complete video and PCM counts, the exact A/V offset, consumer and producer memory growth ≤ 64 kB/min, and handle and thread slopes within the existing limits. Arrival p50/p95/p99/max, CPU and GPU are reported per cell, not gated. The budget is frozen now and is not tuned after any run. Not chosen: adding per-cell percentile limits derived from the baselines; the D5 added-hop budget (new per-hop measurement).
+
+### 9e and Android 9d (2026-12-01)
+
+**Android 9d first, then 9e (Jon).** Android 9d (real decoder and renderer producers, the native two-hop relay with PCM, allocation identity and zero payload copies) had never started; M6.9 cannot close on Android without it (decision 17). Jon chose to build it before 9e, which then runs on the revision that includes it. Not chosen: recording Android as qualified only through 9c; deciding after 9e.
+
+**9e scope: only what changed (Jon).** On Linux and Android, 9e reruns the gates whose code paths changed since their evidence (producer credit, the Android copy hint, the NV12 per-plane import, loopback test listeners, and Android 9d): suites, the fault campaign with growth, lifecycle, and renderer identity. The trace overhead and loss evidence and the Linux relay 1800 s cells stay on their recorded revisions, named as such. Not chosen: everything once (as Windows decision 14); suites and a smoke pass only.
