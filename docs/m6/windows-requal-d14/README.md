@@ -65,3 +65,9 @@ Started early on Jon's word that the host was free. Evidence: [`pass2-679fd97376
 1. **The 1080p60 bursts are fixed**: 10/10 with the precise deadline, against 0/10 in pass 1.
 2. **Native 4K30 bursts drop 3 counted frames** (9/10 runs). With producer credit the producer waits for the consumer to take each frame; at 4K that take follows a slower per-frame path, and a back-to-back burst makes the producer wait past `buffer-wait-ms` (5 ms). Every loss counted and marked; recovery within limits. No Windows 4K burst result exists from before credit (pass 1's were spoiled by the coarse deadline). The same mechanism as the Android CPU 4K30 limit Jon recorded in decision 16.
 3. **Single timing events at 1080p60**, each failing a cell under a zero-miss gate: native BGRA 1080p60 in all three runs (pass 1: 76 ms receiver stall; interrupted pass: one late audio packet; pass 2: the test source woke 17.7 ms late, the 5c late-wake signature), and the two shared-CPU 1080p60 cells in pass 2 (one video miss each; none in pass 1). No system or Defender event at those times. The other cells passed in every run.
+
+## Jon's judgement (2026-12-01)
+
+- **Native 4K30 burst drops:** recorded as a Windows native 4K30 limit ([PLATFORM_LIMITS.md](../PLATFORM_LIMITS.md)); the declarations stay and the failures stand.
+- **1080p60 single timing events:** Windows 1080p60 stays supported under the 2026-11-17 host-scheduling assumption; the failures stand.
+- **API freeze:** `m6-windows-api-freeze-2` tagged at `679fd97376` ([freeze record](../API_FREEZE_CANDIDATE.md#second-freeze-679fd97376-decision-14-jon-2026-12-01)).

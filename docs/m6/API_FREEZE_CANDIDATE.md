@@ -1,4 +1,4 @@
-# M6 Windows API freeze (M6.7 item 7.1) — FROZEN at `060c54e4` (Jon, 2026-11-17)
+# M6 Windows API freeze (M6.7 item 7.1) — FROZEN at `060c54e4` (Jon, 2026-11-17); FROZEN again at `679fd973` (Jon, 2026-12-01)
 
 Jon approved this freeze on 2026-11-17, with D2/D3 deferred. This page records the exact public surface, what compatibility it promises, the evidence, and the deferred decisions. The evidence below was collected at the proposed revision; one duration cell failed (see the table).
 
@@ -43,6 +43,20 @@ All changes are additive. No existing function signature, struct layout, enum va
   - The export lists are checked in CI against `tools/exports/`.
 - **2026-11-19 (Jon): `framelinkavsrc` registers `gpu-readback` on every platform.** It was registered only in Linux EGL builds. On Windows it is a new property, default false; setting it to true makes the element refuse to start ("gpu-readback is unavailable in this build"), as `framelinksrc` already does. Additive: no existing property, signal, default or behaviour changed.
   - **Convention for platform-dependent element features:** register the property or action on every platform and refuse it at run time where the platform lacks it, so one pipeline description works everywhere. `framelinksrc gpu-readback` and `set-local-d3d11-device-owner` already follow it. Whether `framelinkavsink`'s `acquire-native-buffer` and `set-native-ready-fd` (Linux and Android only) follow it is decided with the native relay parity work (M6.9d).
+
+## Second freeze: `679fd97376` (decision 14, Jon, 2026-12-01)
+
+Jon chose to tag **`m6-windows-api-freeze-2`** at `679fd97376621998178cbdd977c14c8e33517f18`, the revision of the decision 14 requalification's pass 2 ([record](windows-requal-d14/README.md)). The 2026-11-17 tag stays as history. `FL_VERSION` stays **6**.
+
+| Layer | Change since `060c54e4` (beyond the 2026-11-19 changes above) | Decision |
+|---|---|---|
+| `framelink.dll` (88 → 89 exports) | **+1 function** `flSetProducerCredit` (opt-in, default off); **+1 result** `FL_DEVICE_LOST = 12`; **+1 channel flag** `FL_VULKAN_IMPORT 0x40` | 16, 13, 12 |
+| `framelink_vulkan.h` | **new header**, header-only (no exports): Vulkan import and sync over FrameLink rings on all three platforms; Windows NV12 refused | 12 |
+| `framelink_gst_session.dll` (47 → 50 exports) | **+3 functions** `fl_gst_session_peer_closed`, `fl_gst_session_peer_failure`, `fl_gst_session_set_failure_reason` | 8, 9, 10 |
+| `gstframelink.dll` | coordinated video sources enable producer credit; native sink errors one per cause; producer failure reasons on the event stream | 16, 15, 8–10 |
+| Session wire (no `FL_VERSION` change) | feature bit 2 (producer credit), negotiated: a consumer that enables credit refuses a producer without it; on Windows the credit travels in a shared block handed over with the ring (`RingDescMsg::modifier`, unused on Windows before) | 16 |
+
+All changes are additive: no exported name was removed or renamed, and no existing signature, struct layout, enum value, property or default changed. Behaviour changes callers can see, each recorded with its decision: a stalled coordinated consumer now gets counted, marked drops instead of the fatal "frame replaced before it was read" (16); a removed device returns `FL_DEVICE_LOST` (13); a peer's failure reaches the other side with one stable message and a reason code (8–10). Requalification at this revision: suite 200/200; every case passed except the native 4K30 burst limit and three single 1080p60 timing events, both judged by Jon (below and in [PLATFORM_LIMITS.md](PLATFORM_LIMITS.md)).
 
 ## Deferred decisions (Jon, 2026-11-17: deferred until a convenience entry point is proposed)
 - **D2:** the default for new convenience callers (strict bounded failure versus explicitly specified realtime/latest behaviour).
