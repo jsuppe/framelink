@@ -1,0 +1,51 @@
+arrival.budget_ms=17
+complete=yes
+config=RGBA 1920x1080@60 element native 12s
+consumer.pid=8825
+exit=0/137
+expected.frames=720
+expected.samples=576000
+fault=consumer-kill
+fault.at_s=6
+fault.bound_ms=2000
+fault.detection_ms=30.9
+fault.pass=yes
+fault.survivor_error_stable=yes
+fault.survivor_result=error: FrameLink peer closed or failed
+harness.malloc=default
+label=android-native-rgba-1080p60-element-consumer-kill-3
+output.async=false
+output.queue_buffers=1
+output.sync=false
+playback.latency_ms=0
+producer.audio.push_burst.max=0
+producer.audio.push_interval.ms=n=360 p50=10.01 p95=10.23 p99=10.34 max=10.49 min=9.50
+producer.audio.push_lateness.ms=n=360 p50=0.34 p95=0.50 p99=0.56 max=0.75 min=0.15
+producer.cpu.percent=37.99
+producer.ended_monotonic_us=5861152674707
+producer.handles=28..28 min=28 max=28
+producer.handles.slope.per_min=0.00
+producer.injection.elapsed_us=0
+producer.injection.executed=0
+producer.injection.frame=0
+producer.injection.requested_ms=0
+producer.injection.stage=none
+producer.injection.start_monotonic_us=0
+producer.mem.kb=69968..69968 min=69968 max=69968
+producer.mem.kind=rss
+producer.mem.slope.kb_per_min=0.00
+producer.pid=8830
+producer.pushed.frames=335
+producer.pushed.samples=268800
+producer.result=error: FrameLink peer closed or failed
+producer.result.debug=FrameLink video channel lost; gst/gstframelink.cpp(696): sinkRenderImpl (): /GstPipeline:pipeline0/GstFrameLinkSink:video: peer disconnected
+producer.result.source=/GstPipeline:pipeline0/GstFrameLinkSink:video
+producer.series.t_cpums_memkb_handles_threads=0.0:198:41432:6:2;1.0:585:69968:28:7;2.0:1000:69968:28:7;3.0:1358:69968:28:7;4.0:1734:69968:28:7;5.0:2147:69968:28:7;5.8:2498:45648:19:5;
+producer.threads=7..7 min=7 max=7
+producer.threads.slope.per_min=0.00
+producer.video.push_burst.max=0
+producer.video.push_interval.ms=n=215 p50=16.67 p95=16.91 p99=16.97 max=17.07 min=16.23
+producer.video.push_lateness.ms=n=215 p50=0.31 p95=0.53 p99=0.60 max=0.73 min=0.12
+seconds=12
+video.pool=2
+video.queue=1

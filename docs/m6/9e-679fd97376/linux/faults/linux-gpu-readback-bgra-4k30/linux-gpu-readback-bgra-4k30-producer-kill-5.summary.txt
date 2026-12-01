@@ -1,0 +1,83 @@
+arrival.budget_ms=34
+complete=yes
+config=BGRA 3840x2160@30 bin gpu-readback 12s
+consumer.audio.arrival.all.ms=n=583 p50=0.55 p95=0.57 p99=0.59 max=0.61 min=0.08
+consumer.audio.arrival.ms=n=383 p50=0.55 p95=0.57 p99=0.59 max=0.61 min=0.17
+consumer.audio.contiguous=yes
+consumer.audio.deadline_misses=0/583
+consumer.audio.gap_event_ns=0
+consumer.audio.gap_events=0
+consumer.audio.output_queue.admission_residence.ms=n=583 p50=0.09 p95=0.09 p99=0.10 max=0.12 min=0.01
+consumer.audio.output_queue.pending=0
+consumer.audio.output_queue.sampled_max_buffers=0
+consumer.audio.output_queue.unmatched=0
+consumer.audio.pts_jump_ns=0
+consumer.audio.pts_jumps=0
+consumer.audio.render.all.ms=n=583 p50=0.66 p95=0.68 p99=0.70 max=0.72 min=0.10
+consumer.audio.render.ms=n=383 p50=0.66 p95=0.68 p99=0.70 max=0.72 min=0.21
+consumer.audio.render_interval.ms=n=382 p50=10.00 p95=10.08 p99=10.19 max=10.24 min=9.60
+consumer.audio.render_jitter.p1_p99.ms=0.46
+consumer.av_offset.abs.ms=n=4 p50=11.69 p95=13.36 p99=13.36 max=13.36 min=11.64
+consumer.av_offset.ms=n=4 p50=11.69 p95=13.36 p99=13.36 max=13.36 min=11.64
+consumer.content.checked=175
+consumer.content.index_gaps=0
+consumer.content.layout=offset=0 stride=15360 size=33177600
+consumer.content.mismatches=0
+consumer.content.missing_frames=0
+consumer.content.rows=4
+consumer.cpu.percent=34.92
+consumer.ended_monotonic_us=917782787241
+consumer.frames=175
+consumer.handles=44..45 min=44 max=45
+consumer.handles.slope.per_min=0.00
+consumer.mem.kb=174836..176884 min=174836 max=176884
+consumer.mem.kind=rss
+consumer.mem.slope.kb_per_min=61279.53
+consumer.memory=memory:SystemMemory
+consumer.pid=2090165
+consumer.queue.accounting=complete
+consumer.result=error: FrameLink peer closed or failed
+consumer.result.debug=audio peer closed before GDP EOS; gst/gstframelinkaudiosrc.cpp(67): readChunkImpl (): /GstPipeline:pipeline0/GstFrameLinkAvSrc:c/GstFrameLinkAudioSrc:audio/FlAudioReader:flaudioreader1
+consumer.result.source=/GstPipeline:pipeline0/GstFrameLinkAvSrc:c/GstFrameLinkAudioSrc:audio/FlAudioReader:flaudioreader1
+consumer.samples=279840
+consumer.scope=transport-consumer
+consumer.series.t_cpums_memkb_handles_threads=0.0:9:13836:6:2;1.0:319:174708:43:12;2.0:668:174836:44:12;3.0:1002:174836:44:12;4.0:1346:174836:45:12;5.0:1709:174836:45:12;6.0:2068:176884:45:12;6.3:2170:107016:29:8;
+consumer.threads=12..12 min=12 max=12
+consumer.threads.slope.per_min=0.00
+consumer.video.arrival.all.ms=n=175 p50=12.31 p95=14.64 p99=14.96 max=16.41 min=4.42
+consumer.video.arrival.ms=n=115 p50=12.56 p95=14.71 p99=14.96 max=16.41 min=4.42
+consumer.video.callback_refcount_hist=0,0,0,175,0,0,0,0
+consumer.video.deadline_misses=0/175
+consumer.video.discont_after_first=0
+consumer.video.gap_event_ns=0
+consumer.video.gap_events=0
+consumer.video.output_queue.admission_residence.ms=n=175 p50=0.08 p95=0.10 p99=0.11 max=0.14 min=0.01
+consumer.video.output_queue.pending=0
+consumer.video.output_queue.sampled_max_buffers=0
+consumer.video.output_queue.unmatched=0
+consumer.video.render.all.ms=n=175 p50=12.55 p95=14.88 p99=15.23 max=16.65 min=4.45
+consumer.video.render.ms=n=115 p50=12.80 p95=14.94 p99=15.23 max=16.65 min=4.45
+consumer.video.render_interval.ms=n=114 p50=33.64 p95=37.23 p99=40.15 max=40.17 min=24.65
+consumer.video.render_jitter.p1_p99.ms=10.53
+exit=137/0
+expected.frames=360
+expected.samples=576000
+fault=producer-kill
+fault.app_slot_drops=0
+fault.at_s=6
+fault.bound_ms=2000
+fault.content_ok=yes
+fault.detection_ms=3.7
+fault.pass=yes
+fault.survivor_error_stable=yes
+fault.survivor_result=error: FrameLink peer closed or failed
+harness.malloc=producer-side mmap_threshold=8388608
+label=linux-gpu-readback-bgra-4k30-producer-kill-5
+output.async=false
+output.queue_buffers=1
+output.sync=false
+playback.latency_ms=0
+producer.pid=2090180
+seconds=12
+video.pool=2
+video.queue=1

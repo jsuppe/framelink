@@ -1,0 +1,51 @@
+arrival.budget_ms=34
+complete=yes
+config=NV12 3840x2160@30 bin native 12s
+consumer.pid=2065517
+exit=0/137
+expected.frames=360
+expected.samples=576000
+fault=consumer-kill
+fault.at_s=6
+fault.bound_ms=2000
+fault.detection_ms=5.7
+fault.pass=yes
+fault.survivor_error_stable=yes
+fault.survivor_result=error: FrameLink peer closed or failed
+harness.malloc=producer-side mmap_threshold=8388608
+label=linux-native-nv12-4k30-consumer-kill-3
+output.async=false
+output.queue_buffers=1
+output.sync=false
+playback.latency_ms=0
+producer.audio.push_burst.max=0
+producer.audio.push_interval.ms=n=396 p50=10.00 p95=10.15 p99=10.17 max=10.19 min=9.83
+producer.audio.push_lateness.ms=n=396 p50=0.14 p95=0.29 p99=0.31 max=0.31 min=0.06
+producer.cpu.percent=26.24
+producer.ended_monotonic_us=915166972337
+producer.handles=16..16 min=16 max=16
+producer.handles.slope.per_min=0.00
+producer.injection.elapsed_us=0
+producer.injection.executed=0
+producer.injection.frame=0
+producer.injection.requested_ms=0
+producer.injection.stage=none
+producer.injection.start_monotonic_us=0
+producer.mem.kb=54488..54488 min=54488 max=54488
+producer.mem.kind=rss
+producer.mem.slope.kb_per_min=0.00
+producer.pid=2065525
+producer.pushed.frames=179
+producer.pushed.samples=286080
+producer.result=error: FrameLink peer closed or failed
+producer.result.debug=required session tracks not ready or cancelled; gst/gstframelinkaudio.cpp(35): rejectSession (): /GstPipeline:pipeline0/GstFrameLinkAvSink:s/GstFrameLinkAudioSink:audio: FrameLink audio session ended
+producer.result.source=/GstPipeline:pipeline0/GstFrameLinkAvSink:s/GstFrameLinkAudioSink:audio
+producer.series.t_cpums_memkb_handles_threads=0.0:22:13696:6:2;1.0:302:54488:16:8;2.0:586:54488:16:8;3.0:855:54488:16:8;4.0:1110:54488:16:8;5.0:1375:54488:16:8;6.0:1655:18100:11:6;
+producer.threads=8..8 min=8 max=8
+producer.threads.slope.per_min=0.00
+producer.video.push_burst.max=0
+producer.video.push_interval.ms=n=119 p50=33.33 p95=33.38 p99=33.41 max=33.43 min=33.22
+producer.video.push_lateness.ms=n=119 p50=0.13 p95=0.15 p99=0.17 max=0.18 min=0.06
+seconds=12
+video.pool=2
+video.queue=1

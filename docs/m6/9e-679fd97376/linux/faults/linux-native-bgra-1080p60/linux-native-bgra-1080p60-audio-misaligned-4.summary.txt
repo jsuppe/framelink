@@ -1,0 +1,111 @@
+arrival.budget_ms=17
+complete=yes
+config=BGRA 1920x1080@60 bin native 12s
+consumer.audio.arrival.all.ms=n=599 p50=0.52 p95=0.56 p99=0.57 max=0.59 min=0.16
+consumer.audio.arrival.ms=n=399 p50=0.52 p95=0.56 p99=0.57 max=0.59 min=0.16
+consumer.audio.contiguous=yes
+consumer.audio.deadline_misses=0/599
+consumer.audio.gap_event_ns=0
+consumer.audio.gap_events=0
+consumer.audio.output_queue.admission_residence.ms=n=599 p50=0.09 p95=0.10 p99=0.11 max=0.11 min=0.00
+consumer.audio.output_queue.pending=0
+consumer.audio.output_queue.sampled_max_buffers=0
+consumer.audio.output_queue.unmatched=0
+consumer.audio.pts_jump_ns=0
+consumer.audio.pts_jumps=0
+consumer.audio.render.all.ms=n=599 p50=0.62 p95=0.67 p99=0.69 max=0.71 min=0.19
+consumer.audio.render.ms=n=399 p50=0.63 p95=0.68 p99=0.69 max=0.71 min=0.19
+consumer.audio.render_interval.ms=n=398 p50=10.00 p95=10.09 p99=10.19 max=10.41 min=9.58
+consumer.audio.render_jitter.p1_p99.ms=0.48
+consumer.av_offset.abs.ms=n=4 p50=3.98 p95=4.04 p99=4.04 max=4.04 min=3.94
+consumer.av_offset.ms=n=4 p50=3.98 p95=4.04 p99=4.04 max=4.04 min=3.94
+consumer.cpu.percent=4.84
+consumer.ended_monotonic_us=914058989071
+consumer.frames=359
+consumer.handles=20..20 min=20 max=20
+consumer.handles.slope.per_min=0.00
+consumer.mem.kb=16600..16600 min=16600 max=16600
+consumer.mem.kind=rss
+consumer.mem.slope.kb_per_min=0.00
+consumer.memory=memory:DMABuf
+consumer.pid=2054490
+consumer.queue.accounting=complete
+consumer.result=error: FrameLink producer failed: invalid input
+consumer.result.debug=audio peer closed before GDP EOS; gst/gstframelinkaudiosrc.cpp(67): readChunkImpl (): /GstPipeline:pipeline0/GstFrameLinkAvSrc:c/GstFrameLinkAudioSrc:audio/FlAudioReader:flaudioreader1
+consumer.result.source=/GstPipeline:pipeline0/GstFrameLinkAvSrc:c/GstFrameLinkAudioSrc:audio/FlAudioReader:flaudioreader1
+consumer.samples=287520
+consumer.scope=transport-consumer
+consumer.series.t_cpums_memkb_handles_threads=0.0:10:13780:6:2;1.0:55:16600:20:11;2.0:95:16600:20:11;3.0:145:16600:20:11;4.0:195:16600:20:11;5.0:241:16600:20:11;6.0:289:16600:20:11;6.2:304:16476:12:7;
+consumer.threads=11..11 min=11 max=11
+consumer.threads.slope.per_min=0.00
+consumer.video.arrival.all.ms=n=359 p50=4.48 p95=5.42 p99=5.58 max=6.35 min=3.36
+consumer.video.arrival.ms=n=239 p50=4.49 p95=5.41 p99=5.55 max=5.66 min=3.36
+consumer.video.callback_refcount_hist=0,0,0,359,0,0,0,0
+consumer.video.deadline_misses=0/359
+consumer.video.discont_after_first=0
+consumer.video.gap_event_ns=0
+consumer.video.gap_events=0
+consumer.video.output_queue.admission_residence.ms=n=359 p50=0.09 p95=0.10 p99=0.11 max=0.14 min=0.01
+consumer.video.output_queue.pending=0
+consumer.video.output_queue.sampled_max_buffers=0
+consumer.video.output_queue.unmatched=0
+consumer.video.render.all.ms=n=359 p50=4.61 p95=5.57 p99=5.73 max=6.37 min=3.41
+consumer.video.render.ms=n=239 p50=4.63 p95=5.57 p99=5.69 max=5.80 min=3.41
+consumer.video.render_interval.ms=n=238 p50=17.08 p95=17.20 p99=17.32 max=18.48 min=14.62
+consumer.video.render_jitter.p1_p99.ms=2.25
+exit=0/0
+expected.frames=720
+expected.samples=576000
+fault=audio-misaligned
+fault.bound_ms=2000
+fault.detection_ms=1.0
+fault.expect=explicit-failure
+fault.expected_consumer_error=error: FrameLink producer failed: invalid input
+fault.expected_message=PCM block is misaligned, empty or exceeds bounded queue budget
+fault.frame=600
+fault.ms=0
+fault.pass=yes
+fault.recovery_limit_frames=2
+harness.malloc=producer-side mmap_threshold=8388608
+label=linux-native-bgra-1080p60-audio-misaligned-4
+output.async=false
+output.queue_buffers=1
+output.sync=false
+playback.latency_ms=0
+producer.audio.push_burst.max=0
+producer.audio.push_interval.ms=n=400 p50=10.00 p95=10.05 p99=10.08 max=10.15 min=9.85
+producer.audio.push_lateness.ms=n=400 p50=0.16 p95=0.17 p99=0.19 max=0.24 min=0.06
+producer.cpu.percent=34.03
+producer.ended_monotonic_us=914058988383
+producer.fault.dropped_blocks=0
+producer.fault.dropped_samples=0
+producer.fault.elapsed_us=0
+producer.fault.executed=1
+producer.fault.gap_ns=-1
+producer.fault.start_monotonic_us=914058988030
+producer.handles=14..14 min=14 max=14
+producer.handles.slope.per_min=0.00
+producer.injection.elapsed_us=0
+producer.injection.executed=0
+producer.injection.frame=0
+producer.injection.requested_ms=0
+producer.injection.stage=none
+producer.injection.start_monotonic_us=0
+producer.mem.kb=42180..42180 min=42180 max=42180
+producer.mem.kind=rss
+producer.mem.slope.kb_per_min=0.00
+producer.pid=2054498
+producer.pushed.frames=360
+producer.pushed.samples=288000
+producer.result=error: PCM block is misaligned, empty or exceeds bounded queue budget
+producer.result.debug=gst/gstframelinkaudio.cpp(29): reject (): /GstPipeline:pipeline0/GstFrameLinkAvSink:s/GstFrameLinkAudioSink:audio: FrameLink audio rejected before serialization
+producer.result.source=/GstPipeline:pipeline0/GstFrameLinkAvSink:s/GstFrameLinkAudioSink:audio
+producer.series.t_cpums_memkb_handles_threads=0.0:14:13696:6:2;1.0:365:42180:14:8;2.0:685:42180:14:8;3.0:1016:42180:14:8;4.0:1370:42180:14:8;5.0:1708:42180:14:8;6.0:2063:34336:11:6;
+producer.threads=8..8 min=8 max=8
+producer.threads.slope.per_min=0.00
+producer.video.push_burst.max=0
+producer.video.push_interval.ms=n=240 p50=16.67 p95=16.70 p99=16.75 max=16.79 min=16.57
+producer.video.push_lateness.ms=n=240 p50=0.14 p95=0.15 p99=0.18 max=0.19 min=0.06
+seconds=12
+video.pool=2
+video.queue=1

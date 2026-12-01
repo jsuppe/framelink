@@ -1,0 +1,51 @@
+arrival.budget_ms=34
+complete=yes
+config=RGBA 3840x2160@30 bin native 12s
+consumer.pid=13307
+exit=0/137
+expected.frames=360
+expected.samples=576000
+fault=consumer-kill
+fault.at_s=6
+fault.bound_ms=2000
+fault.detection_ms=31.4
+fault.pass=yes
+fault.survivor_error_stable=yes
+fault.survivor_result=error: FrameLink peer closed or failed
+harness.malloc=default
+label=android-native-rgba-4k30-consumer-kill-4
+output.async=false
+output.queue_buffers=1
+output.sync=false
+playback.latency_ms=0
+producer.audio.push_burst.max=0
+producer.audio.push_interval.ms=n=370 p50=9.99 p95=10.34 p99=10.54 max=10.69 min=9.35
+producer.audio.push_lateness.ms=n=370 p50=0.38 p95=0.68 p99=0.80 max=0.93 min=0.17
+producer.cpu.percent=56.55
+producer.ended_monotonic_us=5862039013623
+producer.handles=28..28 min=28 max=28
+producer.handles.slope.per_min=0.00
+producer.injection.elapsed_us=0
+producer.injection.executed=0
+producer.injection.frame=0
+producer.injection.requested_ms=0
+producer.injection.stage=none
+producer.injection.start_monotonic_us=0
+producer.mem.kb=141252..141252 min=141252 max=141252
+producer.mem.kind=rss
+producer.mem.slope.kb_per_min=0.00
+producer.pid=13314
+producer.pushed.frames=169
+producer.pushed.samples=273600
+producer.result=error: FrameLink peer closed or failed
+producer.result.debug=FrameLink video channel lost; gst/gstframelink.cpp(696): sinkRenderImpl (): /GstPipeline:pipeline0/GstFrameLinkAvSink:s/GstFrameLinkSink:video: peer disconnected
+producer.result.source=/GstPipeline:pipeline0/GstFrameLinkAvSink:s/GstFrameLinkSink:video
+producer.series.t_cpums_memkb_handles_threads=0.0:186:40552:6:2;1.0:806:141252:28:7;2.0:1385:141252:28:7;3.0:1955:141252:28:7;4.0:2524:141252:28:7;5.0:3093:141252:28:7;5.9:3571:44124:19:5;
+producer.threads=7..7 min=7 max=7
+producer.threads.slope.per_min=0.00
+producer.video.push_burst.max=0
+producer.video.push_interval.ms=n=109 p50=33.33 p95=33.59 p99=33.62 max=33.81 min=32.89
+producer.video.push_lateness.ms=n=109 p50=0.35 p95=0.61 p99=0.63 max=0.64 min=0.12
+seconds=12
+video.pool=2
+video.queue=1

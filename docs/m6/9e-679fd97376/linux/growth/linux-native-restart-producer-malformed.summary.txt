@@ -1,0 +1,29 @@
+complete=yes
+config=NV12 1920x1080@60 bin native fresh-device lifecycle restart-producer 100x5s
+cycle_fault=malformed
+cycle_fault.bound_ms=2000
+cycle_fault.detection_ms=n=50 p50=0.82 p95=0.90 p99=0.96 max=0.96 min=0.21
+cycle_fault.frame=180
+cycles=100
+cycles.ok=100/100
+expected.frames.per_cycle=300
+expected.samples.per_cycle=240000
+harness.malloc=producer-side mmap_threshold=8388608
+label=linux-native-restart-producer-malformed
+long.exit=0
+long.handles=8..8
+long.handles.slope.per_cycle=0.000
+long.mem.kb=16416..16680
+long.mem.slope.kb_per_cycle=2.91
+long.role=lifecycle-consumer
+long.series.result_frames_samples_memkb_handles_threads=EOS|300|240000|16176|8|7;error: FrameLink producer failed: invalid input|179|143520|16356|8|7;EOS|300|240000|16396|8|7;error: FrameLink producer failed: invalid input|179|143520|16392|8|7;EOS|300|240000|16424|8|7;error: FrameLink producer failed: invalid input|179|143520|16416|8|7;EOS|300|240000|16448|8|7;error: FrameLink producer failed: invalid input|179|143520|16440|8|7;EOS|300|240000|16452|8|7;error: FrameLink producer failed: invalid input|179|143520|16440|8|7;EOS|300|240000|16452|8|7;error: FrameLink producer failed: invalid input|179|143520|16444|8|7;EOS|300|240000|16456|8|7;error: FrameLink producer failed: invalid input|179|143520|16444|8|7;EOS|300|240000|16460|8|7;error: FrameLink producer failed: invalid input|179|143520|16456|8|7;EOS|300|240000|16468|8|7;error: FrameLink producer failed: invalid input|179|143520|16456|8|7;EOS|300|240000|16468|8|7;error: FrameLink producer failed: invalid input|179|143520|16456|8|7;EOS|300|240000|16476|8|7;error: FrameLink producer failed: invalid input|179|143520|16468|8|7;EOS|300|240000|16480|8|7;error: FrameLink producer failed: invalid input|179|143520|16468|8|7;EOS|300|240000|16480|8|7;error: FrameLink producer failed: invalid input|179|143520|16476|8|7;EOS|300|240000|16488|8|7;error: FrameLink producer failed: invalid input|179|143520|16480|8|7;EOS|300|240000|16496|8|7;error: FrameLink producer failed: invalid input|179|143520|16484|8|7;EOS|300|240000|16496|8|7;error: FrameLink producer failed: invalid input|179|143520|16492|8|7;EOS|300|240000|16504|8|7;error: FrameLink producer failed: invalid input|179|143520|16492|8|7;EOS|300|240000|16504|8|7;error: FrameLink producer failed: invalid input|179|143520|16564|8|7;EOS|300|240000|16584|8|7;error: FrameLink producer failed: invalid input|179|143520|16580|8|7;EOS|300|240000|16592|8|7;error: FrameLink producer failed: invalid input|179|143520|16580|8|7;EOS|300|240000|16592|8|7;error: FrameLink producer failed: invalid input|179|143520|16580|8|7;EOS|300|240000|16604|8|7;error: FrameLink producer failed: invalid input|179|143520|16596|8|7;EOS|300|240000|16608|8|7;error: FrameLink producer failed: invalid input|179|143520|16596|8|7;EOS|300|240000|16608|8|7;error: FrameLink producer failed: invalid input|179|143520|16596|8|7;EOS|300|240000|16612|8|7;error: FrameLink producer failed: invalid input|179|143520|16600|8|7;EOS|300|240000|16612|8|7;error: FrameLink producer failed: invalid input|179|143520|16600|8|7;EOS|300|240000|16612|8|7;error: FrameLink producer failed: invalid input|179|143520|16604|8|7;EOS|300|240000|16616|8|7;error: FrameLink producer failed: invalid input|179|143520|16604|8|7;EOS|300|240000|16616|8|7;error: FrameLink producer failed: invalid input|179|143520|16604|8|7;EOS|300|240000|16620|8|7;error: FrameLink producer failed: invalid input|179|143520|16612|8|7;EOS|300|240000|16624|8|7;error: FrameLink producer failed: invalid input|179|143520|16612|8|7;EOS|300|240000|16624|8|7;error: FrameLink producer failed: invalid input|179|143520|16616|8|7;EOS|300|240000|16628|8|7;error: FrameLink producer failed: invalid input|179|143520|16616|8|7;EOS|300|240000|16632|8|7;error: FrameLink producer failed: invalid input|179|143520|16624|8|7;EOS|300|240000|16640|8|7;error: FrameLink producer failed: invalid input|179|143520|16628|8|7;EOS|300|240000|16640|8|7;error: FrameLink producer failed: invalid input|179|143520|16628|8|7;EOS|300|240000|16640|8|7;error: FrameLink producer failed: invalid input|179|143520|16636|8|7;EOS|300|240000|16648|8|7;error: FrameLink producer failed: invalid input|179|143520|16636|8|7;EOS|300|240000|16664|8|7;error: FrameLink producer failed: invalid input|179|143520|16656|8|7;EOS|300|240000|16668|8|7;error: FrameLink producer failed: invalid input|179|143520|16660|8|7;EOS|300|240000|16676|8|7;error: FrameLink producer failed: invalid input|179|143520|16664|8|7;EOS|300|240000|16676|8|7;error: FrameLink producer failed: invalid input|179|143520|16664|8|7;EOS|300|240000|16680|8|7;error: FrameLink producer failed: invalid input|179|143520|16668|8|7;EOS|300|240000|16680|8|7;error: FrameLink producer failed: invalid input|179|143520|16668|8|7;EOS|300|240000|16680|8|7;error: FrameLink producer failed: invalid input|179|143520|16672|8|7;EOS|300|240000|16684|8|7;error: FrameLink producer failed: invalid input|179|143520|16672|8|7;EOS|300|240000|16684|8|7;error: FrameLink producer failed: invalid input|179|143520|16672|8|7;EOS|300|240000|16684|8|7;error: FrameLink producer failed: invalid input|179|143520|16676|8|7;EOS|300|240000|16688|8|7;error: FrameLink producer failed: invalid input|179|143520|16676|8|7;EOS|300|240000|16688|8|7;error: FrameLink producer failed: invalid input|179|143520|16680|8|7;
+long.threads=7..7
+long.threads.slope.per_cycle=0.000
+output.async=false
+output.queue_buffers=1
+output.sync=false
+playback.latency_ms=0
+seconds=5
+video.pool=2
+video.queue=1
+wall.s=409.8
