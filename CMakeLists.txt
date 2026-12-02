@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(framelink LANGUAGES CXX VERSION 0.1.0)
+project(framelink LANGUAGES CXX VERSION 1.0.0)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -56,7 +56,7 @@ target_include_directories(framelink
     PUBLIC  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
             $<INSTALL_INTERFACE:include>
     PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-set_target_properties(framelink PROPERTIES VERSION ${PROJECT_VERSION})
+set_target_properties(framelink PROPERTIES VERSION ${PROJECT_VERSION} SOVERSION ${PROJECT_VERSION_MAJOR})
 if(WIN32)
     set_target_properties(framelink PROPERTIES
         PUBLIC_HEADER "include/framelink.h;include/framelink_d3d11.h;include/framelink_slots.h;include/framelink_trace.hpp;include/framelink_sync_fd.h")
@@ -440,13 +440,7 @@ if(FRAMELINK_BUILD_GST AND NOT ANDROID)
 endif()
 
 include(GNUInstallDirs)
-install(FILES gst/framelink_native.h gst/framelink_memory_policy.h gst/framelink_meta.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/framelink)
-install(TARGETS framelink
-        EXPORT framelinkTargets
-        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
-        LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
-        ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
-        PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+# Install rules and the CMake/pkg-config packages are at the end of this file.
 
 if(FRAMELINK_BUILD_TESTS)
     add_executable(fl_nv12_layout test/fl_nv12_layout.cpp)
@@ -819,10 +813,16 @@ if(ANDROID AND FRAMELINK_BUILD_GST AND FRAMELINK_GST_ANDROID_ROOT)
     set(ENV{PKG_CONFIG_LIBDIR} "${_fl_saved_pc_libdir}")
     set(ENV{PKG_CONFIG_PATH} "${_fl_saved_pc_path}")
     add_library(gstframelink STATIC gst/gstframelink.cpp)
-    target_include_directories(gstframelink PUBLIC ${FL_ANDROID_GST_INCLUDE_DIRS})
+    # SDK paths stay in the build interface (see framelink_gst_session).
+    foreach(_fl_dir ${FL_ANDROID_GST_INCLUDE_DIRS})
+        target_include_directories(gstframelink PUBLIC $<BUILD_INTERFACE:${_fl_dir}>)
+    endforeach()
     target_compile_options(gstframelink PRIVATE ${FL_ANDROID_GST_CFLAGS_OTHER})
     target_compile_definitions(gstframelink PRIVATE PACKAGE="framelink" PACKAGE_VERSION="${PROJECT_VERSION}")
-    target_link_libraries(gstframelink PUBLIC framelink ${FL_ANDROID_GST_STATIC_LDFLAGS})
+    target_link_libraries(gstframelink PUBLIC framelink)
+    foreach(_fl_flag ${FL_ANDROID_GST_STATIC_LDFLAGS})
+        target_link_libraries(gstframelink PUBLIC $<BUILD_INTERFACE:${_fl_flag}>)
+    endforeach()
     if(FRAMELINK_BUILD_TESTS)
         add_executable(fl_gst_nv12 test/fl_gst_nv12.cpp)
         target_link_libraries(fl_gst_nv12 PRIVATE gstframelink
@@ -1300,19 +1300,32 @@ if(TARGET gstframelink)
     if(ANDROID)
         add_library(framelink_gst_session STATIC gst/framelink_session_context.cpp gst/framelink_session_transport.cpp runtime/av_auth.cpp runtime/av_rendezvous.cpp)
         target_compile_definitions(framelink_gst_session PUBLIC FL_GST_SESSION_STATIC)
-        target_include_directories(framelink_gst_session PUBLIC ${FL_ANDROID_GST_INCLUDE_DIRS})
+        # SDK paths stay in the build interface; an installed consumer links
+        # GStreamer for Android itself (docs/INSTALL.md).
+        foreach(_fl_dir ${FL_ANDROID_GST_INCLUDE_DIRS} ${FL_ANDROID_SESSION_GIO_INCLUDE_DIRS})
+            target_include_directories(framelink_gst_session PUBLIC $<BUILD_INTERFACE:${_fl_dir}>)
+        endforeach()
         target_compile_options(framelink_gst_session PRIVATE ${FL_ANDROID_GST_CFLAGS_OTHER})
-        target_include_directories(framelink_gst_session PUBLIC ${FL_ANDROID_SESSION_GIO_INCLUDE_DIRS})
-        target_link_libraries(framelink_gst_session PUBLIC framelink ${FL_ANDROID_GST_STATIC_LDFLAGS} ${FL_ANDROID_SESSION_GIO_STATIC_LDFLAGS})
+        target_link_libraries(framelink_gst_session PUBLIC framelink)
+        foreach(_fl_flag ${FL_ANDROID_GST_STATIC_LDFLAGS} ${FL_ANDROID_SESSION_GIO_STATIC_LDFLAGS})
+            target_link_libraries(framelink_gst_session PUBLIC $<BUILD_INTERFACE:${_fl_flag}>)
+        endforeach()
     else()
         add_library(framelink_gst_session SHARED gst/framelink_session_context.cpp gst/framelink_session_transport.cpp runtime/av_auth.cpp runtime/av_rendezvous.cpp)
         target_link_libraries(framelink_gst_session PUBLIC framelink)
         if(WIN32)
+            # The GStreamer root stays in the build interface; an installed
+            # package finds GStreamer again (framelink::gstreamer, see
+            # cmake/framelinkConfig.cmake.in).
             target_include_directories(framelink_gst_session PUBLIC
-                "${FL_GST_ROOT}/include/gstreamer-1.0" "${FL_GST_ROOT}/include/glib-2.0"
-                "${FL_GST_ROOT}/lib/glib-2.0/include")
-            target_link_directories(framelink_gst_session PUBLIC "${FL_GST_ROOT}/lib")
-            target_link_libraries(framelink_gst_session PUBLIC gstreamer-1.0.lib gobject-2.0.lib glib-2.0.lib gio-2.0.lib advapi32 bcrypt)
+                "$<BUILD_INTERFACE:${FL_GST_ROOT}/include/gstreamer-1.0>"
+                "$<BUILD_INTERFACE:${FL_GST_ROOT}/include/glib-2.0>"
+                "$<BUILD_INTERFACE:${FL_GST_ROOT}/lib/glib-2.0/include>")
+            target_link_directories(framelink_gst_session PUBLIC "$<BUILD_INTERFACE:${FL_GST_ROOT}/lib>")
+            foreach(_fl_lib gstreamer-1.0.lib gobject-2.0.lib glib-2.0.lib gio-2.0.lib)
+                target_link_libraries(framelink_gst_session PUBLIC $<BUILD_INTERFACE:${_fl_lib}>)
+            endforeach()
+            target_link_libraries(framelink_gst_session PUBLIC $<INSTALL_INTERFACE:framelink::gstreamer> advapi32 bcrypt)
         else()
             pkg_check_modules(FL_SESSION_GIO REQUIRED IMPORTED_TARGET gio-2.0)
             target_link_libraries(framelink_gst_session PUBLIC PkgConfig::FL_GST PkgConfig::FL_SESSION_GIO)
@@ -1321,7 +1334,12 @@ if(TARGET gstframelink)
         endif()
     endif()
     target_include_directories(framelink_gst_session PUBLIC
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/gst>)
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/gst>
+        $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/framelink>)
+    set_target_properties(framelink_gst_session PROPERTIES EXPORT_NAME gst_session)
+    if(NOT ANDROID)
+        set_target_properties(framelink_gst_session PROPERTIES VERSION ${PROJECT_VERSION} SOVERSION ${PROJECT_VERSION_MAJOR})
+    endif()
     if(FRAMELINK_BUILD_TESTS)
         add_executable(fl_gst_session_transport test/fl_gst_session_transport.cpp runtime/av_auth.cpp runtime/av_rendezvous.cpp)
         target_link_libraries(fl_gst_session_transport PRIVATE framelink_gst_session)
@@ -1901,3 +1919,77 @@ if(NOT WIN32)
         endif()
     endforeach()
 endif()
+
+# ---- Install and packages (M7.1, Jon 2026-12-01) -----------------------------
+# cmake --install installs the libraries, the GStreamer plugin, every public
+# header, a CMake package (find_package(framelink): framelink::framelink and,
+# with GStreamer, framelink::gst_session) and pkg-config files. The
+# install_consumer test builds a small program against the installed copy.
+include(CMakePackageConfigHelpers)
+set(FL_INSTALL_CMAKEDIR ${CMAKE_INSTALL_LIBDIR}/cmake/framelink)
+install(TARGETS framelink
+        EXPORT framelinkTargets
+        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+        LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+        ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+        PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+set(FL_HAS_GST_SESSION OFF)
+if(TARGET framelink_gst_session)
+    set(FL_HAS_GST_SESSION ON)
+    install(TARGETS framelink_gst_session
+            EXPORT framelinkTargets
+            RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+            LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+            ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
+    install(FILES gst/framelink_session_transport.h gst/framelink_session_context.h
+                  gst/framelink_memory_policy.h gst/framelink_native.h gst/framelink_meta.h
+            DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/framelink)
+endif()
+if(TARGET gstframelink)
+    if(ANDROID)
+        # Android links the plugin statically into the app (gst_plugin_framelink_register).
+        install(TARGETS gstframelink EXPORT framelinkTargets ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
+    else()
+        # Desktop: a loadable plugin in the conventional GStreamer directory
+        # (point GST_PLUGIN_PATH at it).
+        install(TARGETS gstframelink
+                LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}/gstreamer-1.0
+                RUNTIME DESTINATION ${CMAKE_INSTALL_LIBDIR}/gstreamer-1.0)
+    endif()
+endif()
+install(EXPORT framelinkTargets NAMESPACE framelink:: DESTINATION ${FL_INSTALL_CMAKEDIR})
+configure_package_config_file(cmake/framelinkConfig.cmake.in
+    ${CMAKE_CURRENT_BINARY_DIR}/framelinkConfig.cmake
+    INSTALL_DESTINATION ${FL_INSTALL_CMAKEDIR})
+write_basic_package_version_file(${CMAKE_CURRENT_BINARY_DIR}/framelinkConfigVersion.cmake
+    VERSION ${PROJECT_VERSION} COMPATIBILITY SameMajorVersion)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/framelinkConfig.cmake
+              ${CMAKE_CURRENT_BINARY_DIR}/framelinkConfigVersion.cmake
+        DESTINATION ${FL_INSTALL_CMAKEDIR})
+if(ANDROID)
+    set(FL_PC_LIBS_PRIVATE "-landroid -llog")
+elseif(UNIX)
+    set(FL_PC_LIBS_PRIVATE "-lpthread")
+else()
+    set(FL_PC_LIBS_PRIVATE "")
+endif()
+configure_file(cmake/framelink.pc.in ${CMAKE_CURRENT_BINARY_DIR}/framelink.pc @ONLY)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/framelink.pc DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+if(FL_HAS_GST_SESSION)
+    configure_file(cmake/framelink-gst-session.pc.in ${CMAKE_CURRENT_BINARY_DIR}/framelink-gst-session.pc @ONLY)
+    install(FILES ${CMAKE_CURRENT_BINARY_DIR}/framelink-gst-session.pc DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+endif()
+
+if(FRAMELINK_BUILD_TESTS AND NOT ANDROID)
+    get_property(_fl_multi GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
+    add_test(NAME install_consumer COMMAND ${CMAKE_COMMAND}
+        -DFL_BUILD_DIR=${CMAKE_CURRENT_BINARY_DIR}
+        -DFL_WORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/install-consumer
+        -DFL_CONSUMER_SRC=${CMAKE_CURRENT_SOURCE_DIR}/test/install_consumer
+        -DFL_GENERATOR=${CMAKE_GENERATOR}
+        -DFL_CONFIG=$<CONFIG>
+        -DFL_HAS_GST_SESSION=${FL_HAS_GST_SESSION}
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/test/install_consumer/run.cmake)
+    set_tests_properties(install_consumer PROPERTIES TIMEOUT 300)
+endif()
+

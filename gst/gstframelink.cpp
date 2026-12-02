@@ -2213,7 +2213,7 @@ static gboolean plugin_init(GstPlugin* plugin) {
 #define PACKAGE "framelink"
 #endif
 #ifndef PACKAGE_VERSION
-#define PACKAGE_VERSION "0.1.0"
+#define PACKAGE_VERSION "1.0.0"
 #endif
 
 GST_PLUGIN_DEFINE(GST_VERSION_MAJOR, GST_VERSION_MINOR, framelink,

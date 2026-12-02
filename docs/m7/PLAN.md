@@ -1,0 +1,38 @@
+# M7: release and handoff (FrameLink 1.0.0)
+
+Started 2026-12-01 by Jon. Branch: `feature/m7-release`, from `master` at `9f63fef9`, the merge of PRs #47 and #48. Those PRs merged the M6 work, which is closed on all three platforms ([acceptance review](../m6/EVIDENCE_REVIEW_20261201.md)).
+
+## Decisions
+
+| Date | Decision (Jon) | What it means |
+|---|---|---|
+| 2026-11-27 | Decision 17: A2, B1, C1, D1 ([record](../m6/decisions-20261126.md#decision-17-what-10-includes-and-how-it-ships-2026-11-27)) | Windows, Linux and Android are all in 1.0, each advertising only what it has qualified. Every M6 item closes first (done). 1.0 is a source release: a tag, release notes, the capability matrix and the evidence, with no prebuilt binaries. FrameLink ships alone; vkrender stays a separate consumer. |
+| 2026-12-01 | Start M7 | M6 PRs #47 and #48 are merged into `master` first, and all M7 work goes on `feature/m7-release`. |
+| 2026-12-01 | Version **1.0.0**, `FL_VERSION` stays **6** | The CMake project and library version becomes 1.0.0, and the tag is `v1.0.0` at M7.4. The wire and API stay as frozen at `679fd97376`, so 1.0.0 peers interoperate with `FL_VERSION` 6 peers (vkrender and vkrender-airplay pins). On Linux the shared library's soname becomes `libframelink.so.1` (it was `libframelink.so.0.1.0`). |
+
+## Tasks (one at a time, in order)
+
+- [ ] **7.1 API and version review.**
+  - The version set to 1.0.0.
+  - Compatibility and migration notes: from pre-1.0 revisions and from the first freeze `060c54e4` to `679fd97376`.
+  - A requirements-to-tests matrix: each advertised capability, the tests and evidence that qualify it, and the platform scope.
+  - The release capability scope: the capability matrix that the release notes carry, taken from the [acceptance review](../m6/EVIDENCE_REVIEW_20261201.md) and [PLATFORM_LIMITS.md](../m6/PLATFORM_LIMITS.md).
+- [ ] **7.2 Integration package.**
+  - Producer and consumer examples on Windows, Linux and Android in the zero-added-delay primary profile, including the native decoder and relay paths.
+  - Invocation guides, deployment instructions, and diagnostics and troubleshooting.
+  - An audit of the existing `samples/` guides against 1.0 behaviour.
+- [ ] **7.3 Clean-install validation** (decision 17 C1: a build and run from source).
+  - On each platform, from a clean checkout of the release candidate on a host with only the documented dependencies: configure, build, run the suite and run the documented A/V example.
+  - Every step that is missing from the docs is fixed in the docs.
+- [ ] **7.4 Final release gate.**
+  - Hosted CI on the final revision.
+  - Review and merge of `feature/m7-release`.
+  - The tag `v1.0.0` and the GitHub release: notes, the capability matrix and links to the evidence (source only).
+  - Known limits published.
+
+## Rules carried over
+
+- A failure stands and is recorded; no repeat replaces it.
+- Every platform advertises only what it qualified.
+- Product changes are kept to what the release needs. Any change to the frozen API, the wire protocol, or Windows behaviour goes to Jon first.
+- No local paths or host names in commits (`tools/check_local_identity.py`).
