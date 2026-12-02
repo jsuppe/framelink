@@ -1,0 +1,8 @@
+build exit 0
+set 278 : read_lease_d3d11_producer_death FAILED
+  decision 3: 2048 of 2048 pixels wrong, first at (0,0); frame ready value 1; producer exited at acquire: no; producer exit code now: 99
+  decision 3: value 0x00000000 (bytes 0..3) x 2048
+  decision 3: ready fence completed value at acquire 0xffffffffffffffff (UINT64_MAX = a device holding it is gone)
+  line 136: bad==0
+sets run: 278
+done

@@ -1,0 +1,58 @@
+Test project %USERPROFILE%/dev/apichk/m7/d3-fe34ddd9/build
+      Start  1: read_leases
+ 1/22 Test  #1: read_leases .......................   Passed    0.34 sec
+      Start  2: frame_metadata_contract
+ 2/22 Test  #2: frame_metadata_contract ...........   Passed    0.01 sec
+      Start  3: read_ledger
+ 3/22 Test  #3: read_ledger .......................   Passed    0.01 sec
+      Start  4: session_contract
+ 4/22 Test  #4: session_contract ..................   Passed    0.01 sec
+      Start  5: session_optional_tracks
+ 5/22 Test  #5: session_optional_tracks ...........   Passed    0.02 sec
+      Start  6: session_contract_c_api
+ 6/22 Test  #6: session_contract_c_api ............   Passed    0.01 sec
+      Start  7: memory_boundary
+ 7/22 Test  #7: memory_boundary ...................   Passed    0.01 sec
+      Start  8: shared_cpu_channel_win
+ 8/22 Test  #8: shared_cpu_channel_win ............   Passed    3.05 sec
+      Start  9: shared_cpu_channel_c
+ 9/22 Test  #9: shared_cpu_channel_c ..............   Passed    0.01 sec
+      Start 10: shared_cpu_control_win
+10/22 Test #10: shared_cpu_control_win ............   Passed    1.66 sec
+      Start 11: shared_cpu_pipe_win
+11/22 Test #11: shared_cpu_pipe_win ...............   Passed    0.09 sec
+      Start 12: shared_cpu_imported_pool_win
+12/22 Test #12: shared_cpu_imported_pool_win ......   Passed    0.02 sec
+      Start 13: shared_cpu_allocation_win
+13/22 Test #13: shared_cpu_allocation_win .........   Passed    0.16 sec
+      Start 14: shared_cpu_pool
+14/22 Test #14: shared_cpu_pool ...................   Passed    0.01 sec
+      Start 15: shared_cpu_contract
+15/22 Test #15: shared_cpu_contract ...............   Passed    0.01 sec
+      Start 16: shared_cpu_contract_c_api
+16/22 Test #16: shared_cpu_contract_c_api .........   Passed    0.01 sec
+      Start 17: memory_contract
+17/22 Test #17: memory_contract ...................   Passed    0.01 sec
+      Start 18: memory_contract_c_api
+18/22 Test #18: memory_contract_c_api .............   Passed    0.01 sec
+      Start 19: device_owner_win
+19/22 Test #19: device_owner_win ..................   Passed    0.23 sec
+      Start 20: device_owner_faults_win
+20/22 Test #20: device_owner_faults_win ...........   Passed    1.18 sec
+      Start 21: read_lease_d3d11
+21/22 Test #21: read_lease_d3d11 ..................   Passed    0.38 sec
+      Start 22: read_lease_d3d11_producer_death
+22/22 Test #22: read_lease_d3d11_producer_death ...***Failed    0.36 sec
+decision 3: 2048 of 2048 pixels wrong, first at (0,0); frame ready value 1; producer exited at acquire: no; producer exit code now: 99
+decision 3: value 0x00000000 (bytes 0..3) x 2048
+decision 3: ready fence completed value at acquire 0xffffffffffffffff (UINT64_MAX = a device holding it is gone)
+line 136: bad==0
+
+
+95% tests passed, 1 tests failed out of 22
+
+Total Test time (real) =   7.64 sec
+
+The following tests FAILED:
+	 22 - read_lease_d3d11_producer_death (Failed)
+Errors while running CTest
