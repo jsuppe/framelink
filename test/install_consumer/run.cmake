@@ -49,10 +49,13 @@ fl_run(${CMAKE_COMMAND} -S "${FL_CONSUMER_SRC}" -B "${bin}" -G "${FL_GENERATOR}"
 fl_run(${CMAKE_COMMAND} --build "${bin}" ${cfg_args})
 
 # Run the consumers with only the install's libraries on the search path.
+# Set in this script's environment (inherited by execute_process): a PATH
+# passed through cmake -E env would be split at its semicolons.
 if(WIN32)
-    set(envset "PATH=${prefix}/bin;$ENV{PATH}")
+    file(TO_NATIVE_PATH "${prefix}/bin" prefix_bin)
+    set(ENV{PATH} "${prefix_bin};$ENV{PATH}")
 else()
-    set(envset "LD_LIBRARY_PATH=${prefix}/lib:${prefix}/lib64:$ENV{LD_LIBRARY_PATH}")
+    set(ENV{LD_LIBRARY_PATH} "${prefix}/lib:${prefix}/lib64:$ENV{LD_LIBRARY_PATH}")
 endif()
 set(exes fl_consumer_core)
 if(FL_HAS_GST_SESSION)
@@ -61,6 +64,6 @@ endif()
 foreach(exe ${exes})
     file(GLOB_RECURSE path "${bin}/${exe}" "${bin}/${exe}.exe")
     list(GET path 0 path)
-    fl_run(${CMAKE_COMMAND} -E env "${envset}" "${path}")
+    fl_run("${path}")
 endforeach()
 message("install_consumer: pass")
