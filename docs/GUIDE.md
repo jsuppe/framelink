@@ -30,7 +30,7 @@ build/framelink_gst_av producer --session $XDG_RUNTIME_DIR/fl-demo --profile pri
 **Windows** (Developer PowerShell; the plugin's directory must be on `PATH` too, because GStreamer's registry scanner loads it in a separate process):
 
 ```powershell
-$env:PATH = "$PWD\build;C:\Program Files\gstreamer\1.0\msvc_x86_64\bin;" + $env:PATH
+$env:PATH = "$PWD\build;${env:GSTREAMER_1_0_ROOT_MSVC_X86_64}bin;" + $env:PATH
 $env:GST_PLUGIN_PATH = "$PWD\build"
 build\framelink_gst_av consumer --session $env:TEMP\fl-demo --profile primary --format NV12 --size 1920x1080 --fps 60 --seconds 10 --verify
 build\framelink_gst_av producer --session $env:TEMP\fl-demo --profile primary --format NV12 --size 1920x1080 --fps 60 --seconds 10

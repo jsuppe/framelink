@@ -32,6 +32,14 @@ ctest --test-dir build       # everything, including native GPU tests
 
 The `ci` preset builds Ninja Release, with the GStreamer elements, tests and samples, into `build/`. On Windows, run it from a Visual Studio developer prompt. To build only the libraries, configure with `-DFRAMELINK_BUILD_TESTS=OFF -DFRAMELINK_BUILD_SAMPLES=OFF`.
 
+**Windows: GStreamer on `PATH`.** The MSVC installers (both `gstreamer-1.0-msvc-x86_64-<version>.msi` and `gstreamer-1.0-devel-msvc-x86_64-<version>.msi`, from <https://gstreamer.freedesktop.org/download/>, "Complete" install) set `GSTREAMER_1_0_ROOT_MSVC_X86_64` but do not put GStreamer on `PATH`. The tests, samples and applications need its DLLs, so before running anything:
+
+```bat
+set PATH=%GSTREAMER_1_0_ROOT_MSVC_X86_64%bin;%PATH%
+```
+
+Without it, most tests fail at once with exit code `0xC00004BC`. Check that the variable points at the version you mean to build against (`%GSTREAMER_1_0_ROOT_MSVC_X86_64%lib\pkgconfig\gstreamer-1.0.pc`). Hosted CI uses 1.26.11.
+
 ## Build (Android)
 
 ```sh

@@ -17,7 +17,7 @@ creates it with current-user-only permissions; either process may start first.
 Windows (Developer PowerShell, GStreamer MSVC runtime on `PATH`):
 
 ```
-$env:PATH = "<build>;C:\Program Files\gstreamer\1.0\msvc_x86_64\bin;" + $env:PATH
+$env:PATH = "<build>;${env:GSTREAMER_1_0_ROOT_MSVC_X86_64}bin;" + $env:PATH
 $env:GST_PLUGIN_PATH = "<build>"
 framelink_gst_av consumer --session $env:TEMP\fl-demo --display
 framelink_gst_av producer --session $env:TEMP\fl-demo --seconds 10
