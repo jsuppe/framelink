@@ -1,0 +1,23 @@
+diff --git a/src/framelink_win.cpp b/src/framelink_win.cpp
+index 4f625174..21666296 100644
+--- a/src/framelink_win.cpp
++++ b/src/framelink_win.cpp
+@@ -1214,6 +1214,10 @@ FL_API flResult flEndSubmit(flChannel* ch, const flBuffer* buf, uint64_t signalV
+     return trace.result(fl::sendFrame(ch->link,fr,ch->slotMetadata[buf->slot]) ? FL_OK : FL_DISCONNECTED);
+ }
+ 
++// Decision 3 (A) diagnostic build only (not part of FrameLink): the ready
++// fence's completed value when the last frame was accepted.
++static std::atomic<uint64_t> g_diagReadyCompleted{0};
++extern "C" __declspec(dllexport) uint64_t flDiagLastReadyCompleted() {return g_diagReadyCompleted.load();}
+ FL_API flResult flAcquireFrame(flChannel* ch, flFrame* out, uint32_t timeoutMs) {
+     fltrace::Scope trace("flAcquireFrame", fltrace::id(ch ? ch->name.c_str() : nullptr));
+ 
+@@ -1243,6 +1247,7 @@ FL_API flResult flAcquireFrame(flChannel* ch, flFrame* out, uint32_t timeoutMs)
+                 ((ch->flags & FL_GPU_SYNC) || readyCompleted >= ch->pending.front().ready)) {
+                 const fl::PendingFrame f=ch->pending.pop();
+                 ch->credit.note(f.ready);sendCredit(ch,true);
++                g_diagReadyCompleted.store(readyCompleted);
+                 ch->frameHeld = true;ch->heldArrival=f.arrival;
+                 ch->heldReady = f.ready;
+                 ch->heldSlot = f.slot;ch->heldMetadata=f.metadata;

@@ -10,6 +10,10 @@
 #include <string>
 #define CHECK(x) do {if(!(x)){std::fprintf(stderr,"line %d: %s\n",__LINE__,#x);std::exit(1);}}while(0)
 using Microsoft::WRL::ComPtr;
+#ifdef FL_DIAG_READY_FENCE
+// Decision 3 (A) diagnostic build only: from docs/m7/decision3/ready-fence-diag.patch.
+extern "C" __declspec(dllimport) uint64_t flDiagLastReadyCompleted();
+#endif
 // report: the decision 13 hang mode; the producer reports what reacquiring
 // its leased slot returned (exit code 10 + flResult) instead of requiring OK.
 static int produce(const char* name,bool crash,bool report=false) {
@@ -40,6 +44,11 @@ int main(int argc,char** argv) {
  STARTUPINFOA startup{};startup.cb=sizeof(startup);PROCESS_INFORMATION process{};
  CHECK(CreateProcessA(nullptr,command.data(),nullptr,nullptr,FALSE,CREATE_NO_WINDOW,nullptr,nullptr,&startup,&process));
  flFrame f{};uint64_t lease=0;CHECK(flAcquireFrame(c,&f,5000)==FL_OK && f.ptsNs==123456 && flLeaseFrame(c,&f,&lease)==FL_OK);
+ // Decision 3 (A): state at acquire, printed only if the pixel check fails.
+ const bool producerGoneAtAcquire=WaitForSingleObject(process.hProcess,0)==WAIT_OBJECT_0;
+#ifdef FL_DIAG_READY_FENCE
+ const uint64_t readyCompletedAtAcquire=flDiagLastReadyCompleted();
+#endif
  ComPtr<ID3D11Device5> device;CHECK(SUCCEEDED(flChannelD3D11Device(c)->QueryInterface(IID_PPV_ARGS(&device))));
  ComPtr<ID3D11DeviceContext> base;device->GetImmediateContext(&base);ComPtr<ID3D11DeviceContext4> context;CHECK(SUCCEEDED(base.As(&context)));
  D3D11_TEXTURE2D_DESC desc{};flImageD3D11(f.image)->GetDesc(&desc);desc.Usage=D3D11_USAGE_STAGING;desc.BindFlags=0;desc.MiscFlags=0;desc.CPUAccessFlags=D3D11_CPU_ACCESS_READ;
@@ -109,7 +118,23 @@ int main(int argc,char** argv) {
  }
  bool collected=false;for(int i=0;i<2000;++i){auto r=flCollectReadLeases(c);if(r==FL_OK){collected=true;break;}CHECK(r==FL_BUSY);Sleep(1);}CHECK(collected);
  D3D11_MAPPED_SUBRESOURCE mapped{};CHECK(SUCCEEDED(context->Map(output.Get(),0,D3D11_MAP_READ,0,&mapped)));
- for(unsigned y=0;y<32;++y)for(unsigned x=0;x<64;++x){auto* v=(unsigned char*)mapped.pData+y*mapped.RowPitch+x*4;CHECK(v[0]==17&&v[1]==91&&v[2]==203&&v[3]==255);}
+ {// Decision 3 (A): on a mismatch, say what was read before failing.
+  unsigned bad=0,firstX=0,firstY=0;uint32_t seen[8]{};unsigned seenCount[8]{},kinds=0;
+  for(unsigned y=0;y<32;++y)for(unsigned x=0;x<64;++x){auto* v=(unsigned char*)mapped.pData+y*mapped.RowPitch+x*4;
+   if(v[0]==17&&v[1]==91&&v[2]==203&&v[3]==255)continue;if(!bad++){firstX=x;firstY=y;}
+   const uint32_t px=uint32_t(v[0])|uint32_t(v[1])<<8|uint32_t(v[2])<<16|uint32_t(v[3])<<24;unsigned k=0;
+   while(k<kinds&&seen[k]!=px)++k;if(k==kinds&&kinds<8){seen[kinds++]=px;}if(k<8)++seenCount[k];}
+  if(bad){
+   DWORD code=STILL_ACTIVE;GetExitCodeProcess(process.hProcess,&code);
+   std::fprintf(stderr,"decision 3: %u of 2048 pixels wrong, first at (%u,%u); frame ready value %llu; producer exited at acquire: %s; producer exit code now: %lu\n",
+       bad,firstX,firstY,(unsigned long long)f._readyValue,producerGoneAtAcquire?"yes":"no",(unsigned long)code);
+   for(unsigned k=0;k<kinds;++k)std::fprintf(stderr,"decision 3: value 0x%08x (bytes 0..3) x %u\n",(unsigned)seen[k],seenCount[k]);
+#ifdef FL_DIAG_READY_FENCE
+   std::fprintf(stderr,"decision 3: ready fence completed value at acquire 0x%llx (UINT64_MAX = a device holding it is gone)\n",(unsigned long long)readyCompletedAtAcquire);
+#endif
+  }
+  CHECK(bad==0);
+ }
  context->Unmap(output.Get(),0);
  CHECK(WaitForSingleObject(process.hProcess,5000)==WAIT_OBJECT_0);DWORD result=1;CHECK(GetExitCodeProcess(process.hProcess,&result)&&result==(crash?99u:0u));CloseHandle(process.hThread);CloseHandle(process.hProcess);
  flClose(c);puts("separate-process D3D11 shared-allocation GPU read, fence lease retirement and all-pixel verification passed");
