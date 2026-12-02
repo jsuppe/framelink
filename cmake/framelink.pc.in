@@ -1,0 +1,10 @@
+prefix=${pcfiledir}/../..
+libdir=${prefix}/@CMAKE_INSTALL_LIBDIR@
+includedir=${prefix}/@CMAKE_INSTALL_INCLUDEDIR@
+
+Name: framelink
+Description: Native shared GPU frames between processes (core C API)
+Version: @PROJECT_VERSION@
+Libs: -L${libdir} -lframelink
+Libs.private: @FL_PC_LIBS_PRIVATE@
+Cflags: -I${includedir}

@@ -3,7 +3,7 @@
 Build with GStreamer D3D11 and samples enabled. Run on the interactive desktop:
 
 ```powershell
-$env:PATH='C:\Program Files\gstreamer\1.0\msvc_x86_64\bin;'+$env:PATH
+$env:PATH="${env:GSTREAMER_1_0_ROOT_MSVC_X86_64}bin;"+$env:PATH
 # Terminal 1
 .\fl_d3d_decode_consumer.exe example.decode
 # Terminal 2 (within 15 seconds)

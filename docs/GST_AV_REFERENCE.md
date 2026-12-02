@@ -237,6 +237,8 @@ Actions: `set-local-native-candidate`, `set-local-native-pool-candidate`, `set-l
 
 Actions: `apply-memory-policy`, `adopt-channel`, `set-native-ready-fd`, `acquire-native-buffer`
 
+**Set `connect-timeout-ms` for live streams, especially on Windows.** With the default of 0, the sink opens the producer on the first frame it renders. On the Windows qualification host that open takes about 160 ms. A live source behind a short queue is held up for that long, along with anything paced from the same thread, such as audio. With a value set, the sink opens during the `READY`→`PAUSED` change, before the first frame. It retries until the consumer's channel exists, and fails start with "FrameLink producer readiness deadline" if it does not appear in time. The example producer (`framelink_av_producer`) sets it for every streaming session ([diagnosis](m7/source-drift/README.md)). `native-memory` sinks already default to 1000 ms.
+
 #### `framelinksrc`
 
 | Property | Type, range, default | Access | Meaning |
@@ -256,6 +258,12 @@ Actions: `apply-memory-policy`, `adopt-channel`, `set-native-ready-fd`, `acquire
 | `width` | int 16 - 8192, default 1280 | read/write | ring width to allocate |
 
 Actions: `apply-memory-policy`, `adopt-channel`
+
+**Downstream sinks that hold the last frame.** A frame keeps its FrameLink slot until the last reference to its buffer is dropped, so a sink that keeps the last buffer takes one slot from the pool. Size `pool-size` or `video-pool` for it. Measured on Linux and Android with system-memory frames ([evidence](m7/sink-hold/README.md)):
+- **`appsink`** holds each frame until the next one arrives, and the final frame until the pipeline goes to NULL, even when the application drops every sample at once. `enable-last-sample=false` does not change this.
+- **`fakesink`** holds the last frame through `enable-last-sample`, which is on by default in every `GstBaseSink`. Set `enable-last-sample=false` and it frees each frame at once.
+- **`glimagesink`**, and **`autovideosink`** when it chooses `glimagesink`, copied system-memory frames into a texture and freed them within milliseconds.
+- **Not measured:** native frames (dma-buf, AHardwareBuffer, D3D11) into GL sinks, which may import a frame and keep it for redraws; `waylandsink`; Windows.
 
 #### `framelinkaudiosink`
 

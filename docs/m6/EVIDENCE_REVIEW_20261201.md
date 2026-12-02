@@ -51,3 +51,15 @@ Status words: **pass**; **limit** (failure recorded as a platform limit by Jon);
 3. **Windows lifecycle:** the `f4185511` evidence is kept.
 
 With these decisions ([record](decisions-20261126.md#m67c-the-acceptance-reviews-open-items-2026-12-01)) every M6 item is closed on every platform as pass, limit, supported or kept. D2 stays deferred. M7 stays held until Jon starts it.
+
+## Correction (2026-12-01): decision 3 was not carried out
+
+This review missed an open item. In decision 3 (2026-11-26, [record](decisions-20261126.md)) Jon chose **A** for the intermittent Windows `read_lease_d3d11_producer_death` failure: a test-only diagnostic build that prints the pixels read and the ready-fence state, run under ctest repeats on the qualification host, with any fix going back to Jon. That diagnostic was never built.
+
+The failure recurred during M7.1 on `f0429ec1` ([record](../m7/windows-check/README.md)), whose Windows runtime code is identical to `679fd97376`. The failing check shows that after the producer process died, the consumer read pixels other than the ones written. If the hypothesis holds, this would mean a frame with incomplete contents delivered as ready. That is a correctness question, not a timing one.
+
+Two smaller decisions from the same record were not carried out either. Every other decision there has its work in the history.
+- **Decision 4 (A):** raise `gst_native_producer_win`'s CTest limit from 20 s to 60 s and print a progress line per sub-case. The limit is still 20 s, and the test took 18.7–19.5 s at `c485ea4`.
+- **Decision 7 (B):** a measured note in the reference saying which common sinks (`appsink`, `glimagesink`, `waylandsink`, `fakesink`, `autovideosink`) hold the last frame. There is no such note.
+
+The review's statement that every M6 item is closed therefore does not hold for decisions 3, 4 and 7. When to carry them out is Jon's decision.

@@ -1,0 +1,19 @@
+revision 16ab2d0814f92316d9f632c5ea59432781d1e8df
+build exit 0
+exports: exports match windows.txt: framelink.dll (89), framelink_gst_session.dll (50), gstframelink.dll (2)
+install: 201: FAILED: CMakeFiles/fl_consumer_session.dir/consumer_session.c.obj
+install: 201: %USERPROFILE%\dev\apichk\m7\16ab2d08\build\install-consumer\prefix\include\framelink\framelink_session_transport.h(215): fatal error C1083: Cannot open include file: 'framelink_shared_cpu_channel.h': No such file or directory
+install: 201: ninja: build stopped: subcommand failed.
+install: 201: CMake Error at %USERPROFILE%/dev/apichk/m7/16ab2d08/test/install_consumer/run.cmake:16 (message):
+install: 201:   failed (1): C:/Program
+install: 1/1 Test #201: install_consumer .................***Failed    1.93 sec
+install: 0% tests passed, 1 tests failed out of 1
+install: The following tests FAILED:
+install: 201 - install_consumer (Failed)
+install: Errors while running CTest
+install: Use "--rerun-failed --output-on-failure" to re-run the failed cases verbosely.
+suite: 119/201 Test #119: vulkan_nv12-slots .........................***Skipped   0.35 sec
+suite: 151/201 Test #151: m5_consumer_drain .........................***Failed   28.25 sec
+suite: 201/201 Test #201: install_consumer ..........................***Failed    2.23 sec
+suite: 99% tests passed, 2 tests failed out of 201
+done

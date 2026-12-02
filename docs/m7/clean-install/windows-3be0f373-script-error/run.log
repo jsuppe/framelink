@@ -1,0 +1,28 @@
+GSTREAMER_1_0_ROOT_MSVC_X86_64 (set by the installer): C:\Program Files\gstreamer\1.0\msvc_x86_64\1.0\msvc_x86_64\
+revision 3be0f373e956cd6f0283c2ccf79371a95e61e926
+=== tools
+  cmake version 4.0.0-rc5
+  
+  CMake suite maintained and supported by Kitware (kitware.com/cmake).
+'ninja' is not recognized as an internal or external command,
+operable program or batch file.
+  Python 3.13.14
+=== build (INSTALL.md)
+configure exit 1
+build exit 1
+  CMake Error: Generator: build tool execution failed, command was:  -j 4
+=== ctest --preset ci
+=== ctest --test-dir build
+full suite exit 0
+=== install (INSTALL.md)
+install exit 1
+=== use the GStreamer elements (INSTALL.md, Windows)
+The input line is too long.
+=== guide: the example in the primary profile (GUIDE.md, Windows)
+Start-Process : This command cannot be run due to the error: The system cannot find the file specified.
+At %USERPROFILE%\windows-host-2.ps1:39 char:6
++ $c = Start-Process -PassThru -NoNewWindow -FilePath "build\framelink_ ...
++      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [Start-Process], InvalidOperationException
+    + FullyQualifiedErrorId : InvalidOperationException,Microsoft.PowerShell.Commands.StartProcessCommand
+ 

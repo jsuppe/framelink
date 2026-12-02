@@ -10,6 +10,10 @@ disagreeing track sets to fail on both sides, in both forms.
 With --adb SERIAL --remote-dir DIR both processes run on an Android device
 (statically linked example already pushed to DIR); each case gets a fresh
 remote scratch directory that is removed afterwards.
+With --profile-primary the cases run the example's --profile primary on both
+sides (M7.2: native consumer memory, pool 2, unread queue 1, output queue 1,
+latency 0) at 640x360, 60 fps: BGRA and NV12 on desktop, RGBA on Android (its
+only native output format); the track-mismatch negative is not repeated.
 """
 import argparse, json, os, shlex, subprocess, sys, tempfile, time, uuid
 
@@ -44,6 +48,17 @@ class AdbRoot:
         # "[f]ramelink" never matches this cleanup shell's own command line.
         subprocess.run(self.adb + ["shell", f"rm -rf {self.path}; pkill -f '[f]ramelink_gst_av.*{self.path}'; true"])
 
+PRIMARY_CASES = [
+    ("primary-av-bgra", "av", "BGRA", True),
+    ("primary-av-nv12", "av", "NV12", False),
+]
+# Android native output (AHardwareBuffer) is RGBA only; BGRA and NV12 are
+# refused at start ("native AHB output currently requires exact RGBA/RGB10").
+PRIMARY_CASES_ANDROID = [
+    ("primary-av-rgba", "av", "RGBA", True),
+    ("primary-av-rgba-producer-first", "av", "RGBA", False),
+]
+
 # (producer uses bin, consumer uses bin)
 MODES = [(False, False), (True, True), (True, False), (False, True)]
 def mode_name(mode):
@@ -59,11 +74,17 @@ def run_case(args, env, name, tracks, fmt, consumer_first, consumer_tracks=None,
 
 def run_case_in(root, args, env, name, tracks, fmt, consumer_first, consumer_tracks, expect_pass, mode):
     session = root.path + "/session"
-    common = ["--session", session, "--format", fmt, "--size", "160x90", "--fps", "30",
-              "--seconds", str(args.seconds), "--timeout-ms", "8000"]
+    if args.profile_primary:
+        common = ["--session", session, "--format", fmt, "--size", "640x360", "--fps", "60",
+                  "--seconds", str(args.seconds), "--timeout-ms", "8000", "--profile", "primary"]
+        consumer_extra = []
+    else:
+        common = ["--session", session, "--format", fmt, "--size", "160x90", "--fps", "30",
+                  "--seconds", str(args.seconds), "--timeout-ms", "8000"]
+        consumer_extra = ["--latency-ms", "150", "--pool", "8"]
     producer = root.command(["producer", "--tracks", tracks] + (["--bin"] if mode[0] else []) + common)
-    consumer = root.command(["consumer", "--tracks", consumer_tracks or tracks, "--verify",
-                             "--latency-ms", "150", "--pool", "8"] + (["--bin"] if mode[1] else []) + common)
+    consumer = root.command(["consumer", "--tracks", consumer_tracks or tracks, "--verify"]
+                            + consumer_extra + (["--bin"] if mode[1] else []) + common)
     order = [consumer, producer] if consumer_first else [producer, consumer]
     role = {id(consumer): "consumer", id(producer): "producer"}
     started = time.monotonic()
@@ -106,6 +127,7 @@ def main():
     ap.add_argument("--plugin", help="gstframelink plugin file (desktop)")
     ap.add_argument("--seconds", type=int, default=3)
     ap.add_argument("--repeat", type=int, default=1)
+    ap.add_argument("--profile-primary", action="store_true", help="run the primary-profile cases (M7.2)")
     args = ap.parse_args()
     if bool(args.adb) == bool(args.example) or (args.adb and not args.remote_dir):
         ap.error("use either --example, or --adb with --remote-dir")
@@ -120,7 +142,8 @@ def main():
     env.setdefault("G_DEBUG", "fatal-warnings")
     results = []
     for _ in range(args.repeat):
-        for case in CASES:
+        primary = PRIMARY_CASES_ANDROID if args.adb else PRIMARY_CASES
+        for case in (primary if args.profile_primary else CASES):
             lags = {}
             for mode in MODES:
                 if mode[0] != mode[1] and case[1] != "av":
@@ -136,7 +159,7 @@ def main():
                 print(("PASS" if same else "FAIL"), f"{case[0]} timing parity element {e0:.1f}..{e1:.1f}ms "
                       f"bin {b0:.1f}..{b1:.1f}ms", flush=True)
                 results.append(same)
-        for mode in [(False, False), (True, True)]:
+        for mode in ([] if args.profile_primary else [(False, False), (True, True)]):
             results.append(run_case(args, env, "negative-track-mismatch", "av", "RGBA", True,
                                     consumer_tracks="audio", expect_pass=False, mode=mode)[0])
     passed = sum(results)

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(framelink LANGUAGES CXX VERSION 0.1.0)
+project(framelink LANGUAGES CXX VERSION 1.0.0)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -14,6 +14,11 @@ if(WIN32)
         src/fl_ipc_win32.cpp)
     target_link_libraries(framelink PRIVATE d3d11 dxgi)
     target_compile_definitions(framelink PRIVATE _CRT_SECURE_NO_WARNINGS)
+    # Set here, before the shared headers are appended below (it used to be set
+    # after them and dropped framelink_shared_cpu_channel.h and
+    # framelink_shared_cpu_win.h from the Windows install).
+    set_target_properties(framelink PROPERTIES
+        PUBLIC_HEADER "include/framelink.h;include/framelink_d3d11.h;include/framelink_slots.h;include/framelink_trace.hpp;include/framelink_sync_fd.h")
 elseif(UNIX AND NOT ANDROID)
     find_package(PkgConfig REQUIRED)
     # GBM allocates the ring and exports dma-buf fds; libdrm supplies the
@@ -56,11 +61,7 @@ target_include_directories(framelink
     PUBLIC  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
             $<INSTALL_INTERFACE:include>
     PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-set_target_properties(framelink PROPERTIES VERSION ${PROJECT_VERSION})
-if(WIN32)
-    set_target_properties(framelink PROPERTIES
-        PUBLIC_HEADER "include/framelink.h;include/framelink_d3d11.h;include/framelink_slots.h;include/framelink_trace.hpp;include/framelink_sync_fd.h")
-endif()
+set_target_properties(framelink PROPERTIES VERSION ${PROJECT_VERSION} SOVERSION ${PROJECT_VERSION_MAJOR})
 
 set_property(TARGET framelink APPEND PROPERTY PUBLIC_HEADER include/framelink_session.h include/framelink_memory.h include/framelink_shared_cpu.h)
 # Header-only Vulkan interop: inline wrappers over the platform headers. The
@@ -231,7 +232,9 @@ if(FRAMELINK_BUILD_TESTS)
         add_test(NAME read_lease_d3d11 COMMAND fl_read_lease_d3d11)
         add_test(NAME read_lease_d3d11_producer_death COMMAND fl_read_lease_d3d11 --producer-death)
         add_test(NAME read_lease_d3d11_delayed_completion COMMAND fl_read_lease_d3d11 --delayed-completion)
-        set_tests_properties(read_lease_d3d11 read_lease_d3d11_producer_death read_lease_d3d11_delayed_completion PROPERTIES TIMEOUT 20)
+        add_test(NAME read_lease_d3d11_producer_death_gpu_sync COMMAND fl_read_lease_d3d11 --producer-death-gpu-sync)
+        set_tests_properties(read_lease_d3d11 read_lease_d3d11_producer_death read_lease_d3d11_delayed_completion
+            read_lease_d3d11_producer_death_gpu_sync PROPERTIES TIMEOUT 20)
         add_executable(fl_ipc_framing_win test/fl_ipc_framing_win.cpp src/fl_ipc_win32.cpp src/fl_trace.cpp)
         target_include_directories(fl_ipc_framing_win PRIVATE include src)
         add_test(NAME ipc_framing_win COMMAND fl_ipc_framing_win)
@@ -440,13 +443,7 @@ if(FRAMELINK_BUILD_GST AND NOT ANDROID)
 endif()
 
 include(GNUInstallDirs)
-install(FILES gst/framelink_native.h gst/framelink_memory_policy.h gst/framelink_meta.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/framelink)
-install(TARGETS framelink
-        EXPORT framelinkTargets
-        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
-        LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
-        ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
-        PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+# Install rules and the CMake/pkg-config packages are at the end of this file.
 
 if(FRAMELINK_BUILD_TESTS)
     add_executable(fl_nv12_layout test/fl_nv12_layout.cpp)
@@ -465,6 +462,10 @@ endif()
 
 if(FRAMELINK_BUILD_TESTS AND FL_GST_FOUND AND UNIX AND NOT ANDROID)
     pkg_check_modules(FL_GST_APP REQUIRED IMPORTED_TARGET gstreamer-app-1.0)
+    # Decision 7: which common sinks hold the last frame (diagnostic, not a test;
+    # docs/m7/sink-hold).
+    add_executable(fl_sink_hold test/fl_sink_hold.cpp)
+    target_link_libraries(fl_sink_hold PRIVATE PkgConfig::FL_GST PkgConfig::FL_GST_APP)
     if(FL_READBACK_EGL_FOUND)
         add_executable(fl_gst_egl_readback test/fl_gst_egl_readback.cpp)
         target_link_libraries(fl_gst_egl_readback PRIVATE framelink PkgConfig::FL_GST PkgConfig::FL_GST_APP)
@@ -588,7 +589,7 @@ if(FRAMELINK_BUILD_TESTS AND FL_GST_FOUND AND WIN32)
     target_sources(fl_gst_native_producer_win PRIVATE runtime/av_rendezvous.cpp)
     target_link_libraries(fl_gst_native_producer_win PRIVATE $<TARGET_PROPERTY:fl_gst_native_source_win,LINK_LIBRARIES> framelink_gst_session gio-2.0.lib d3d11)
     add_test(NAME gst_native_producer_win COMMAND fl_gst_native_producer_win $<TARGET_FILE:gstframelink>)
-    set_tests_properties(gst_native_producer_win PROPERTIES TIMEOUT 20)
+    set_tests_properties(gst_native_producer_win PROPERTIES TIMEOUT 60) # decision 4: was 20; took 18.7-19.5 s
     add_test(NAME gst_native_source_win COMMAND fl_gst_native_source_win $<TARGET_FILE:gstframelink>)
     set_tests_properties(gst_native_source_win PROPERTIES TIMEOUT 20)
     add_test(NAME gst_native_source_win_copy_negative COMMAND fl_gst_native_source_win $<TARGET_FILE:gstframelink> --copy-negative)
@@ -816,17 +817,39 @@ if(ANDROID AND FRAMELINK_BUILD_GST AND FRAMELINK_GST_ANDROID_ROOT)
     # decoder relay test skips.
     set(ENV{PKG_CONFIG_LIBDIR} "${FRAMELINK_GST_ANDROID_ROOT}/lib/pkgconfig:${FRAMELINK_GST_ANDROID_ROOT}/lib/gstreamer-1.0/pkgconfig")
     pkg_check_modules(FL_ANDROID_DECODER_FIXTURE QUIET gstvideotestsrc gstx264 gstvideoparsersbad)
+    # Decision 7's sink-hold tool links the GL sinks when the SDK has them.
+    pkg_check_modules(FL_ANDROID_SINKHOLD_GL QUIET gstopengl gstautodetect)
     set(ENV{PKG_CONFIG_LIBDIR} "${_fl_saved_pc_libdir}")
     set(ENV{PKG_CONFIG_PATH} "${_fl_saved_pc_path}")
     add_library(gstframelink STATIC gst/gstframelink.cpp)
-    target_include_directories(gstframelink PUBLIC ${FL_ANDROID_GST_INCLUDE_DIRS})
+    # SDK paths stay in the build interface (see framelink_gst_session).
+    foreach(_fl_dir ${FL_ANDROID_GST_INCLUDE_DIRS})
+        target_include_directories(gstframelink PUBLIC $<BUILD_INTERFACE:${_fl_dir}>)
+    endforeach()
     target_compile_options(gstframelink PRIVATE ${FL_ANDROID_GST_CFLAGS_OTHER})
     target_compile_definitions(gstframelink PRIVATE PACKAGE="framelink" PACKAGE_VERSION="${PROJECT_VERSION}")
-    target_link_libraries(gstframelink PUBLIC framelink ${FL_ANDROID_GST_STATIC_LDFLAGS})
+    target_link_libraries(gstframelink PUBLIC framelink)
+    foreach(_fl_flag ${FL_ANDROID_GST_STATIC_LDFLAGS})
+        target_link_libraries(gstframelink PUBLIC $<BUILD_INTERFACE:${_fl_flag}>)
+    endforeach()
     if(FRAMELINK_BUILD_TESTS)
         add_executable(fl_gst_nv12 test/fl_gst_nv12.cpp)
         target_link_libraries(fl_gst_nv12 PRIVATE gstframelink
             "${FRAMELINK_GST_ANDROID_ROOT}/lib/gstreamer-1.0/libgstapp.a" ${FL_ANDROID_GST_STATIC_LDFLAGS})
+        # Decision 7 (diagnostic, not a test; docs/m7/sink-hold).
+        add_executable(fl_sink_hold test/fl_sink_hold.cpp)
+        target_link_libraries(fl_sink_hold PRIVATE gstframelink
+            "${FRAMELINK_GST_ANDROID_ROOT}/lib/gstreamer-1.0/libgstapp.a"
+            "${FRAMELINK_GST_ANDROID_ROOT}/lib/gstreamer-1.0/libgstcoreelements.a"
+            ${FL_ANDROID_GST_STATIC_LDFLAGS} mediandk android)
+        if(FL_ANDROID_SINKHOLD_GL_FOUND)
+            add_executable(fl_sink_hold_gl test/fl_sink_hold.cpp)
+            target_compile_definitions(fl_sink_hold_gl PRIVATE FL_SINK_HOLD_GL)
+            target_link_libraries(fl_sink_hold_gl PRIVATE gstframelink
+                "${FRAMELINK_GST_ANDROID_ROOT}/lib/gstreamer-1.0/libgstapp.a"
+                "${FRAMELINK_GST_ANDROID_ROOT}/lib/gstreamer-1.0/libgstcoreelements.a"
+                ${FL_ANDROID_SINKHOLD_GL_STATIC_LDFLAGS} ${FL_ANDROID_GST_STATIC_LDFLAGS} mediandk android)
+        endif()
     endif()
 endif()
 
@@ -1300,19 +1323,32 @@ if(TARGET gstframelink)
     if(ANDROID)
         add_library(framelink_gst_session STATIC gst/framelink_session_context.cpp gst/framelink_session_transport.cpp runtime/av_auth.cpp runtime/av_rendezvous.cpp)
         target_compile_definitions(framelink_gst_session PUBLIC FL_GST_SESSION_STATIC)
-        target_include_directories(framelink_gst_session PUBLIC ${FL_ANDROID_GST_INCLUDE_DIRS})
+        # SDK paths stay in the build interface; an installed consumer links
+        # GStreamer for Android itself (docs/INSTALL.md).
+        foreach(_fl_dir ${FL_ANDROID_GST_INCLUDE_DIRS} ${FL_ANDROID_SESSION_GIO_INCLUDE_DIRS})
+            target_include_directories(framelink_gst_session PUBLIC $<BUILD_INTERFACE:${_fl_dir}>)
+        endforeach()
         target_compile_options(framelink_gst_session PRIVATE ${FL_ANDROID_GST_CFLAGS_OTHER})
-        target_include_directories(framelink_gst_session PUBLIC ${FL_ANDROID_SESSION_GIO_INCLUDE_DIRS})
-        target_link_libraries(framelink_gst_session PUBLIC framelink ${FL_ANDROID_GST_STATIC_LDFLAGS} ${FL_ANDROID_SESSION_GIO_STATIC_LDFLAGS})
+        target_link_libraries(framelink_gst_session PUBLIC framelink)
+        foreach(_fl_flag ${FL_ANDROID_GST_STATIC_LDFLAGS} ${FL_ANDROID_SESSION_GIO_STATIC_LDFLAGS})
+            target_link_libraries(framelink_gst_session PUBLIC $<BUILD_INTERFACE:${_fl_flag}>)
+        endforeach()
     else()
         add_library(framelink_gst_session SHARED gst/framelink_session_context.cpp gst/framelink_session_transport.cpp runtime/av_auth.cpp runtime/av_rendezvous.cpp)
         target_link_libraries(framelink_gst_session PUBLIC framelink)
         if(WIN32)
+            # The GStreamer root stays in the build interface; an installed
+            # package finds GStreamer again (framelink::gstreamer, see
+            # cmake/framelinkConfig.cmake.in).
             target_include_directories(framelink_gst_session PUBLIC
-                "${FL_GST_ROOT}/include/gstreamer-1.0" "${FL_GST_ROOT}/include/glib-2.0"
-                "${FL_GST_ROOT}/lib/glib-2.0/include")
-            target_link_directories(framelink_gst_session PUBLIC "${FL_GST_ROOT}/lib")
-            target_link_libraries(framelink_gst_session PUBLIC gstreamer-1.0.lib gobject-2.0.lib glib-2.0.lib gio-2.0.lib advapi32 bcrypt)
+                "$<BUILD_INTERFACE:${FL_GST_ROOT}/include/gstreamer-1.0>"
+                "$<BUILD_INTERFACE:${FL_GST_ROOT}/include/glib-2.0>"
+                "$<BUILD_INTERFACE:${FL_GST_ROOT}/lib/glib-2.0/include>")
+            target_link_directories(framelink_gst_session PUBLIC "$<BUILD_INTERFACE:${FL_GST_ROOT}/lib>")
+            foreach(_fl_lib gstreamer-1.0.lib gobject-2.0.lib glib-2.0.lib gio-2.0.lib)
+                target_link_libraries(framelink_gst_session PUBLIC $<BUILD_INTERFACE:${_fl_lib}>)
+            endforeach()
+            target_link_libraries(framelink_gst_session PUBLIC $<INSTALL_INTERFACE:framelink::gstreamer> advapi32 bcrypt)
         else()
             pkg_check_modules(FL_SESSION_GIO REQUIRED IMPORTED_TARGET gio-2.0)
             target_link_libraries(framelink_gst_session PUBLIC PkgConfig::FL_GST PkgConfig::FL_SESSION_GIO)
@@ -1321,7 +1357,12 @@ if(TARGET gstframelink)
         endif()
     endif()
     target_include_directories(framelink_gst_session PUBLIC
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/gst>)
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/gst>
+        $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/framelink>)
+    set_target_properties(framelink_gst_session PROPERTIES EXPORT_NAME gst_session)
+    if(NOT ANDROID)
+        set_target_properties(framelink_gst_session PROPERTIES VERSION ${PROJECT_VERSION} SOVERSION ${PROJECT_VERSION_MAJOR})
+    endif()
     if(FRAMELINK_BUILD_TESTS)
         add_executable(fl_gst_session_transport test/fl_gst_session_transport.cpp runtime/av_auth.cpp runtime/av_rendezvous.cpp)
         target_link_libraries(fl_gst_session_transport PRIVATE framelink_gst_session)
@@ -1827,6 +1868,11 @@ if(FRAMELINK_BUILD_TESTS AND TARGET framelink_gst_session)
         add_test(NAME m5b_gst_av_example COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test/m5b_gst_av_example.py
             --example $<TARGET_FILE:framelink_gst_av> --plugin $<TARGET_FILE:gstframelink>)
         set_tests_properties(m5b_gst_av_example PROPERTIES TIMEOUT 300)
+        # M7.2: the example in the zero-added-delay primary profile (native
+        # consumer memory, pool 2, unread queue 1, output queue 1, latency 0).
+        add_test(NAME gst_av_example_primary COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test/m5b_gst_av_example.py
+            --example $<TARGET_FILE:framelink_gst_av> --plugin $<TARGET_FILE:gstframelink> --profile-primary)
+        set_tests_properties(gst_av_example_primary PROPERTIES TIMEOUT 180)
     endif()
     set_tests_properties(gst_av_timeline PROPERTIES TIMEOUT 20)
 endif()
@@ -1848,7 +1894,7 @@ endif()
 # M5b task8 validation matrix suites (tools/m5b_validation_matrix.py runs them
 # with repeats). Labels are appended so existing gpu/integration labels remain.
 set(FL_M5B_AV_TESTS gst_session_transport gst_session_context gst_audio_sink gst_audio_source
-    gst_event_channel gst_local_audio gst_av_timeline gst_av_validation gst_local_av gst_av_bin gst_av_src_bin gst_av_parity gst_av_qualification m5b_gst_av_example)
+    gst_event_channel gst_local_audio gst_av_timeline gst_av_validation gst_local_av gst_av_bin gst_av_src_bin gst_av_parity gst_av_qualification m5b_gst_av_example gst_av_example_primary)
 # Video-only element regression: framelinksink/src behaviour that predates M5b
 # and must remain unchanged with no session context.
 set(FL_GST_VIDEO_REGRESSION_TESTS gst_native_producer_linux gst_native_source gst_native_producer_win
@@ -1901,3 +1947,77 @@ if(NOT WIN32)
         endif()
     endforeach()
 endif()
+
+# ---- Install and packages (M7.1, Jon 2026-12-01) -----------------------------
+# cmake --install installs the libraries, the GStreamer plugin, every public
+# header, a CMake package (find_package(framelink): framelink::framelink and,
+# with GStreamer, framelink::gst_session) and pkg-config files. The
+# install_consumer test builds a small program against the installed copy.
+include(CMakePackageConfigHelpers)
+set(FL_INSTALL_CMAKEDIR ${CMAKE_INSTALL_LIBDIR}/cmake/framelink)
+install(TARGETS framelink
+        EXPORT framelinkTargets
+        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+        LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+        ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+        PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+set(FL_HAS_GST_SESSION OFF)
+if(TARGET framelink_gst_session)
+    set(FL_HAS_GST_SESSION ON)
+    install(TARGETS framelink_gst_session
+            EXPORT framelinkTargets
+            RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+            LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+            ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
+    install(FILES gst/framelink_session_transport.h gst/framelink_session_context.h
+                  gst/framelink_memory_policy.h gst/framelink_native.h gst/framelink_meta.h
+            DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/framelink)
+endif()
+if(TARGET gstframelink)
+    if(ANDROID)
+        # Android links the plugin statically into the app (gst_plugin_framelink_register).
+        install(TARGETS gstframelink EXPORT framelinkTargets ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
+    else()
+        # Desktop: a loadable plugin in the conventional GStreamer directory
+        # (point GST_PLUGIN_PATH at it).
+        install(TARGETS gstframelink
+                LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}/gstreamer-1.0
+                RUNTIME DESTINATION ${CMAKE_INSTALL_LIBDIR}/gstreamer-1.0)
+    endif()
+endif()
+install(EXPORT framelinkTargets NAMESPACE framelink:: DESTINATION ${FL_INSTALL_CMAKEDIR})
+configure_package_config_file(cmake/framelinkConfig.cmake.in
+    ${CMAKE_CURRENT_BINARY_DIR}/framelinkConfig.cmake
+    INSTALL_DESTINATION ${FL_INSTALL_CMAKEDIR})
+write_basic_package_version_file(${CMAKE_CURRENT_BINARY_DIR}/framelinkConfigVersion.cmake
+    VERSION ${PROJECT_VERSION} COMPATIBILITY SameMajorVersion)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/framelinkConfig.cmake
+              ${CMAKE_CURRENT_BINARY_DIR}/framelinkConfigVersion.cmake
+        DESTINATION ${FL_INSTALL_CMAKEDIR})
+if(ANDROID)
+    set(FL_PC_LIBS_PRIVATE "-landroid -llog")
+elseif(UNIX)
+    set(FL_PC_LIBS_PRIVATE "-lpthread")
+else()
+    set(FL_PC_LIBS_PRIVATE "")
+endif()
+configure_file(cmake/framelink.pc.in ${CMAKE_CURRENT_BINARY_DIR}/framelink.pc @ONLY)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/framelink.pc DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+if(FL_HAS_GST_SESSION)
+    configure_file(cmake/framelink-gst-session.pc.in ${CMAKE_CURRENT_BINARY_DIR}/framelink-gst-session.pc @ONLY)
+    install(FILES ${CMAKE_CURRENT_BINARY_DIR}/framelink-gst-session.pc DESTINATION ${CMAKE_INSTALL_LIBDIR}/pkgconfig)
+endif()
+
+if(FRAMELINK_BUILD_TESTS AND NOT ANDROID)
+    get_property(_fl_multi GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
+    add_test(NAME install_consumer COMMAND ${CMAKE_COMMAND}
+        -DFL_BUILD_DIR=${CMAKE_CURRENT_BINARY_DIR}
+        -DFL_WORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/install-consumer
+        -DFL_CONSUMER_SRC=${CMAKE_CURRENT_SOURCE_DIR}/test/install_consumer
+        -DFL_GENERATOR=${CMAKE_GENERATOR}
+        -DFL_CONFIG=$<CONFIG>
+        -DFL_HAS_GST_SESSION=${FL_HAS_GST_SESSION}
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/test/install_consumer/run.cmake)
+    set_tests_properties(install_consumer PROPERTIES TIMEOUT 300)
+endif()
+

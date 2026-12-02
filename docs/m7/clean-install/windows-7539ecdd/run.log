@@ -1,0 +1,159 @@
+GSTREAMER_1_0_ROOT_MSVC_X86_64 (set by the installer): C:\Program Files\gstreamer\1.0\msvc_x86_64\1.0\msvc_x86_64\
+revision 7539ecdd86094ac6832eeaf58cd4071678ea4fca
+=== tools
+  cmake version 4.0.0-rc5
+  
+  CMake suite maintained and supported by Kitware (kitware.com/cmake).
+  1.12.1
+  Python 3.13.14
+=== build (INSTALL.md)
+configure exit 0
+build exit 0
+=== ctest --preset ci
+  ***Exception:   0.02 sec
+  ***Exception:   0.02 sec
+  ***Exception:   0.02 sec
+  ***Exception:   0.02 sec
+  ***Exception:   0.02 sec
+  ***Exception:   0.02 sec
+  ***Exception:   0.02 sec
+  ***Exception:   0.02 sec
+  ***Exception:   0.03 sec
+  ***Exception:   0.02 sec
+  ***Exception:   0.02 sec
+  ***Exception:   0.02 sec
+  ***Exception:   0.02 sec
+  ***Exception:   0.02 sec
+  ***Exception:   0.02 sec
+  42/42 Test #203: install_consumer .................***Failed    2.06 sec
+  62% tests passed, 16 tests failed out of 42
+=== ctest --test-dir build
+full suite exit 8
+  ***Exception:   0.02 sec
+  ***Exception:   0.02 sec
+  ***Exception:   0.02 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.02 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.02 sec
+  ***Exception:   0.01 sec
+  120/203 Test #120: vulkan_nv12-slots ..........................***Skipped   0.33 sec
+  ***Exception:   0.02 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.03 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  130/203 Test #130: m3_av_apps .................................***Failed    0.45 sec
+  ***Exception:   0.02 sec
+  ***Exception:   0.02 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  141/203 Test #141: m4_av_recovery .............................***Failed    0.14 sec
+  142/203 Test #142: m5_finite_budget ...........................***Failed    0.13 sec
+  143/203 Test #143: m4_authenticated_offsets ...................***Failed    0.13 sec
+  144/203 Test #144: m4_source_drift ............................***Failed    0.14 sec
+  ***Exception:   0.01 sec
+  147/203 Test #147: m5_external_pipeline .......................***Failed    0.22 sec
+  ***Exception:   0.02 sec
+  ***Exception:   0.02 sec
+  150/203 Test #150: m5_startup .................................***Failed    0.31 sec
+  151/203 Test #151: m5_preconnect ..............................***Failed    0.30 sec
+  152/203 Test #152: m5_consumer_drain ..........................***Failed    0.29 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.02 sec
+  ***Exception:   0.02 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.02 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.02 sec
+  ***Exception:   0.02 sec
+  ***Exception:   0.02 sec
+  ***Exception:   0.02 sec
+  ***Exception:   0.02 sec
+  ***Exception:   0.02 sec
+  ***Exception:   0.02 sec
+  ***Exception:   0.02 sec
+  ***Exception:   0.02 sec
+  ***Exception:   0.12 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.02 sec
+  194/203 Test #194: m5b_gst_av_example .........................***Failed    5.77 sec
+  195/203 Test #195: gst_av_example_primary .....................***Failed    2.61 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.01 sec
+  ***Exception:   0.14 sec
+  ***Exception:   0.13 sec
+  ***Exception:   0.14 sec
+  203/203 Test #203: install_consumer ...........................***Failed    2.03 sec
+  45% tests passed, 111 tests failed out of 203
+=== install (INSTALL.md)
+install exit 0
+=== use the GStreamer elements (INSTALL.md, Windows)
+  Version                  1.0.0
+  framelinkaudiosink: FrameLink audio producer
+  framelinkaudiosrc: FrameLink audio consumer
+  framelinkavsink: FrameLink A/V producer
+  framelinkavsrc: FrameLink A/V consumer
+  framelinksink: framelink sink
+  framelinksrc: framelink source
+=== guide: the example in the primary profile (GUIDE.md, Windows)
+guide producer exit 0
+guide consumer exit 0
+  {"event":"verify","mode":"element","tracks":"av","format":"NV12","frames":600,"expected_frames":600,"samples":480000,"expected_samples":480000,"lag_min_ms":0.053,"lag_max_ms":5.586,"latency_ms":0,"pool":2,"video_queue":1,"output_queue":1,"native":true,"result":"pass"}
+=== done

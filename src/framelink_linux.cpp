@@ -866,6 +866,22 @@ FL_API flResult flReleaseSyncFd(flChannel* ch, const flFrame* frame, int consume
     return trace.result(ch->peer.sendWithFds(fl::MsgType::FrameReleased, &fr, sizeof(fr), consumedFd>=0?&consumedFd:nullptr, consumedFd>=0?1:0) ? FL_OK : FL_DISCONNECTED);
 }
 
+// Decision 3 (Jon, 2026-12-02): is the held frame's content confirmed? For
+// FL_GPU_SYNC consumers, after their own GPU work that read the frame has
+// completed. An errored ready fence (a reset abandoned the producer's work) is
+// device loss, as at acquire.
+FL_API flResult flFrameConfirmed(flChannel* ch, const flFrame* frame) {
+    if (!ch || !ch->isConsumer || !frame) return FL_INVALID;
+    std::lock_guard<std::mutex> hold(ch->pendingMutex);
+    if (ch->deviceLost.load()) return FL_DEVICE_LOST;
+    if (!ch->frameHeld || frame->_readyValue != ch->heldReady || frame->slot != ch->heldSlot) return FL_INVALID;
+    switch (fl::fenceState(ch->sync.held, frame->_readyValue, 0)) {
+        case fl::FenceState::Error: ch->deviceLost = true; return FL_DEVICE_LOST;
+        case fl::FenceState::Pending: return FL_BUSY;
+        default: return FL_OK;
+    }
+}
+
 FL_API flResult flRelease(flChannel* ch, const flFrame* frame) {
     if(ch && (ch->flags & (FL_GPU_SYNC|FL_DEFER_RELEASE))) {
         if(!ch->isConsumer || !frame)return FL_INVALID;

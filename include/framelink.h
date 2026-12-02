@@ -204,6 +204,19 @@ FL_API flResult flCreateChannelOnAdapter(const char* name, uint32_t width, uint3
 
 FL_API flResult flAcquireFrame(flChannel*, flFrame* out, uint32_t timeoutMs);
 FL_API flResult flRelease(flChannel*, const flFrame*);
+// Is the held frame's content confirmed written by the producer? (1.0)
+// An FL_GPU_SYNC consumer gets a frame before it is ready and waits on the
+// ready fence on its own queue. If the producer dies mid-frame, its device
+// going away releases that wait (Windows: the shared fence reads UINT64_MAX)
+// although its writes may never have run. Call this after your GPU work that
+// read the frame has completed, and discard the frame unless it returns FL_OK.
+// Consumers without FL_GPU_SYNC never receive such a frame (acquire refuses it).
+//   FL_OK           - the producer's writes completed; the content is valid
+//   FL_BUSY         - the ready fence has not completed yet (call after your wait)
+//   FL_DISCONNECTED - the producer died before confirming the frame: discard it
+//   FL_DEVICE_LOST  - our device was lost, or a reset abandoned the producer's work
+//   FL_INVALID      - not the frame currently held on this channel
+FL_API flResult flFrameConfirmed(flChannel*, const flFrame*);
 
 // Consumer: keep up to `frames` announced but unread frames, oldest first. The
 // default, 1, is latest-frame-wins: a new frame replaces the unread one. A

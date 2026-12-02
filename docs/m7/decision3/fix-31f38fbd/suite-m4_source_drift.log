@@ -1,0 +1,22 @@
+144/202 Testing: m4_source_drift
+144/202 Test: m4_source_drift
+Command: "%USERPROFILE%/AppData/Local/Microsoft/WindowsApps/python3.13.exe" "%USERPROFILE%/dev/apichk/m7/fix-31f38fbd/test/m4_source_drift.py" "--build" "%USERPROFILE%/dev/apichk/m7/fix-31f38fbd/build"
+Directory: %USERPROFILE%/dev/apichk/m7/fix-31f38fbd/build
+"m4_source_drift" start time: Dec 02 08:46 Eastern Standard Time
+Output:
+----------------------------------------------------------
+-1000 100 PASS {'event': 'playback-metrics', 'peak_queue_buffers': 4, 'peak_queue_ns': 80000000, 'queue_empty_events': 4, 'queue_full_events': 292, 'late_audio_blocks': 0, 'arrival_drift_ns': 39113300}
+Traceback (most recent call last):
+  File "%USERPROFILE%\dev\apichk\m7\fix-31f38fbd\test\m4_source_drift.py", line 37, in <module>
+    assert all(x.process.returncode==0 for x in peers),[x.lines for x in peers]
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: [['{"event":"session-ready","instance":"4938a06dbdb4442d4bf15d7d586d7a28","generation":1,"format":"BGRA","video_frames":0,"audio_blocks":0,"audio_offset_ns":37000000}\n', '{"event":"media-progress","instance":"4938a06dbdb4442d4bf15d7d586d7a28","generation":1,"format":"BGRA","video_frames":1,"audio_blocks":1,"audio_offset_ns":37000000}\n', 'pipeline error: Could not write to resource. (../gst/gio/gstgiobasesink.c(361): gst_gio_base_sink_render (): /GstPipeline:pipeline0/GstGioStreamSink:audioio:\n', 'Could not write to stream: Error sending data: An established connection was aborted by the software in your host machine.)\n', 'FAIL: video send failed\n'], ['FAIL: audio playout budget exhausted: renegotiate both tracks\n', '{"event":"playback-clock","policy":"audio","system_now_ns":1122182635948900,"selected_now_ns":1122182635948800,"device_now_ns":18446744073709551615,"mapped_producer_base_ns":1122182634162700,"playback_base_ns":1122182655901500,"latency_ns":100000000,"resample_slaves":0}\n', '{"event":"video-source-sequence-gap","previous_sequence":0,"sequence":4,"missing":3,"pts_ns":60000000}\n', '{"event":"playback-metrics","peak_queue_buffers":2,"peak_queue_ns":40000000,"queue_empty_events":6,"queue_full_events":0,"late_audio_blocks":3,"arrival_drift_ns":391530100}\n']]
+<end of output>
+Test time =   8.34 sec
+----------------------------------------------------------
+Test Failed.
+"m4_source_drift" end time: Dec 02 08:46 Eastern Standard Time
+"m4_source_drift" time elapsed: 00:00:08
+----------------------------------------------------------
+
+

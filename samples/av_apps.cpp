@@ -1021,8 +1021,11 @@ unsigned runProducer(const Options &o, GSocketListener *l,
   adoptVideo(tx,"videooutput",provider,cfg,true,o.timeout,memoryMode?&producerMemory:nullptr);
   if(memoryMode){std::string error;const bool agreed=av::agreeMemory(control->p,ep,cfg,true,producerMemory,consumerMemory,error);need(agreed,error);applyMemoryPolicy(tx,"videooutput",cfg,producerMemory,consumerMemory);}
   // READY proves the consumer has entered setup; start() waits for the actual
-  // producer resource import before the final shared epoch is selected.
-  if(coordinated && !g_getenv("FRAMELINK_TEST_LAZY_PRODUCER_OPEN")) {
+  // producer resource import before the final shared epoch is selected
+  // (coordinated) or before the first frame is due (streaming). A lazy open on
+  // the first frame costs about 160 ms on Windows, which stalled the first
+  // frames and their audio (docs/m7/source-drift).
+  if(streaming && !g_getenv("FRAMELINK_TEST_LAZY_PRODUCER_OPEN")) {
     auto* videoOutput=named(tx,"videooutput");
     g_object_set(videoOutput,"connect-timeout-ms",o.timeout,nullptr);
     gst_object_unref(videoOutput);

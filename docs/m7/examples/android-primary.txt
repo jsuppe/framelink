@@ -1,0 +1,11 @@
+PASS primary-av-rgba [element/element] producer=0 consumer=0 elapsed=3.85s {"event": "verify", "mode": "element", "tracks": "av", "format": "RGBA", "frames": 180, "expected_frames": 180, "samples": 144000, "expected_samples": 1440
+PASS primary-av-rgba [bin/bin] producer=0 consumer=0 elapsed=3.86s {"event": "verify", "mode": "bin", "tracks": "av", "format": "RGBA", "frames": 180, "expected_frames": 180, "samples": 144000, "expected_samples": 144000, "lag_min
+PASS primary-av-rgba [bin/element] producer=0 consumer=0 elapsed=3.76s {"event": "verify", "mode": "element", "tracks": "av", "format": "RGBA", "frames": 180, "expected_frames": 180, "samples": 144000, "expected_samples": 144000, 
+PASS primary-av-rgba [element/bin] producer=0 consumer=0 elapsed=3.95s {"event": "verify", "mode": "bin", "tracks": "av", "format": "RGBA", "frames": 180, "expected_frames": 180, "samples": 144000, "expected_samples": 144000, "lag
+PASS primary-av-rgba timing parity element 1.1..23.9ms bin 1.0..18.4ms
+PASS primary-av-rgba-producer-first [element/element] producer=0 consumer=0 elapsed=3.84s {"event": "verify", "mode": "element", "tracks": "av", "format": "RGBA", "frames": 180, "expected_frames": 180, "samples": 144000, "expected
+PASS primary-av-rgba-producer-first [bin/bin] producer=0 consumer=0 elapsed=3.73s {"event": "verify", "mode": "bin", "tracks": "av", "format": "RGBA", "frames": 180, "expected_frames": 180, "samples": 144000, "expected_samples": 1
+PASS primary-av-rgba-producer-first [bin/element] producer=0 consumer=0 elapsed=3.70s {"event": "verify", "mode": "element", "tracks": "av", "format": "RGBA", "frames": 180, "expected_frames": 180, "samples": 144000, "expected_sam
+PASS primary-av-rgba-producer-first [element/bin] producer=0 consumer=0 elapsed=3.85s {"event": "verify", "mode": "bin", "tracks": "av", "format": "RGBA", "frames": 180, "expected_frames": 180, "samples": 144000, "expected_samples
+PASS primary-av-rgba-producer-first timing parity element 1.2..18.0ms bin 1.1..19.1ms
+m5b gst A/V example: 10/10 cases passed

@@ -164,6 +164,11 @@ attaches and draws. Each frame's colour is derived from its frame number and
 checked against the timestamp that travelled with it, so slot aliasing or a
 missing fence wait fails — not merely "no pixels arrived".
 
+Install with `cmake --install build --prefix <dir>` and use it with
+`find_package(framelink)` or pkg-config; see [docs/INSTALL.md](docs/INSTALL.md).
+What 1.0 supports per platform: [docs/CAPABILITY_MATRIX.md](docs/CAPABILITY_MATRIX.md).
+Choosing a path, running the example, deployment and troubleshooting: [docs/GUIDE.md](docs/GUIDE.md).
+
 Set `FRAMELINK_DEBUG=1` for connection diagnostics. Errors always print.
 
 Before committing evidence or scripts, run `python3 tools/setup_local_env.py` once

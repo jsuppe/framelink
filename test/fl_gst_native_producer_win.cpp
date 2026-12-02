@@ -197,4 +197,27 @@ int main(int argc,char**argv){gst_init(&argc,&argv);CHECK(argc>=2);GError*e=null
   }
   return 0;
  }
- run(false);run(true);producerLayoutReuse(false);producerLayoutReuse(true);sinkPipeline(false);coordinatedPolicyNegative(false);coordinatedPolicyNegative(true);sinkPipeline(true);sinkPipeline(true,true);binConfigurationNegatives();coordinatedPolicyNegative(false,true);coordinatedPolicyNegative(true,true);for(unsigned mode=0;mode<4;++mode)nativeProducerAv(mode);for(unsigned mode=0;mode<4;++mode)nativeProducerAv(mode,false,false,false,true);for(unsigned mode=0;mode<3;++mode){nativeProducerAv(mode,true,false,false,true);nativeProducerAv(mode,true,true,false,true);nativeProducerAv(mode,true,false,true,true);}for(unsigned mode=0;mode<3;++mode)nativeProducerAv(mode,true);for(unsigned mode=0;mode<3;++mode)nativeProducerAv(mode,true,true);nativeLocalNegatives();nativeLocalNegatives(true);nativeBinNegatives();nativeBinNegatives(true);for(unsigned mode=0;mode<3;++mode)nativeProducerAv(mode,true,false,true);}
+ // Decision 4 (Jon, 2026-11-26): one progress line per sub-case, flushed, so a
+ // run that reaches the CTest limit shows how far it got and how long each took.
+ const auto t0=std::chrono::steady_clock::now();auto last=t0;unsigned n=0;
+ auto step=[&](const char* name,auto&& body){
+  body();const auto now=std::chrono::steady_clock::now();
+  printf("progress %u %s: %.0f ms (total %.0f ms)\n",++n,name,std::chrono::duration<double,std::milli>(now-last).count(),std::chrono::duration<double,std::milli>(now-t0).count());
+  fflush(stdout);last=now;
+ };
+ step("run RGBA",[]{run(false);});step("run NV12",[]{run(true);});
+ step("layout reuse RGBA",[]{producerLayoutReuse(false);});step("layout reuse NV12",[]{producerLayoutReuse(true);});
+ step("sink pipeline",[]{sinkPipeline(false);});
+ step("coordinated missing policy",[]{coordinatedPolicyNegative(false);});step("coordinated stale policy",[]{coordinatedPolicyNegative(true);});
+ step("sink pipeline coordinated",[]{sinkPipeline(true);});step("sink pipeline coordinated bin",[]{sinkPipeline(true,true);});
+ step("bin configuration negatives",[]{binConfigurationNegatives();});
+ step("bin missing policy",[]{coordinatedPolicyNegative(false,true);});step("bin stale policy",[]{coordinatedPolicyNegative(true,true);});
+ step("A/V modes 0-3",[]{for(unsigned mode=0;mode<4;++mode)nativeProducerAv(mode);});
+ step("A/V modes 0-3, native receiver",[]{for(unsigned mode=0;mode<4;++mode)nativeProducerAv(mode,false,false,false,true);});
+ step("local A/V modes 0-2, native receiver: plain, custom epoch, automatic",[]{for(unsigned mode=0;mode<3;++mode){nativeProducerAv(mode,true,false,false,true);nativeProducerAv(mode,true,true,false,true);nativeProducerAv(mode,true,false,true,true);}});
+ step("local A/V modes 0-2",[]{for(unsigned mode=0;mode<3;++mode)nativeProducerAv(mode,true);});
+ step("local A/V modes 0-2, custom epoch",[]{for(unsigned mode=0;mode<3;++mode)nativeProducerAv(mode,true,true);});
+ step("local negatives",[]{nativeLocalNegatives();});step("local negatives, native receiver",[]{nativeLocalNegatives(true);});
+ step("bin negatives",[]{nativeBinNegatives();});step("bin negatives, native receiver",[]{nativeBinNegatives(true);});
+ step("local A/V modes 0-2, automatic",[]{for(unsigned mode=0;mode<3;++mode)nativeProducerAv(mode,true,false,true);});
+}

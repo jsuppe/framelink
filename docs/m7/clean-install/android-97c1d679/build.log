@@ -1,0 +1,34 @@
+=== build tools (INSTALL.md: CMake >= 3.23, Ninja, pkg-config)
+documented tools exit 0
+EXTRA git python3 curl unzip xz-utils exit 0
+cmake version 4.2.3
+=== EXTRA: Android NDK r28 (INSTALL.md names r28 but not where to get it)
+ndk download exit 0
+Pkg.Desc = Android NDK
+Pkg.Revision = 28.2.13676358
+=== EXTRA: GStreamer for Android static SDK (INSTALL.md names it but not the version or where to get it)
+gstreamer download exit 0
+arm64
+armv7
+x86
+x86_64
+=== clean checkout
+warning: remote HEAD refers to nonexistent ref, unable to checkout
+97c1d679 M7.3 Linux run 2 (corrected apt line): preset ci 42/42, suite 208/208 (decoder relay now runs), install, gst-inspect and the guide's example pass
+=== build (INSTALL.md, Android)
+configure exit 0
+--   Found gio-2.0, version 2.74.4
+--   Found gstreamer-net-1.0, version 1.24.13
+-- Configuring done (2.0s)
+-- Generating done (0.1s)
+-- Build files have been written to: <work>/src/build-android
+build exit 0
+=== install (INSTALL.md)
+install exit 0
+cmake
+libframelink.a
+libframelink_gst_session.a
+libgstframelink.a
+pkgconfig
+=== done
+docker exit 0

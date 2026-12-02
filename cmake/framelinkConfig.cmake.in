@@ -1,0 +1,50 @@
+@PACKAGE_INIT@
+
+# find_package(framelink): framelink::framelink (core C API) and, when FrameLink
+# was built with GStreamer, framelink::gst_session (the session library behind
+# the GStreamer elements). The GStreamer plugin itself is installed under
+# lib/gstreamer-1.0; point GST_PLUGIN_PATH there. See docs/INSTALL.md.
+include(CMakeFindDependencyMacro)
+set(framelink_HAS_GST_SESSION @FL_HAS_GST_SESSION@)
+
+if(framelink_HAS_GST_SESSION)
+    if(WIN32)
+        # The session library's interface needs GStreamer's headers and import
+        # libraries. Found from GSTREAMER_ROOT (cache or environment) or the
+        # official MSVC installer's GSTREAMER_1_0_ROOT_MSVC_X86_64.
+        if(NOT TARGET framelink::gstreamer)
+            set(_fl_gst_root "${GSTREAMER_ROOT}")
+            if(NOT _fl_gst_root)
+                set(_fl_gst_root "$ENV{GSTREAMER_ROOT}")
+            endif()
+            if(NOT _fl_gst_root)
+                set(_fl_gst_root "$ENV{GSTREAMER_1_0_ROOT_MSVC_X86_64}")
+            endif()
+            if(NOT EXISTS "${_fl_gst_root}/lib/gstreamer-1.0.lib")
+                set(${CMAKE_FIND_PACKAGE_NAME}_FOUND FALSE)
+                set(${CMAKE_FIND_PACKAGE_NAME}_NOT_FOUND_MESSAGE
+                    "framelink::gst_session needs GStreamer (MSVC): set GSTREAMER_ROOT or GSTREAMER_1_0_ROOT_MSVC_X86_64")
+                return()
+            endif()
+            add_library(framelink::gstreamer INTERFACE IMPORTED)
+            set_target_properties(framelink::gstreamer PROPERTIES
+                INTERFACE_INCLUDE_DIRECTORIES "${_fl_gst_root}/include/gstreamer-1.0;${_fl_gst_root}/include/glib-2.0;${_fl_gst_root}/lib/glib-2.0/include"
+                INTERFACE_LINK_DIRECTORIES "${_fl_gst_root}/lib"
+                INTERFACE_LINK_LIBRARIES "gstreamer-1.0.lib;gobject-2.0.lib;glib-2.0.lib;gio-2.0.lib")
+        endif()
+    elseif(NOT ANDROID)
+        find_dependency(PkgConfig)
+        if(NOT TARGET PkgConfig::FL_GST)
+            pkg_check_modules(FL_GST REQUIRED IMPORTED_TARGET
+                gstreamer-1.0>=1.20 gstreamer-base-1.0 gstreamer-video-1.0)
+        endif()
+        if(NOT TARGET PkgConfig::FL_SESSION_GIO)
+            pkg_check_modules(FL_SESSION_GIO REQUIRED IMPORTED_TARGET gio-2.0)
+        endif()
+    endif()
+    # Android: framelink::gst_session and framelink::gstframelink are static;
+    # link GStreamer for Android (the SDK's static libraries) in the app.
+endif()
+
+include("${CMAKE_CURRENT_LIST_DIR}/framelinkTargets.cmake")
+check_required_components(framelink)

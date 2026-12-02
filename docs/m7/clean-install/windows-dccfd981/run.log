@@ -1,0 +1,32 @@
+GSTREAMER_1_0_ROOT_MSVC_X86_64 (set by the installer): C:\Program Files\gstreamer\1.0\msvc_x86_64\1.0\msvc_x86_64\
+revision dccfd9817989b3d49d87cf6ceaf6c5f2899f0691
+=== tools
+  cmake version 4.0.0-rc5
+  
+  CMake suite maintained and supported by Kitware (kitware.com/cmake).
+  1.12.1
+  Python 3.13.14
+=== build (INSTALL.md)
+configure exit 0
+build exit 0
+=== ctest --preset ci
+  100% tests passed, 0 tests failed out of 42
+=== ctest --test-dir build
+full suite exit 0
+  120/203 Test #120: vulkan_nv12-slots ..........................***Skipped   0.33 sec
+  100% tests passed, 0 tests failed out of 203
+=== install (INSTALL.md)
+install exit 0
+=== use the GStreamer elements (INSTALL.md, Windows)
+  Version                  1.0.0
+  framelinkaudiosink: FrameLink audio producer
+  framelinkaudiosrc: FrameLink audio consumer
+  framelinkavsink: FrameLink A/V producer
+  framelinkavsrc: FrameLink A/V consumer
+  framelinksink: framelink sink
+  framelinksrc: framelink source
+=== guide: the example in the primary profile (GUIDE.md, Windows)
+guide producer exit 0
+guide consumer exit 0
+  {"event":"verify","mode":"element","tracks":"av","format":"NV12","frames":600,"expected_frames":600,"samples":480000,"expected_samples":480000,"lag_min_ms":0.074,"lag_max_ms":5.672,"latency_ms":0,"pool":2,"video_queue":1,"output_queue":1,"native":true,"result":"pass"}
+=== done

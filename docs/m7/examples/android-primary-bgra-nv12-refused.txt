@@ -1,0 +1,97 @@
+FAIL primary-av-bgra [element/element] producer=1 consumer=1 elapsed=0.96s 
+--- producer stderr
+producer: waiting for consumer on /data/local/tmp/fl-example/m5b-example-5fa9f662724a/session
+ready: consumer did not report ready before the deadline
+
+--- consumer stderr
+consumer: connecting to /data/local/tmp/fl-example/m5b-example-5fa9f662724a/session
+video: native AHB output currently requires exact RGBA/RGB10 layout; opaque YUV is not NV12 bytes
+gst/gstframelink.cpp(1409): srcStart (): /GstPipeline:pipeline0/GstFrameLinkSrc:video
+
+FAIL primary-av-bgra [bin/bin] producer=1 consumer=1 elapsed=0.94s {"event": "verify", "mode": "bin", "tracks": "av", "format": "BGRA", "frames": 0, "expected_frames": 180, "samples": 0, "expected_samples": 144000, "lag_min_ms": 0
+--- producer stderr
+producer (bin): waiting for consumer on /data/local/tmp/fl-example/m5b-example-c8eac5871fdb/session
+s: consumer did not report ready before the deadline
+gst/gstframelinkavsink.cpp(197): operator() (): /GstPipeline:pipeline0/GstFrameLinkAvSink:s:
+framelinkavsink local session setup
+producer: failed
+
+--- consumer stderr
+consumer (bin): connecting to /data/local/tmp/fl-example/m5b-example-c8eac5871fdb/session
+video: native AHB output currently requires exact RGBA/RGB10 layout; opaque YUV is not NV12 bytes
+gst/gstframelink.cpp(1409): srcStart (): /GstPipeline:pipeline0/GstFrameLinkAvSrc:c/GstFrameLinkSrc:video
+consumer: failed
+
+FAIL primary-av-bgra [bin/element] producer=1 consumer=1 elapsed=1.03s 
+--- producer stderr
+producer (bin): waiting for consumer on /data/local/tmp/fl-example/m5b-example-0b17b966b51a/session
+s: consumer did not report ready before the deadline
+gst/gstframelinkavsink.cpp(197): operator() (): /GstPipeline:pipeline0/GstFrameLinkAvSink:s:
+framelinkavsink local session setup
+producer: failed
+
+--- consumer stderr
+consumer: connecting to /data/local/tmp/fl-example/m5b-example-0b17b966b51a/session
+video: native AHB output currently requires exact RGBA/RGB10 layout; opaque YUV is not NV12 bytes
+gst/gstframelink.cpp(1409): srcStart (): /GstPipeline:pipeline0/GstFrameLinkSrc:video
+
+FAIL primary-av-bgra [element/bin] producer=1 consumer=1 elapsed=0.94s {"event": "verify", "mode": "bin", "tracks": "av", "format": "BGRA", "frames": 0, "expected_frames": 180, "samples": 0, "expected_samples": 144000, "lag_min_ms
+--- producer stderr
+producer: waiting for consumer on /data/local/tmp/fl-example/m5b-example-3f0f17b75f54/session
+ready: consumer did not report ready before the deadline
+
+--- consumer stderr
+consumer (bin): connecting to /data/local/tmp/fl-example/m5b-example-3f0f17b75f54/session
+video: native AHB output currently requires exact RGBA/RGB10 layout; opaque YUV is not NV12 bytes
+gst/gstframelink.cpp(1409): srcStart (): /GstPipeline:pipeline0/GstFrameLinkAvSrc:c/GstFrameLinkSrc:video
+consumer: failed
+
+FAIL primary-av-nv12 [element/element] producer=1 consumer=1 elapsed=0.94s 
+--- producer stderr
+producer: waiting for consumer on /data/local/tmp/fl-example/m5b-example-e638a3b16e0d/session
+ready: consumer did not report ready before the deadline
+
+--- consumer stderr
+consumer: connecting to /data/local/tmp/fl-example/m5b-example-e638a3b16e0d/session
+video: native AHB output currently requires exact RGBA/RGB10 layout; opaque YUV is not NV12 bytes
+gst/gstframelink.cpp(1409): srcStart (): /GstPipeline:pipeline0/GstFrameLinkSrc:video
+
+FAIL primary-av-nv12 [bin/bin] producer=1 consumer=1 elapsed=0.94s {"event": "verify", "mode": "bin", "tracks": "av", "format": "NV12", "frames": 0, "expected_frames": 180, "samples": 0, "expected_samples": 144000, "lag_min_ms": 0
+--- producer stderr
+producer (bin): waiting for consumer on /data/local/tmp/fl-example/m5b-example-dfc01bec00a7/session
+s: consumer did not report ready before the deadline
+gst/gstframelinkavsink.cpp(197): operator() (): /GstPipeline:pipeline0/GstFrameLinkAvSink:s:
+framelinkavsink local session setup
+producer: failed
+
+--- consumer stderr
+consumer (bin): connecting to /data/local/tmp/fl-example/m5b-example-dfc01bec00a7/session
+video: native AHB output currently requires exact RGBA/RGB10 layout; opaque YUV is not NV12 bytes
+gst/gstframelink.cpp(1409): srcStart (): /GstPipeline:pipeline0/GstFrameLinkAvSrc:c/GstFrameLinkSrc:video
+consumer: failed
+
+FAIL primary-av-nv12 [bin/element] producer=1 consumer=1 elapsed=0.94s 
+--- producer stderr
+producer (bin): waiting for consumer on /data/local/tmp/fl-example/m5b-example-2dab205ce36f/session
+s: consumer did not report ready before the deadline
+gst/gstframelinkavsink.cpp(197): operator() (): /GstPipeline:pipeline0/GstFrameLinkAvSink:s:
+framelinkavsink local session setup
+producer: failed
+
+--- consumer stderr
+consumer: connecting to /data/local/tmp/fl-example/m5b-example-2dab205ce36f/session
+video: native AHB output currently requires exact RGBA/RGB10 layout; opaque YUV is not NV12 bytes
+gst/gstframelink.cpp(1409): srcStart (): /GstPipeline:pipeline0/GstFrameLinkSrc:video
+
+FAIL primary-av-nv12 [element/bin] producer=1 consumer=1 elapsed=0.87s {"event": "verify", "mode": "bin", "tracks": "av", "format": "NV12", "frames": 0, "expected_frames": 180, "samples": 0, "expected_samples": 144000, "lag_min_ms
+--- producer stderr
+producer: waiting for consumer on /data/local/tmp/fl-example/m5b-example-5e14c9483e26/session
+ready: consumer did not report ready before the deadline
+
+--- consumer stderr
+consumer (bin): connecting to /data/local/tmp/fl-example/m5b-example-5e14c9483e26/session
+video: native AHB output currently requires exact RGBA/RGB10 layout; opaque YUV is not NV12 bytes
+gst/gstframelink.cpp(1409): srcStart (): /GstPipeline:pipeline0/GstFrameLinkAvSrc:c/GstFrameLinkSrc:video
+consumer: failed
+
+m5b gst A/V example: 0/8 cases passed

@@ -1,0 +1,185 @@
+revision 9c8c856e3dda884bac9b4f8838b65c65c7a4e947
+build exit 0
+exports: exports match windows.txt: framelink.dll (89), framelink_gst_session.dll (50), gstframelink.dll (2)
+set 108 : 24/24 Test #24: read_lease_d3d11_producer_death_gpu_sync ...***Failed    0.39 sec
+  24: decision 3 (FL_GPU_SYNC): 2048 of 2048 pixels wrong (first 0x00000000); frame ready value 1; ready fence after the wait 0xffffffffffffffff; producer exited at acquire: no
+  24: line 63: bad==0
+set 182 : 19/24 Test #19: device_owner_win ...........................***Failed    0.22 sec
+  19: line 30: flCreateChannelWithD3D11DeviceOwner(owner,name.c_str(),64,32,FL_FORMAT_BGRA8,2,0,&busy)==FL_BUSY
+set 214 : 24/24 Test #24: read_lease_d3d11_producer_death_gpu_sync ...***Failed    0.38 sec
+  24: decision 3 (FL_GPU_SYNC): 2048 of 2048 pixels wrong (first 0x00000000); frame ready value 1; ready fence after the wait 0xffffffffffffffff; producer exited at acquire: no
+  24: line 63: bad==0
+sets run: 300
+  outcome 'acquire refused it': 290
+  outcome 'the frame's pixels were complete': 53
+  outcome 'all-pixel verification passed': 300
+death 1 : 1/4 Test  #22: read_lease_d3d11_producer_death ............   Passed    0.38 sec
+death 1 : 2/4 Test  #24: read_lease_d3d11_producer_death_gpu_sync ...   Passed    0.37 sec
+death 1 : 3/4 Test  #80: gst_relay_downstream_death_win .............   Passed    2.31 sec
+death 1 : 4/4 Test #182: gst_av_bench_fault_producer_kill ...........   Passed    3.38 sec
+death 1 : 100% tests passed, 0 tests failed out of 4
+death 2 : 1/4 Test  #22: read_lease_d3d11_producer_death ............   Passed    0.38 sec
+death 2 : 2/4 Test  #24: read_lease_d3d11_producer_death_gpu_sync ...   Passed    0.37 sec
+death 2 : 3/4 Test  #80: gst_relay_downstream_death_win .............   Passed    2.02 sec
+death 2 : 4/4 Test #182: gst_av_bench_fault_producer_kill ...........   Passed    3.36 sec
+death 2 : 100% tests passed, 0 tests failed out of 4
+death 3 : 1/4 Test  #22: read_lease_d3d11_producer_death ............   Passed    0.38 sec
+death 3 : 2/4 Test  #24: read_lease_d3d11_producer_death_gpu_sync ...   Passed    0.37 sec
+death 3 : 3/4 Test  #80: gst_relay_downstream_death_win .............   Passed    2.02 sec
+death 3 : 4/4 Test #182: gst_av_bench_fault_producer_kill ...........   Passed    3.36 sec
+death 3 : 100% tests passed, 0 tests failed out of 4
+windows-native-bgra-1080p60-producer-kill-1 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-consumer-kill-1 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-stall5-1 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-stall200-1 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-stall200-strict-1 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-burst5-1 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-burst200-1 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-astall50-1 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-astall200-1 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-adrop50-1 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-agap50-1 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-video-no-pts-1 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-video-stale-meta-1 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-audio-no-pts-1 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-audio-misaligned-1 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-producer-kill-2 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-consumer-kill-2 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-stall5-2 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-stall200-2 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-stall200-strict-2 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-burst5-2 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-burst200-2 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-astall50-2 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-astall200-2 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-adrop50-2 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-agap50-2 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-video-no-pts-2 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-video-stale-meta-2 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-audio-no-pts-2 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-audio-misaligned-2 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-producer-kill-3 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-consumer-kill-3 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-stall5-3 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-stall200-3 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-stall200-strict-3 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-burst5-3 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-burst200-3 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-astall50-3 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-astall200-3 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-adrop50-3 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-agap50-3 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-video-no-pts-3 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-video-stale-meta-3 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-audio-no-pts-3 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-audio-misaligned-3 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-producer-kill-4 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-consumer-kill-4 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-stall5-4 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-stall200-4 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-stall200-strict-4 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-burst5-4 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-burst200-4 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-astall50-4 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-astall200-4 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-adrop50-4 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-agap50-4 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-video-no-pts-4 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-video-stale-meta-4 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-audio-no-pts-4 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-audio-misaligned-4 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-producer-kill-5 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-consumer-kill-5 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-stall5-5 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-stall200-5 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-stall200-strict-5 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-burst5-5 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-burst200-5 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-astall50-5 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-astall200-5 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-adrop50-5 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-agap50-5 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-video-no-pts-5 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-video-stale-meta-5 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-audio-no-pts-5 rc=0 fault.pass=yes
+windows-native-bgra-1080p60-audio-misaligned-5 rc=0 fault.pass=yes
+faults windows-native-bgra-1080p60 pass 75/75
+windows-native-nv12-1080p60-producer-kill-1 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-consumer-kill-1 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-stall5-1 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-stall200-1 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-stall200-strict-1 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-burst5-1 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-burst200-1 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-astall50-1 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-astall200-1 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-adrop50-1 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-agap50-1 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-video-no-pts-1 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-video-stale-meta-1 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-audio-no-pts-1 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-audio-misaligned-1 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-producer-kill-2 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-consumer-kill-2 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-stall5-2 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-stall200-2 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-stall200-strict-2 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-burst5-2 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-burst200-2 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-astall50-2 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-astall200-2 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-adrop50-2 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-agap50-2 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-video-no-pts-2 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-video-stale-meta-2 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-audio-no-pts-2 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-audio-misaligned-2 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-producer-kill-3 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-consumer-kill-3 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-stall5-3 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-stall200-3 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-stall200-strict-3 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-burst5-3 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-burst200-3 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-astall50-3 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-astall200-3 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-adrop50-3 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-agap50-3 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-video-no-pts-3 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-video-stale-meta-3 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-audio-no-pts-3 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-audio-misaligned-3 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-producer-kill-4 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-consumer-kill-4 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-stall5-4 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-stall200-4 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-stall200-strict-4 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-burst5-4 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-burst200-4 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-astall50-4 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-astall200-4 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-adrop50-4 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-agap50-4 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-video-no-pts-4 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-video-stale-meta-4 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-audio-no-pts-4 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-audio-misaligned-4 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-producer-kill-5 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-consumer-kill-5 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-stall5-5 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-stall200-5 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-stall200-strict-5 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-burst5-5 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-burst200-5 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-astall50-5 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-astall200-5 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-adrop50-5 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-agap50-5 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-video-no-pts-5 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-video-stale-meta-5 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-audio-no-pts-5 rc=0 fault.pass=yes
+windows-native-nv12-1080p60-audio-misaligned-5 rc=0 fault.pass=yes
+faults windows-native-nv12-1080p60 pass 75/75
+suite: 120/202 Test #120: vulkan_nv12-slots ..........................***Skipped   0.33 sec
+suite: 100% tests passed, 0 tests failed out of 202
+done
