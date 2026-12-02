@@ -51,6 +51,40 @@ Other examples:
 - [Windows D3D decoder](../samples/D3D_DECODER.md): a hardware decoder feeding FrameLink.
 - [Native relay](../samples/NATIVE_RELAY.md): forwarding frames without copying.
 
+### Decoder and relay paths: the reference commands
+
+The native decoder and relay paths have no separate user example. Their reference is the qualification programs that 1.0's results come from. Run them from a build of a clean checkout; the runners refuse a dirty tree (`--allow-dirty` is for development only) and need a new evidence directory.
+
+**Relay graphs, two hops with PCM, three processes** (source → relay → final reader), with tracing on and a check that the relay moved ownership only:
+- `far5_av`
+- `broker_process`
+- `broker_reservation`
+- `decoder`, a hardware H.264 decode into the source's reservations: NVDEC on Linux, MediaCodec on Android, D3D11 on Windows.
+
+```sh
+# Linux and Windows
+python3 tools/run_relay_qualification.py --build build --out <new-dir> --repeat 10
+# Android (Android build; set ANDROID_SERIAL)
+python3 tools/run_relay_qualification.py --build build-android --out <new-dir> --repeat 10 --adb /data/local/tmp/<scratch>
+```
+
+Linux and Android: 40/40 runs passed ([Linux](m6/linux-native-relay-qualification-61375e7/README.md), [Android](m6/android-native-relay-qualification-eb950cb/README.md)).
+
+**One graph as a test.** Each graph is also a CTest test: `gst_relay_<name>_<linux|win|android>`, for example `ctest --test-dir build -R gst_relay_decoder_linux`. The decoder test skips, rather than fails, where its decoder plugins are missing.
+
+**Relay at rate, primary profile.** The paced FAR4 → FAR5 harness, run in this order: a 5 s preflight, a 5 s traced run, then 1800 s. The 1800 s run happens only if the first two pass.
+
+```sh
+python3 tools/run_local_native_rate_cells.py --exe build/fl_gst_local_native_bench_<linux|win> --plugin <plugin> --out <new-dir>
+python3 tools/run_local_native_rate_cells.py --exe build-android/fl_gst_local_native_bench_android --out <new-dir> --adb /data/local/tmp/<scratch>
+```
+
+The desktop cells are BGRA and NV12 at 1080p60 and 4K30. The Android cells are RGBA and NV12 at 1080p30, and RGBA and NV12 at 1080p60. Results and limits:
+- [capability matrix](CAPABILITY_MATRIX.md#transport-paths);
+- records: [Linux](m6/linux-native-relay-rate-0e8da98/README.md), [Android](m6/android-native-relay-rate-0e8da98/README.md), [Windows](m6/windows-native-relay-rate-0e8da98/README.md).
+
+The Windows decoded relay is qualified as a short functional run at 1080p60 only, and not at 4K30. The **Windows D3D decoder** has its own example ([D3D_DECODER.md](../samples/D3D_DECODER.md)).
+
 ## 3. Deploy an application
 
 **What to ship.** On every platform, `cmake --install` lays out the libraries, the GStreamer plugin, the public headers, a CMake package and pkg-config files ([INSTALL.md](INSTALL.md)). Ship `framelink`, `framelink_gst_session` and `gstframelink` from the same build: the plugin and the session library must match ([compatibility](m7/COMPATIBILITY.md)). Both peers must have the same `FL_VERSION` (6 in 1.0.x).
