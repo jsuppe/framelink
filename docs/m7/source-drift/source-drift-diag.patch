@@ -1,0 +1,50 @@
+diff --git a/samples/audio_timeline.h b/samples/audio_timeline.h
+index 83a4ddcd..cd0c218a 100644
+--- a/samples/audio_timeline.h
++++ b/samples/audio_timeline.h
+@@ -1,4 +1,5 @@
+ #pragma once
++#include <cstdio>
+ #include "framelink_session.h"
+ #include <gst/gst.h>
+ #include <atomic>
+@@ -65,6 +66,14 @@ inline GstPadProbeReturn trackAudio(GstPad*, GstPadProbeInfo* info, gpointer dat
+     catch(...) {t.invalid=true;return GST_PAD_PROBE_DROP;}
+   }
+   const auto arrival=gst_util_get_timestamp();
++  static const bool diag=g_getenv("FL_DIAG_SOURCE_DRIFT")!=nullptr;
++  if(diag && (t.blocks.load()<60 || t.consecutiveLate.load())) {
++    auto* sys=gst_system_clock_obtain();
++    const auto base0=t.deliveryBase.load();
++    const auto nowAbs=gst_clock_get_time(sys);
++    printf("{\"event\":\"diag-audio-block\",\"block\":%llu,\"media_ns\":%llu,\"arrival_abs_ns\":%llu,\"delivery_base_ns\":%llu,\"late_by_ns\":%lld}\n",(unsigned long long)t.blocks.load(),(unsigned long long)media,(unsigned long long)nowAbs,(unsigned long long)base0,(long long)(base0?int64_t(nowAbs)-int64_t(base0+media):0));fflush(stdout);
++    gst_object_unref(sys);
++  }
+   if(t.resetArrival.exchange(false) || !t.firstArrival){t.firstArrival=arrival;t.firstMedia=media;}
+   t.arrivalDrift=int64_t(arrival-t.firstArrival)-int64_t(media-t.firstMedia);
+   // Acquire the published base before reading playbackClock (set before base).
+diff --git a/samples/av_apps.cpp b/samples/av_apps.cpp
+index d08a951c..4c75a849 100644
+--- a/samples/av_apps.cpp
++++ b/samples/av_apps.cpp
+@@ -860,6 +860,11 @@ void checkPlaybackBus(GstBus* bus) {
+       printf("{\"event\":\"video-source-sequence-gap\",\"previous_sequence\":%llu,\"sequence\":%llu,\"missing\":%llu,\"pts_ns\":%llu}\n",
+           (unsigned long long)previous,(unsigned long long)sequence,
+           (unsigned long long)missing,(unsigned long long)pts);
++      if(g_getenv("FL_DIAG_SOURCE_DRIFT")) {
++        auto* sys=gst_system_clock_obtain();
++        printf("{\"event\":\"diag-gap-seen\",\"sequence\":%llu,\"now_abs_ns\":%llu}\n",(unsigned long long)sequence,(unsigned long long)gst_clock_get_time(sys));fflush(stdout);
++        gst_object_unref(sys);
++      }
+     }
+     gst_message_unref(message);return;
+   }
+@@ -1164,6 +1169,8 @@ unsigned runProducer(const Options &o, GSocketListener *l,
+            "audio send failed");
+     }
+     maxPushNs=std::max(maxPushNs,gst_util_get_timestamp()-pushStart);
++    if(g_getenv("FL_DIAG_SOURCE_DRIFT") && n<60){
++      printf("{\"event\":\"diag-producer-frame\",\"n\":%u,\"epoch_ns\":%lld,\"due_rel_ns\":%llu,\"woke_rel_ns\":%lld,\"push_ns\":%llu,\"after_push_abs_ns\":%llu}\n",n,(long long)cfg.epochNs,(unsigned long long)paced,(long long)(int64_t(woke)-int64_t(cfg.epochNs)),(unsigned long long)(gst_util_get_timestamp()-pushStart),(unsigned long long)gst_clock_get_time(clock));fflush(stdout);}
+     if (!streaming) need(get(*control) == n + 1, "frame acknowledgement mismatch");
+     if (n == 0 || (n + 1) % 25 == 0)
+       event("media-progress", o, n + 1, id);
