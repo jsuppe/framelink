@@ -1,0 +1,33 @@
+== round 1
+RESULT sink=appsink actual=appsink enable_last_sample=on frames=120 arrived=120 hold_median_ms=16.68 hold_max_ms=16.80 freed_after_next_arrived=119/119 last_held_after_500ms_idle=yes last_held_after_eos=yes last_held_after_null=no eos=yes
+RESULT sink=appsink actual=appsink enable_last_sample=off frames=120 arrived=120 hold_median_ms=16.68 hold_max_ms=16.86 freed_after_next_arrived=119/119 last_held_after_500ms_idle=yes last_held_after_eos=yes last_held_after_null=no eos=yes
+RESULT sink=fakesink sync=true actual=fakesink enable_last_sample=on frames=120 arrived=120 hold_median_ms=16.68 hold_max_ms=16.93 freed_after_next_arrived=119/119 last_held_after_500ms_idle=yes last_held_after_eos=yes last_held_after_null=no eos=yes
+RESULT sink=fakesink sync=true actual=fakesink enable_last_sample=off frames=120 arrived=120 hold_median_ms=0.01 hold_max_ms=0.18 freed_after_next_arrived=0/119 last_held_after_500ms_idle=no last_held_after_eos=no last_held_after_null=no eos=yes
+RESULT sink=glimagesink actual=glimagesinkelement enable_last_sample=on frames=120 arrived=120 hold_median_ms=0.28 hold_max_ms=7.82 freed_after_next_arrived=0/119 last_held_after_500ms_idle=no last_held_after_eos=no last_held_after_null=no eos=yes
+RESULT sink=glimagesink actual=glimagesinkelement enable_last_sample=off frames=120 arrived=120 hold_median_ms=0.68 hold_max_ms=8.00 freed_after_next_arrived=0/119 last_held_after_500ms_idle=no last_held_after_eos=no last_held_after_null=no eos=yes
+RESULT sink=autovideosink actual=glimagesinkelement enable_last_sample=on frames=120 arrived=120 hold_median_ms=0.35 hold_max_ms=8.06 freed_after_next_arrived=0/119 last_held_after_500ms_idle=no last_held_after_eos=no last_held_after_null=no eos=yes
+RESULT sink=autovideosink actual=glimagesinkelement enable_last_sample=off frames=120 arrived=120 hold_median_ms=0.44 hold_max_ms=7.94 freed_after_next_arrived=0/119 last_held_after_500ms_idle=no last_held_after_eos=no last_held_after_null=no eos=yes
+RESULT sink=waylandsink status=unavailable reason="cannot reach READY"
+RESULT sink=waylandsink status=unavailable reason="cannot reach READY"
+== round 2
+RESULT sink=appsink actual=appsink enable_last_sample=on frames=120 arrived=120 hold_median_ms=16.68 hold_max_ms=16.82 freed_after_next_arrived=119/119 last_held_after_500ms_idle=yes last_held_after_eos=yes last_held_after_null=no eos=yes
+RESULT sink=appsink actual=appsink enable_last_sample=off frames=120 arrived=120 hold_median_ms=16.68 hold_max_ms=16.77 freed_after_next_arrived=119/119 last_held_after_500ms_idle=yes last_held_after_eos=yes last_held_after_null=no eos=yes
+RESULT sink=fakesink sync=true actual=fakesink enable_last_sample=on frames=120 arrived=120 hold_median_ms=16.68 hold_max_ms=16.79 freed_after_next_arrived=119/119 last_held_after_500ms_idle=yes last_held_after_eos=yes last_held_after_null=no eos=yes
+RESULT sink=fakesink sync=true actual=fakesink enable_last_sample=off frames=120 arrived=120 hold_median_ms=0.01 hold_max_ms=0.19 freed_after_next_arrived=0/119 last_held_after_500ms_idle=no last_held_after_eos=no last_held_after_null=no eos=yes
+RESULT sink=glimagesink actual=glimagesinkelement enable_last_sample=on frames=120 arrived=120 hold_median_ms=0.45 hold_max_ms=8.31 freed_after_next_arrived=0/119 last_held_after_500ms_idle=no last_held_after_eos=no last_held_after_null=no eos=yes
+RESULT sink=glimagesink actual=glimagesinkelement enable_last_sample=off frames=120 arrived=120 hold_median_ms=0.45 hold_max_ms=8.12 freed_after_next_arrived=0/119 last_held_after_500ms_idle=no last_held_after_eos=no last_held_after_null=no eos=yes
+RESULT sink=autovideosink actual=glimagesinkelement enable_last_sample=on frames=120 arrived=120 hold_median_ms=0.40 hold_max_ms=7.93 freed_after_next_arrived=0/119 last_held_after_500ms_idle=no last_held_after_eos=no last_held_after_null=no eos=yes
+RESULT sink=autovideosink actual=glimagesinkelement enable_last_sample=off frames=120 arrived=120 hold_median_ms=0.53 hold_max_ms=7.97 freed_after_next_arrived=0/119 last_held_after_500ms_idle=no last_held_after_eos=no last_held_after_null=no eos=yes
+RESULT sink=waylandsink status=unavailable reason="cannot reach READY"
+RESULT sink=waylandsink status=unavailable reason="cannot reach READY"
+== round 3
+RESULT sink=appsink actual=appsink enable_last_sample=on frames=120 arrived=120 hold_median_ms=16.68 hold_max_ms=16.76 freed_after_next_arrived=119/119 last_held_after_500ms_idle=yes last_held_after_eos=yes last_held_after_null=no eos=yes
+RESULT sink=appsink actual=appsink enable_last_sample=off frames=120 arrived=120 hold_median_ms=16.68 hold_max_ms=16.79 freed_after_next_arrived=119/119 last_held_after_500ms_idle=yes last_held_after_eos=yes last_held_after_null=no eos=yes
+RESULT sink=fakesink sync=true actual=fakesink enable_last_sample=on frames=120 arrived=120 hold_median_ms=16.68 hold_max_ms=16.85 freed_after_next_arrived=119/119 last_held_after_500ms_idle=yes last_held_after_eos=yes last_held_after_null=no eos=yes
+RESULT sink=fakesink sync=true actual=fakesink enable_last_sample=off frames=120 arrived=120 hold_median_ms=0.01 hold_max_ms=0.17 freed_after_next_arrived=0/119 last_held_after_500ms_idle=no last_held_after_eos=no last_held_after_null=no eos=yes
+RESULT sink=glimagesink actual=glimagesinkelement enable_last_sample=on frames=120 arrived=120 hold_median_ms=0.34 hold_max_ms=8.04 freed_after_next_arrived=0/119 last_held_after_500ms_idle=no last_held_after_eos=no last_held_after_null=no eos=yes
+RESULT sink=glimagesink actual=glimagesinkelement enable_last_sample=off frames=120 arrived=120 hold_median_ms=0.45 hold_max_ms=8.12 freed_after_next_arrived=0/119 last_held_after_500ms_idle=no last_held_after_eos=no last_held_after_null=no eos=yes
+RESULT sink=autovideosink actual=glimagesinkelement enable_last_sample=on frames=120 arrived=120 hold_median_ms=0.31 hold_max_ms=7.97 freed_after_next_arrived=0/119 last_held_after_500ms_idle=no last_held_after_eos=no last_held_after_null=no eos=yes
+RESULT sink=autovideosink actual=glimagesinkelement enable_last_sample=off frames=120 arrived=120 hold_median_ms=0.41 hold_max_ms=8.17 freed_after_next_arrived=0/119 last_held_after_500ms_idle=no last_held_after_eos=no last_held_after_null=no eos=yes
+RESULT sink=waylandsink status=unavailable reason="cannot reach READY"
+RESULT sink=waylandsink status=unavailable reason="cannot reach READY"

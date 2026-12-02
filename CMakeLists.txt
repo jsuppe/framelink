@@ -462,6 +462,10 @@ endif()
 
 if(FRAMELINK_BUILD_TESTS AND FL_GST_FOUND AND UNIX AND NOT ANDROID)
     pkg_check_modules(FL_GST_APP REQUIRED IMPORTED_TARGET gstreamer-app-1.0)
+    # Decision 7: which common sinks hold the last frame (diagnostic, not a test;
+    # docs/m7/sink-hold).
+    add_executable(fl_sink_hold test/fl_sink_hold.cpp)
+    target_link_libraries(fl_sink_hold PRIVATE PkgConfig::FL_GST PkgConfig::FL_GST_APP)
     if(FL_READBACK_EGL_FOUND)
         add_executable(fl_gst_egl_readback test/fl_gst_egl_readback.cpp)
         target_link_libraries(fl_gst_egl_readback PRIVATE framelink PkgConfig::FL_GST PkgConfig::FL_GST_APP)
@@ -585,7 +589,7 @@ if(FRAMELINK_BUILD_TESTS AND FL_GST_FOUND AND WIN32)
     target_sources(fl_gst_native_producer_win PRIVATE runtime/av_rendezvous.cpp)
     target_link_libraries(fl_gst_native_producer_win PRIVATE $<TARGET_PROPERTY:fl_gst_native_source_win,LINK_LIBRARIES> framelink_gst_session gio-2.0.lib d3d11)
     add_test(NAME gst_native_producer_win COMMAND fl_gst_native_producer_win $<TARGET_FILE:gstframelink>)
-    set_tests_properties(gst_native_producer_win PROPERTIES TIMEOUT 20)
+    set_tests_properties(gst_native_producer_win PROPERTIES TIMEOUT 60) # decision 4: was 20; took 18.7-19.5 s
     add_test(NAME gst_native_source_win COMMAND fl_gst_native_source_win $<TARGET_FILE:gstframelink>)
     set_tests_properties(gst_native_source_win PROPERTIES TIMEOUT 20)
     add_test(NAME gst_native_source_win_copy_negative COMMAND fl_gst_native_source_win $<TARGET_FILE:gstframelink> --copy-negative)
@@ -813,6 +817,8 @@ if(ANDROID AND FRAMELINK_BUILD_GST AND FRAMELINK_GST_ANDROID_ROOT)
     # decoder relay test skips.
     set(ENV{PKG_CONFIG_LIBDIR} "${FRAMELINK_GST_ANDROID_ROOT}/lib/pkgconfig:${FRAMELINK_GST_ANDROID_ROOT}/lib/gstreamer-1.0/pkgconfig")
     pkg_check_modules(FL_ANDROID_DECODER_FIXTURE QUIET gstvideotestsrc gstx264 gstvideoparsersbad)
+    # Decision 7's sink-hold tool links the GL sinks when the SDK has them.
+    pkg_check_modules(FL_ANDROID_SINKHOLD_GL QUIET gstopengl gstautodetect)
     set(ENV{PKG_CONFIG_LIBDIR} "${_fl_saved_pc_libdir}")
     set(ENV{PKG_CONFIG_PATH} "${_fl_saved_pc_path}")
     add_library(gstframelink STATIC gst/gstframelink.cpp)
@@ -830,6 +836,20 @@ if(ANDROID AND FRAMELINK_BUILD_GST AND FRAMELINK_GST_ANDROID_ROOT)
         add_executable(fl_gst_nv12 test/fl_gst_nv12.cpp)
         target_link_libraries(fl_gst_nv12 PRIVATE gstframelink
             "${FRAMELINK_GST_ANDROID_ROOT}/lib/gstreamer-1.0/libgstapp.a" ${FL_ANDROID_GST_STATIC_LDFLAGS})
+        # Decision 7 (diagnostic, not a test; docs/m7/sink-hold).
+        add_executable(fl_sink_hold test/fl_sink_hold.cpp)
+        target_link_libraries(fl_sink_hold PRIVATE gstframelink
+            "${FRAMELINK_GST_ANDROID_ROOT}/lib/gstreamer-1.0/libgstapp.a"
+            "${FRAMELINK_GST_ANDROID_ROOT}/lib/gstreamer-1.0/libgstcoreelements.a"
+            ${FL_ANDROID_GST_STATIC_LDFLAGS} mediandk android)
+        if(FL_ANDROID_SINKHOLD_GL_FOUND)
+            add_executable(fl_sink_hold_gl test/fl_sink_hold.cpp)
+            target_compile_definitions(fl_sink_hold_gl PRIVATE FL_SINK_HOLD_GL)
+            target_link_libraries(fl_sink_hold_gl PRIVATE gstframelink
+                "${FRAMELINK_GST_ANDROID_ROOT}/lib/gstreamer-1.0/libgstapp.a"
+                "${FRAMELINK_GST_ANDROID_ROOT}/lib/gstreamer-1.0/libgstcoreelements.a"
+                ${FL_ANDROID_SINKHOLD_GL_STATIC_LDFLAGS} ${FL_ANDROID_GST_STATIC_LDFLAGS} mediandk android)
+        endif()
     endif()
 endif()
 

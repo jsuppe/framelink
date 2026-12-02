@@ -259,6 +259,12 @@ Actions: `apply-memory-policy`, `adopt-channel`, `set-native-ready-fd`, `acquire
 
 Actions: `apply-memory-policy`, `adopt-channel`
 
+**Downstream sinks that hold the last frame.** A frame keeps its FrameLink slot until the last reference to its buffer is dropped, so a sink that keeps the last buffer takes one slot from the pool. Size `pool-size` or `video-pool` for it. Measured on Linux and Android with system-memory frames ([evidence](m7/sink-hold/README.md)):
+- **`appsink`** holds each frame until the next one arrives, and the final frame until the pipeline goes to NULL, even when the application drops every sample at once. `enable-last-sample=false` does not change this.
+- **`fakesink`** holds the last frame through `enable-last-sample`, which is on by default in every `GstBaseSink`. Set `enable-last-sample=false` and it frees each frame at once.
+- **`glimagesink`**, and **`autovideosink`** when it chooses `glimagesink`, copied system-memory frames into a texture and freed them within milliseconds.
+- **Not measured:** native frames (dma-buf, AHardwareBuffer, D3D11) into GL sinks, which may import a frame and keep it for redraws; `waylandsink`; Windows.
+
 #### `framelinkaudiosink`
 
 | Property | Type, range, default | Access | Meaning |
