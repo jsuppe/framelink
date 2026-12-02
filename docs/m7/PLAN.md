@@ -33,7 +33,7 @@ Started 2026-12-01 by Jon. Branch: `feature/m7-release` (draft PR #49), from `ma
 
 ## Open: decision 3 (found 2026-12-01)
 
-During the M7.1 Windows check, the intermittent `read_lease_d3d11_producer_death` failure recurred ([record](windows-check/README.md)). Its decision 3 diagnostic was never carried out, and the M6 acceptance review missed it ([correction](../m6/EVIDENCE_REVIEW_20261201.md#correction-2026-12-01-decision-3-was-not-carried-out)). This goes to Jon.
+During the M7.1 Windows check, the intermittent `read_lease_d3d11_producer_death` failure recurred ([record](windows-check/README.md)). Its decision 3 diagnostic was never carried out, and the M6 acceptance review missed it. Decisions 4 (the `gst_native_producer_win` time limit) and 7 (the measured sink note) were not carried out either ([correction](../m6/EVIDENCE_REVIEW_20261201.md#correction-2026-12-01-decision-3-was-not-carried-out)). These go to Jon.
 
 ## Rules carried over
 

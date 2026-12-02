@@ -58,4 +58,8 @@ This review missed an open item. In decision 3 (2026-11-26, [record](decisions-2
 
 The failure recurred during M7.1 on `f0429ec1` ([record](../m7/windows-check/README.md)), whose Windows runtime code is identical to `679fd97376`. The failing check shows that after the producer process died, the consumer read pixels other than the ones written. If the hypothesis holds, this would mean a frame with incomplete contents delivered as ready. That is a correctness question, not a timing one.
 
-The review's statement that every M6 item is closed does not hold for this item on Windows. Whether to carry out decision 3 now, before M7 continues, is Jon's decision.
+Two smaller decisions from the same record were not carried out either. Every other decision there has its work in the history.
+- **Decision 4 (A):** raise `gst_native_producer_win`'s CTest limit from 20 s to 60 s and print a progress line per sub-case. The limit is still 20 s, and the test took 18.7–19.5 s at `c485ea4`.
+- **Decision 7 (B):** a measured note in the reference saying which common sinks (`appsink`, `glimagesink`, `waylandsink`, `fakesink`, `autovideosink`) hold the last frame. There is no such note.
+
+The review's statement that every M6 item is closed therefore does not hold for decisions 3, 4 and 7. When to carry them out is Jon's decision.
