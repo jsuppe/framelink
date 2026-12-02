@@ -1,0 +1,13 @@
+revision f0429ec151be6c77c99f4a7208d0e7a8725669a1
+build exit 0
+exports: exports match windows.txt: framelink.dll (89), framelink_gst_session.dll (50), gstframelink.dll (2)
+install: 201: framelink FL_VERSION 6, FL_DEVICE_LOST = "GPU device lost or reset"
+install: 201: framelink_gst_session linked (FL_VERSION 6)
+install: 201: install_consumer: pass
+install: 1/1 Test #201: install_consumer .................   Passed    2.62 sec
+install: The following tests passed:
+install: 100% tests passed, 0 tests failed out of 1
+suite: 22/201 Test  #22: read_lease_d3d11_producer_death ...........***Failed    0.41 sec
+suite: 119/201 Test #119: vulkan_nv12-slots .........................***Skipped   0.39 sec
+suite: 99% tests passed, 1 tests failed out of 201
+done

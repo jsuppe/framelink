@@ -31,6 +31,10 @@ Started 2026-12-01 by Jon. Branch: `feature/m7-release` (draft PR #49), from `ma
   - The tag `v1.0.0` and the GitHub release: notes, the capability matrix and links to the evidence (source only).
   - Known limits published.
 
+## Open: decision 3 (found 2026-12-01)
+
+During the M7.1 Windows check, the intermittent `read_lease_d3d11_producer_death` failure recurred ([record](windows-check/README.md)). Its decision 3 diagnostic was never carried out, and the M6 acceptance review missed it ([correction](../m6/EVIDENCE_REVIEW_20261201.md#correction-2026-12-01-decision-3-was-not-carried-out)). This goes to Jon.
+
 ## Rules carried over
 
 - A failure stands and is recorded; no repeat replaces it.

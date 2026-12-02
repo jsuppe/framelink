@@ -51,3 +51,11 @@ Status words: **pass**; **limit** (failure recorded as a platform limit by Jon);
 3. **Windows lifecycle:** the `f4185511` evidence is kept.
 
 With these decisions ([record](decisions-20261126.md#m67c-the-acceptance-reviews-open-items-2026-12-01)) every M6 item is closed on every platform as pass, limit, supported or kept. D2 stays deferred. M7 stays held until Jon starts it.
+
+## Correction (2026-12-01): decision 3 was not carried out
+
+This review missed an open item. In decision 3 (2026-11-26, [record](decisions-20261126.md)) Jon chose **A** for the intermittent Windows `read_lease_d3d11_producer_death` failure: a test-only diagnostic build that prints the pixels read and the ready-fence state, run under ctest repeats on the qualification host, with any fix going back to Jon. That diagnostic was never built.
+
+The failure recurred during M7.1 on `f0429ec1` ([record](../m7/windows-check/README.md)), whose Windows runtime code is identical to `679fd97376`. The failing check shows that after the producer process died, the consumer read pixels other than the ones written. If the hypothesis holds, this would mean a frame with incomplete contents delivered as ready. That is a correctness question, not a timing one.
+
+The review's statement that every M6 item is closed does not hold for this item on Windows. Whether to carry out decision 3 now, before M7 continues, is Jon's decision.
