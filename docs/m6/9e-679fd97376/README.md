@@ -21,3 +21,16 @@ Revision: the frozen `679fd97376` product code (`git diff 679fd97376..HEAD` of `
 **Android renderer, 0/5.** NV12 1280x720@60 ×3 and BGRA 640x360@60 ×2, latency 100 ms (the cells that passed on 2026-11-27). The tablet showed its secure lock screen when the phase started (20:35 UTC, after 3.5 h of bench runs; stay-awake on USB was on). The renderer started and its input was ready, the producer service reported `FAIL process deadline`, the renderer did not exit, and no traces were written. A test-host condition, recorded as failures.
 
 **Android renderer, set 2, 5/5** (22:18–22:20 UTC, after Jon unlocked the tablet; the lock state was checked before each capture and was off). Same cells and APK: 300/300 identities matched through present submission in each, PCM complete; A/V offset p50 17.2–22.1 ms (max 30.7–35.3 ms), as on 2026-11-27 (19.4–22.7 ms). Set 1's failures stand; set 2 is a separate set under the corrected host condition, not a rerun over them. Files: [`android/renderer-set2/`](android/renderer-set2/).
+
+## Shared-CPU 1800 s cells (2026-12-01 22:22 UTC, about 2 h)
+
+These cells were missing from the first 9e and M6.2e passes and were run afterwards on the same builds (`tools/m6_bench_matrix.py --set shared-primary --seconds 1800`), Linux and Android in parallel, with the tablet unlocked at the start. They are gated under the M6.2b budget. Linux uses [`../m62e-679fd97376/gate.py`](../m62e-679fd97376/gate.py), including the exact A/V offset from the raw CSVs, which are hashed in `shared-cpu/linux/raw-sha256.txt`. Android is gated on the summary fields only: counts, misses and slopes. The matrix runner does not pull the raw CSVs from the device, so the exact A/V offset is not checked there. Files: [`shared-cpu/`](shared-cpu/).
+
+| Cell | Linux | Android |
+|---|---|---|
+| BGRA 1080p60 | **pass**: 0 misses, arrival max 7.33 ms | **pass**: 0 misses, arrival max 16.14 ms |
+| NV12 1080p60 | **pass**: 0 misses, max 3.34 ms | **pass**: 0 misses, max 14.83 ms |
+| BGRA 4K30 | **pass**: 0 misses, max 24.54 ms | **fail**: 1 video arrival over 34 ms in 54,000 frames (max 35.07 ms, p99 23.06 ms); all frames and PCM complete, 0 audio misses, slopes flat |
+| NV12 4K30 | **pass**: 0 misses, max 11.45 ms | **pass**: 0 misses, max 20.42 ms |
+
+Every cell delivered all frames and all PCM, with memory slopes of at most 6.3 kB/min and flat handle and thread counts. The Android BGRA 4K30 failure stands. It is the only shared-CPU miss on Linux or Android at this revision. It is not attributed: there is no producer-side timing in the summary, and the raw files were not kept.

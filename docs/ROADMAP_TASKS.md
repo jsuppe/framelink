@@ -354,7 +354,7 @@ per-platform state. Windows readiness is the
   *Windows:* done: shared CPU 8/8; native through the retained device owner (option B),
   6/6 advertised cases plus BGRA 1080p60 and held leases, under the cycles 100–199
   rule. The legacy fresh-device reconnect fails and is unqualified.
-  *Linux/Android:* not started.
+  *Linux/Android:* done on `679fd97376` (9e, 2026-12-01): Linux native 8/8, shared CPU 8/8; Android native 4/4, shared CPU 8/8; held leases on both.
 - [ ] **M6.4 Fault qualification:** slow readers, underruns/drops, endpoint death,
   generation changes and cleanup; fix failures and rerun affected cases.
   *All platforms:* existing-policy coverage, 8 regressions on each
@@ -413,7 +413,7 @@ per-platform state. Windows readiness is the
   commands and reviewed acceptance report with remaining unsupported modes.
   CI negatives and gate scripts are done (7a/7b). *Windows:* the final-revision
   acceptance is the [evidence review](m6/EVIDENCE_REVIEW_20261117.md).
-  *Linux/Android:* final-revision qualification follows M6.8/M6.9.
+  *Linux/Android:* acceptance review written 2026-12-01 ([review](m6/EVIDENCE_REVIEW_20261201.md)); open for Jon: M6.8 8c, the Android shared-CPU BGRA 4K30 miss, Windows lifecycle revision.
 - [ ] **M6.8 CPU-consumer ring memory (found in M5b.11):** Linux GBM linear
   rings live in discrete-GPU video memory, so the CPU consumer path reads
   ~34MB/s (640x360 RGBA: 27ms median, 78ms p90 on an RTX 3090) and cannot
@@ -451,10 +451,10 @@ per-platform state. Windows readiness is the
   1080p60 and NV12 4K30 pass 1800 s with resource slopes far inside the gates;
   BGRA 1080p60 and BGRA 4K30 each fail zero-loss on one isolated stall (19–37 ms);
   cause established on 2026-11-27 as the test receiver's slow payload check, fixed in the harness at `0e8da988`
-  ([decision 11](m6/linux-native-relay-d11/README.md)). Stale long-lived Vulkan imports of linear rings reproduced; the header now documents the limit (Jon, B1). 9e not started.
+  ([decision 11](m6/linux-native-relay-d11/README.md)). Stale long-lived Vulkan imports of linear rings reproduced; the header now documents the limit (Jon, B1). 9e done on `679fd97376` (2026-12-01, [record](m6/9e-679fd97376/README.md)).
   *Android (AHardwareBuffer):* 9a–9c done with focused checks (2026-11-18): the same
   profile with exact RGBA/RGB10A2_LE AHardwareBuffers
-  ([evidence](m6/android-native-av-session/README.md)). 9d done 2026-11-19 to 11-22 ([plan](m6/android-native-relay/README.md), [qualification 40/40](m6/android-native-relay-qualification-57c0100/README.md), [rate cells at `0e8da988`](m6/android-native-relay-rate-0e8da98/README.md): 3/4, RGBA 1080p60 fails on one late audio block, open for Jon). 9e not started.
+  ([evidence](m6/android-native-av-session/README.md)). 9d done 2026-11-19 to 11-22 ([plan](m6/android-native-relay/README.md), [qualification 40/40](m6/android-native-relay-qualification-57c0100/README.md), [rate cells at `0e8da988`](m6/android-native-relay-rate-0e8da98/README.md): 3/4, RGBA 1080p60 fails on one late audio block, open for Jon). 9e done on `679fd97376` (2026-12-01, [record](m6/9e-679fd97376/README.md)).
 
 ## M7 — Release and developer handoff
 

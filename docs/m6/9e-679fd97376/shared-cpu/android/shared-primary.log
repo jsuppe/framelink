@@ -1,0 +1,42 @@
+PASS shared-1080p60-bgra BGRA 1920x1080@60 bin shared-cpu 1800s 1802.9s
+  consumer.video.arrival.ms=n=107880 p50=8.04 p95=9.32 p99=9.93 max=16.14 min=3.95
+  consumer.video.render_jitter.p1_p99.ms=3.62
+  consumer.av_offset.abs.ms=n=1798 p50=6.82 p95=6.98 p99=7.06 max=7.19 min=5.36
+  consumer.video.deadline_misses=0/108000
+  consumer.cpu.percent=33.74
+  producer.cpu.percent=49.66
+  consumer.result=EOS
+  producer.result=EOS
+  gpu.uid2000.busy_pct=0.00
+PASS shared-1080p60-nv12 NV12 1920x1080@60 bin shared-cpu 1800s 1802.4s
+  consumer.video.arrival.ms=n=107880 p50=7.27 p95=7.98 p99=8.34 max=14.83 min=2.23
+  consumer.video.render_jitter.p1_p99.ms=4.56
+  consumer.av_offset.abs.ms=n=1798 p50=5.68 p95=5.88 p99=5.94 max=6.00 min=2.85
+  consumer.video.deadline_misses=0/108000
+  consumer.cpu.percent=30.83
+  producer.cpu.percent=43.06
+  consumer.result=EOS
+  producer.result=EOS
+  gpu.uid2000.busy_pct=0.00
+FAIL shared-4k30-bgra BGRA 3840x2160@30 bin shared-cpu 1800s 1802.4s
+  consumer.video.arrival.ms=n=53940 p50=21.06 p95=22.14 p99=23.06 max=35.07 min=14.44
+  consumer.video.render_jitter.p1_p99.ms=5.05
+  consumer.av_offset.abs.ms=n=1798 p50=19.31 p95=19.64 p99=19.79 max=23.72 min=17.97
+  consumer.video.deadline_misses=1/54000
+  consumer.cpu.percent=49.15
+  producer.cpu.percent=70.13
+  consumer.result=EOS
+  producer.result=EOS
+  gate: consumer.video.deadline_misses=1/54000
+  gpu.uid2000.busy_pct=0.00
+PASS shared-4k30-nv12 NV12 3840x2160@30 bin shared-cpu 1800s 1802.1s
+  consumer.video.arrival.ms=n=53940 p50=11.50 p95=13.60 p99=14.42 max=20.42 min=5.74
+  consumer.video.render_jitter.p1_p99.ms=7.86
+  consumer.av_offset.abs.ms=n=1798 p50=10.38 p95=10.99 p99=11.24 max=11.50 min=7.02
+  consumer.video.deadline_misses=0/54000
+  consumer.cpu.percent=26.17
+  producer.cpu.percent=37.22
+  consumer.result=EOS
+  producer.result=EOS
+  gpu.uid2000.busy_pct=0.00
+cells 4 failed ['shared-4k30-bgra']

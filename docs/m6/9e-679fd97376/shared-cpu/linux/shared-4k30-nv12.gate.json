@@ -1,0 +1,38 @@
+{
+ "cell": "shared-4k30-nv12",
+ "pass": true,
+ "budget_ms": 34.0,
+ "checks": {
+  "complete": true,
+  "video_counts": true,
+  "pcm_counts": true,
+  "video_arrival_misses_0": true,
+  "audio_arrival_misses_0": true,
+  "consumer_mem_slope_le_64": true,
+  "consumer_handle_slope_le_1": true,
+  "consumer_thread_slope_le_0.5": true,
+  "producer_mem_slope_le_64": true,
+  "producer_handle_slope_le_1": true,
+  "producer_thread_slope_le_0.5": true,
+  "exact_av_offset": true
+ },
+ "timing_error": null,
+ "reported": {
+  "video_arrival_ms": {
+   "p50": 7.882191,
+   "p95": 8.337567,
+   "p99": 9.274873,
+   "max": 11.449479
+  },
+  "audio_arrival_ms": {
+   "p50": 0.442978,
+   "p95": 0.487186,
+   "p99": 0.510464,
+   "max": 1.282791
+  },
+  "consumer_cpu_pct": "15.19",
+  "producer_cpu_pct": "21.38",
+  "consumer_mem_slope": "3.23",
+  "producer_mem_slope": "3.23"
+ }
+}
