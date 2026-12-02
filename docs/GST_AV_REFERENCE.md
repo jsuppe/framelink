@@ -237,6 +237,8 @@ Actions: `set-local-native-candidate`, `set-local-native-pool-candidate`, `set-l
 
 Actions: `apply-memory-policy`, `adopt-channel`, `set-native-ready-fd`, `acquire-native-buffer`
 
+**Set `connect-timeout-ms` for live streams, especially on Windows.** With the default of 0, the sink opens the producer on the first frame it renders. On the Windows qualification host that open takes about 160 ms. A live source behind a short queue is held up for that long, along with anything paced from the same thread, such as audio. With a value set, the sink opens during the `READY`→`PAUSED` change, before the first frame. It retries until the consumer's channel exists, and fails start with "FrameLink producer readiness deadline" if it does not appear in time. The example producer (`framelink_av_producer`) sets it for every streaming session ([diagnosis](m7/source-drift/README.md)). `native-memory` sinks already default to 1000 ms.
+
 #### `framelinksrc`
 
 | Property | Type, range, default | Access | Meaning |
