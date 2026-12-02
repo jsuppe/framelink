@@ -1,6 +1,6 @@
 # M7: release and handoff (FrameLink 1.0.0)
 
-Started 2026-12-01 by Jon. Branch: `feature/m7-release`, from `master` at `9f63fef9`, the merge of PRs #47 and #48. Those PRs merged the M6 work, which is closed on all three platforms ([acceptance review](../m6/EVIDENCE_REVIEW_20261201.md)).
+Started 2026-12-01 by Jon. Branch: `feature/m7-release` (draft PR #49), from `master` at `9f63fef9`, the merge of PRs #47 and #48. Those PRs merged the M6 work, which is closed on all three platforms ([acceptance review](../m6/EVIDENCE_REVIEW_20261201.md)).
 
 ## Decisions
 
@@ -9,6 +9,7 @@ Started 2026-12-01 by Jon. Branch: `feature/m7-release`, from `master` at `9f63f
 | 2026-11-27 | Decision 17: A2, B1, C1, D1 ([record](../m6/decisions-20261126.md#decision-17-what-10-includes-and-how-it-ships-2026-11-27)) | Windows, Linux and Android are all in 1.0, each advertising only what it has qualified. Every M6 item closes first (done). 1.0 is a source release: a tag, release notes, the capability matrix and the evidence, with no prebuilt binaries. FrameLink ships alone; vkrender stays a separate consumer. |
 | 2026-12-01 | Start M7 | M6 PRs #47 and #48 are merged into `master` first, and all M7 work goes on `feature/m7-release`. |
 | 2026-12-01 | Version **1.0.0**, `FL_VERSION` stays **6** | The CMake project and library version becomes 1.0.0, and the tag is `v1.0.0` at M7.4. The wire and API stay as frozen at `679fd97376`, so 1.0.0 peers interoperate with `FL_VERSION` 6 peers (vkrender and vkrender-airplay pins). On Linux the shared library's soname becomes `libframelink.so.1` (it was `libframelink.so.0.1.0`). |
+| 2026-12-01 | Full install with `find_package` | `cmake --install` ships all libraries, the plugin, every public header, a CMake package and pkg-config files on all three platforms. It is checked by the `install_consumer` test in hosted CI. Not chosen: source-tree use only; an install without package files. |
 
 ## Tasks (one at a time, in order)
 
