@@ -10,13 +10,13 @@ step "documented packages (INSTALL.md, Ubuntu)"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq >/dev/null
 # EXTRA: sudo is not present in a container running as root; apt-get as root.
-apt-get install -y -qq ninja-build pkg-config libgbm-dev libdrm-dev libegl-dev libgles-dev \
+# Run 2: the apt line as INSTALL.md gives it after run 1 (adds g++ cmake git
+# python3 and gstreamer1.0-plugins-ugly).
+apt-get install -y -qq g++ cmake ninja-build pkg-config git python3 \
+  libgbm-dev libdrm-dev libegl-dev libgles-dev \
   libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \
-  gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-tools >/tmp/apt1.log 2>&1
+  gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly gstreamer1.0-tools >/tmp/apt1.log 2>&1
 echo "documented install exit $?"
-step "toolchain row: GCC or Clang with C++17, CMake >= 3.23 (not in the apt line)"
-apt-get install -y -qq g++ cmake git python3 >/tmp/apt2.log 2>&1
-echo "EXTRA install g++ cmake git python3 exit $?"
 cmake --version | head -1; g++ --version | head -1; python3 --version
 step "clean checkout"
 git clone -q /bundle/m7.bundle /src && cd /src && git checkout -q --detach "$REV" && git log --oneline -1
@@ -24,7 +24,7 @@ step "build (INSTALL.md)"
 cmake --preset ci >/tmp/configure.log 2>&1; echo "configure exit $?"; tail -5 /tmp/configure.log
 cmake --build --preset ci >/tmp/build.log 2>&1; echo "build exit $?"; grep -E "error|FAILED" /tmp/build.log | head -10
 step "ctest --preset ci"
-ctest --preset ci 2>&1 | tail -4
+ctest --preset ci 2>&1 | grep -E "tests passed|\*\*\*"
 step "ctest --test-dir build (everything)"
 ctest --test-dir build > /out/ctest-full.log 2>&1; echo "full suite exit $?"
 grep -E "tests passed|\*\*\*Failed|\*\*\*Timeout|\*\*\*Exception|Skipped" /out/ctest-full.log | head -40

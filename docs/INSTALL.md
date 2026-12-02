@@ -13,13 +13,16 @@ FrameLink 1.0 is a source release (decision 17): build it, install it into a pre
 
 Without GStreamer, FrameLink builds the core C library only.
 
-On Ubuntu, these packages are enough for the full build and test suite:
+On Ubuntu (26.04 checked from a clean container), these packages are enough for the full build and test suite:
 
 ```sh
-sudo apt-get install ninja-build pkg-config libgbm-dev libdrm-dev libegl-dev libgles-dev \
+sudo apt-get install g++ cmake ninja-build pkg-config git python3 \
+  libgbm-dev libdrm-dev libegl-dev libgles-dev \
   libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \
-  gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-tools
+  gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly gstreamer1.0-tools
 ```
+
+`python3` runs the A/V tests. `gstreamer1.0-plugins-ugly` provides `x264enc` for the hardware-decoder relay test's input. That test also needs the NVIDIA driver's `libcuda` (NVDEC) and skips without either. The native GPU tests need the GPU driver's userspace and access to its DRM render node; in a container, pass the GPU through (for NVIDIA: `--gpus all -e NVIDIA_DRIVER_CAPABILITIES=all --device /dev/dri`).
 
 ## Build and test (Windows and Linux)
 
