@@ -1868,6 +1868,11 @@ if(FRAMELINK_BUILD_TESTS AND TARGET framelink_gst_session)
         add_test(NAME m5b_gst_av_example COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test/m5b_gst_av_example.py
             --example $<TARGET_FILE:framelink_gst_av> --plugin $<TARGET_FILE:gstframelink>)
         set_tests_properties(m5b_gst_av_example PROPERTIES TIMEOUT 300)
+        # M7.2: the example in the zero-added-delay primary profile (native
+        # consumer memory, pool 2, unread queue 1, output queue 1, latency 0).
+        add_test(NAME gst_av_example_primary COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test/m5b_gst_av_example.py
+            --example $<TARGET_FILE:framelink_gst_av> --plugin $<TARGET_FILE:gstframelink> --profile-primary)
+        set_tests_properties(gst_av_example_primary PROPERTIES TIMEOUT 180)
     endif()
     set_tests_properties(gst_av_timeline PROPERTIES TIMEOUT 20)
 endif()
@@ -1889,7 +1894,7 @@ endif()
 # M5b task8 validation matrix suites (tools/m5b_validation_matrix.py runs them
 # with repeats). Labels are appended so existing gpu/integration labels remain.
 set(FL_M5B_AV_TESTS gst_session_transport gst_session_context gst_audio_sink gst_audio_source
-    gst_event_channel gst_local_audio gst_av_timeline gst_av_validation gst_local_av gst_av_bin gst_av_src_bin gst_av_parity gst_av_qualification m5b_gst_av_example)
+    gst_event_channel gst_local_audio gst_av_timeline gst_av_validation gst_local_av gst_av_bin gst_av_src_bin gst_av_parity gst_av_qualification m5b_gst_av_example gst_av_example_primary)
 # Video-only element regression: framelinksink/src behaviour that predates M5b
 # and must remain unchanged with no session context.
 set(FL_GST_VIDEO_REGRESSION_TESTS gst_native_producer_linux gst_native_source gst_native_producer_win

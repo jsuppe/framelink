@@ -6,9 +6,10 @@ Two configurable **command-line** samples, separate from the narrowly scoped
 - `framelink_consumer`: owns a channel, optionally verifies pixels, reports counters.
 - `framelink_producer`: connects, writes identifiable frames and submits them.
 
-Supported here: Windows D3D11 and Linux DMA-BUF, BGRA and NV12. Android sample
-executables are not built. These are diagnostic tools, not GUI previews or
-zero-overhead throughput benchmarks.
+Supported on Windows (D3D11), Linux (DMA-BUF) and Android (AHardwareBuffer);
+formats as listed under [Platform-parity additions](#platform-parity-additions).
+These are diagnostic tools, not GUI previews or zero-overhead throughput
+benchmarks.
 
 ## Build
 
@@ -172,14 +173,12 @@ Both child exit statuses are checked. The full-ring test protects a Windows
 fix: acquire now detects a closed consumer pipe even when no further slot is
 available to submit and discover the disconnect through a write.
 
-Validated on 2026-10-29: 14/14 total CTest tests passed on Linux/Melchior and
-18/18 on Windows/Caspar (RTX 5090, MSVC x64 Release). The existing NV12/GStreamer
-regressions remain included in those totals. Caspar binaries are under
-`%USERPROFILE%\dev\framelink-nv12-20261029\build\Release`.
+These tests run in the full suite on every platform; current results are in
+[STATUS.md](../docs/STATUS.md).
 
 ## Platform-parity additions
 
-The samples also build on Android. Supported format options are `bgra`, `rgba`,
+Supported format options are `bgra`, `rgba`,
 `nv12` and `rgb10a2`, subject to device allocation support. Android BGRA maps
 native RGBA with swizzling; NV12 maps or normalizes native YUV420 planes.
 

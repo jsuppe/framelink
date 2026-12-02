@@ -17,8 +17,8 @@ creates it with current-user-only permissions; either process may start first.
 Windows (Developer PowerShell, GStreamer MSVC runtime on `PATH`):
 
 ```
-$env:PATH = "<build>\Release;C:\Program Files\gstreamer\1.0\msvc_x86_64\bin;" + $env:PATH
-$env:GST_PLUGIN_PATH = "<build>\Release"
+$env:PATH = "<build>;C:\Program Files\gstreamer\1.0\msvc_x86_64\bin;" + $env:PATH
+$env:GST_PLUGIN_PATH = "<build>"
 framelink_gst_av consumer --session $env:TEMP\fl-demo --display
 framelink_gst_av producer --session $env:TEMP\fl-demo --seconds 10
 ```
@@ -280,8 +280,11 @@ so frames were replaced before they were read in about half of the runs. At
 320x180 (the example default) the copy fits. For larger frames use
 `native-memory=true` and a downstream that accepts the platform memory
 (DMABuf, D3D11Memory, FrameLinkAHardwareBuffer), which does not copy: 640x360
-passed 5/5 that way on the same machine. System-memory rings for CPU
-consumers are a follow-up (M6.8).
+passed 5/5 that way on the same machine. A CPU consumer that needs every
+frame in system memory has two qualified alternatives
+([capability matrix](../docs/CAPABILITY_MATRIX.md)): `shared-cpu=true` on both
+sides (the producer copies into shared memory; Windows, Linux and Android), or
+`gpu-readback=true` on Linux (a GPU copy into CPU output, BGRA/RGBA).
 
 ## Timing, latency and pool size
 
@@ -308,12 +311,10 @@ Platform qualification (Linux, Windows, Android; elements and bins):
 [task 12 evidence](../docs/m5b/platform-qualification/README.md) covers
 delivery, latency queries, queue bounds, cleanup and exact copy accounting.
 
-The examples use CPU-mappable rings. On the consumer, `native-memory=true`
-(either `framelinksrc` or `framelinkavsrc`) is qualified with coordinated
-sessions: DMABuf, D3D11Memory or FrameLinkAHardwareBuffer with no boundary
-copy. On the producer, the coordinated elements copy system-memory input into
-the ring; native producer allocations
-([GST_NATIVE_MEMORY.md](../docs/GST_NATIVE_MEMORY.md)) are not qualified with
-coordinated sessions. Verify mode checks presentation against the system clock; it is not
+The examples use CPU-mappable rings. Native GPU transport (one allocation,
+no payload copy, `native-memory=true` with DMABuf, D3D11Memory or
+FrameLinkAHardwareBuffer) is qualified per platform as listed in the
+[capability matrix](../docs/CAPABILITY_MATRIX.md); see
+[GST_NATIVE_MEMORY.md](../docs/GST_NATIVE_MEMORY.md) for its setup. Verify mode checks presentation against the system clock; it is not
 a measurement of physical display scanout or speaker output. Reconnecting after
 a peer failure requires a new session, as with the other coordinated elements.
