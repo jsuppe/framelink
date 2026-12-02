@@ -54,6 +54,12 @@ static int gpuSyncDeath(const char* exe) {
  CHECK(SUCCEEDED(context->Signal(done.Get(),1)));CHECK(SUCCEEDED(context->Signal(consumed.Get(),f._readyValue)));context->Flush();
  HANDLE ev=CreateEventA(nullptr,FALSE,FALSE,nullptr);CHECK(SUCCEEDED(done->SetEventOnCompletion(1,ev)));CHECK(WaitForSingleObject(ev,5000)==WAIT_OBJECT_0);CloseHandle(ev);
  const uint64_t readyNow=ready->GetCompletedValue();
+ // Decision 3 contract: after our read completed, discard unless confirmed.
+ const flResult confirmed=flFrameConfirmed(c,&f);
+ if(confirmed!=FL_OK){
+  CHECK(confirmed==FL_DISCONNECTED && readyNow==UINT64_MAX);
+  CHECK(flRelease(c,&f)==FL_OK);
+  return finish("FL_GPU_SYNC: producer died before confirming the frame: flFrameConfirmed refused it (FL_DISCONNECTED), frame discarded");}
  D3D11_MAPPED_SUBRESOURCE mapped{};CHECK(SUCCEEDED(context->Map(output.Get(),0,D3D11_MAP_READ,0,&mapped)));
  unsigned bad=0;uint32_t first=0;
  for(unsigned y=0;y<32;++y)for(unsigned x=0;x<64;++x){auto* v=(unsigned char*)mapped.pData+y*mapped.RowPitch+x*4;

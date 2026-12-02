@@ -27,7 +27,11 @@ int main(){
   CHECK(flCompleteReadLease(c,lease)==FL_OK);CHECK(flCollectReadLeases(c)==FL_OK);
   flD3D11PoolSnapshot*snapshot=nullptr;CHECK(flSnapshotD3D11ConsumerPool(c,&snapshot)==FL_OK);
   flClose(p);flClose(c);
-  CHECK(flCreateChannelWithD3D11DeviceOwner(owner,name.c_str(),64,32,FL_FORMAT_BGRA8,2,0,&busy)==FL_BUSY);
+  {// Diagnosed 2026-12-02 (one failure in 300 suite-order sets): say what came back.
+   const flResult again=flCreateChannelWithD3D11DeviceOwner(owner,name.c_str(),64,32,FL_FORMAT_BGRA8,2,0,&busy);
+   if(again!=FL_BUSY){fprintf(stderr,"device owner: re-create of '%s' with a pool snapshot held returned %s (%d), channel %s, iteration %d\n",
+       name.c_str(),flResultString(again),int(again),busy?"returned":"null",i);}
+   CHECK(again==FL_BUSY);}
   flReleaseD3D11PoolSnapshot(snapshot);
  }
  // Failed argument/cancel setup must not consume the owner attachment.

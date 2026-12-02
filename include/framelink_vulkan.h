@@ -1177,6 +1177,16 @@ FL_VK_INLINE flResult flVkFrameConsumed(const flVkContext* ctx, flVkSync* sync,
     return FL_OK;
 }
 
+// Consumer, FL_GPU_SYNC: once your GPU work that read `frame` has completed,
+// and before you keep or show its result, check the producer's writes really
+// ran (flFrameConfirmed in framelink.h). If the producer dies mid-frame its
+// device going away releases your ready wait without its writes (Windows: the
+// ready timeline reads UINT64_MAX). Discard the result unless this is FL_OK.
+FL_VK_INLINE flResult flVkFrameConfirmed(flVkSync* sync, const flFrame* frame) {
+    if (!sync || !frame || sync->producer) return FL_INVALID;
+    return flFrameConfirmed(sync->channel, frame);
+}
+
 // Consumer, after vkQueueSubmit of the flVkFrameConsumed signal: hand the
 // completion to FrameLink and release the frame. The storage is reused only
 // once your GPU work completes. Call with no signal pending for consumers that

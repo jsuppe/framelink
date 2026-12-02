@@ -1280,6 +1280,22 @@ FL_API flResult flAcquireFrame(flChannel* ch, flFrame* out, uint32_t timeoutMs) 
     }
 }
 
+// Decision 3 (Jon, 2026-12-02): is the held frame's content confirmed? For
+// FL_GPU_SYNC consumers, after their own GPU work that read the frame has
+// completed. A shared fence reads UINT64_MAX once the producer's device is
+// gone, which also releases GPU waits on it: the producer may have died before
+// its writes ran, so the frame is unconfirmed (FL_DISCONNECTED), not ready.
+FL_API flResult flFrameConfirmed(flChannel* ch, const flFrame* frame) {
+    if (!ch || !ch->isConsumer || !frame) return FL_INVALID;
+    std::lock_guard<std::mutex> hold(ch->pendingMutex);
+    if (ch->deviceLost.load()) return FL_DEVICE_LOST;
+    if (ch->device && deviceRemoved(ch->device)) { ch->deviceLost = true; return FL_DEVICE_LOST; }
+    if (!ch->frameHeld || frame->_readyValue != ch->heldReady || frame->slot != ch->heldSlot) return FL_INVALID;
+    const uint64_t completed = ch->readyFence ? ch->readyFence->GetCompletedValue() : 0;
+    if (completed == UINT64_MAX) return FL_DISCONNECTED;
+    return completed >= frame->_readyValue ? FL_OK : FL_BUSY;
+}
+
 FL_API flResult flRelease(flChannel* ch, const flFrame* frame) {
     fltrace::Scope trace("flRelease", fltrace::id(ch ? ch->name.c_str() : nullptr));
     if(trace.active && frame) {trace.event.sequence=frame->sequence;trace.event.pts=frame->ptsNs;trace.event.fence=frame->_readyValue;trace.event.slot=frame->slot;}

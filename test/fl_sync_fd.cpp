@@ -21,9 +21,12 @@ int main(){for(unsigned flags:{0u,(unsigned)FL_GPU_SYNC,(unsigned)FL_DEFER_RELEA
  CHECK(flSubmitSyncFd(p,&b,ready,123)==FL_OK);
  flFrame frame{};
  if(!gpu)CHECK(flAcquireFrame(c,&frame,20)==FL_TIMEOUT);
- else {CHECK(flAcquireFrame(c,&frame,1000)==FL_OK);int borrowed=-1;CHECK(flFrameReadySyncFd(c,&frame,&borrowed)==FL_OK);CHECK(borrowed>=0);}
+ else {CHECK(flAcquireFrame(c,&frame,1000)==FL_OK);int borrowed=-1;CHECK(flFrameReadySyncFd(c,&frame,&borrowed)==FL_OK);CHECK(borrowed>=0);
+  CHECK(flFrameConfirmed(c,&frame)==FL_BUSY);} // decision 3: not confirmed before the ready fence completes
  uint64_t one=1;CHECK(write(ready,&one,sizeof(one))==sizeof(one));
  if(!gpu)CHECK(flAcquireFrame(c,&frame,1000)==FL_OK);
+ CHECK(flFrameConfirmed(c,&frame)==FL_OK);
+ {flFrame other=frame;other._readyValue+=1;CHECK(flFrameConfirmed(c,&other)==FL_INVALID);CHECK(flFrameConfirmed(nullptr,&frame)==FL_INVALID);}
  CHECK(frame.ptsNs==123);
  if(flags&FL_DEFER_RELEASE) {
   CHECK(flRelease(c,&frame)==FL_OK);
