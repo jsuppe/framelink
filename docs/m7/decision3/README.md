@@ -49,3 +49,34 @@ In the failing run, the producer's device went away before its GPU work ran:
 What makes it more likely after the earlier tests is not established. A plausible factor is GPU scheduling load from the preceding D3D11 tests, which delays the producer's upload past its own death.
 
 The failure stands. A fix changes Windows product behaviour, which goes to Jon.
+
+## Fix check: `9c8c856e` (Jon chose to fix, and to check the `FL_GPU_SYNC` path too, 2026-12-02)
+
+**Fix.** With our own device alive, a ready fence reading `UINT64_MAX` means the producer's device is gone. `flAcquireFrame` now refuses that producer's pending frames with `FL_DISCONNECTED`, in every sync mode, instead of treating `UINT64_MAX` as ready. Device loss is still only our own removed device (decision 13).
+
+**Tests.**
+- `read_lease_d3d11_producer_death` accepts the right pixels or a refused frame, never wrong pixels.
+- New `read_lease_d3d11_producer_death_gpu_sync`: the same death with an `FL_GPU_SYNC` consumer, which waits on the ready fence on its own queue.
+
+Driver: [`d3-fix.ps1`](d3-fix.ps1); output: [`fix-9c8c856e/`](fix-9c8c856e/).
+
+| Check | Result |
+|---|---|
+| Build, exports | exit 0; 89/50/2 match `windows.txt` |
+| 300 sets of tests 1–24 in suite order, all run | **`read_lease_d3d11_producer_death`: 0 failures in 300** (before the fix: failed in set 278). **`read_lease_d3d11_producer_death_gpu_sync`: 2 failures in 300** (sets 108, 214). **`device_owner_win`: 1 failure** (set 182, below) |
+| Outcomes, counted per set | A frame was refused in 290 sets (the message is the same in both death tests). The `FL_GPU_SYNC` frame was complete in 53 sets. Because 53 + 2 + its refusals = 300, the `FL_GPU_SYNC` test refused 245 times; the CPU-side test refused in at least 45 sets. Passing sets' logs were not kept, so the exact split is not known |
+| Death tests decision 13 relies on, ×3 | `read_lease_d3d11_producer_death`, `…_gpu_sync`, `gst_relay_downstream_death_win`, `gst_av_bench_fault_producer_kill`: **12/12** |
+| Native 1080p60 fault cells, declared set ×5 | BGRA **75/75**, NV12 **75/75** |
+| Full suite | **202/202** (`vulkan_nv12-slots` skipped: Linux only) |
+
+**`FL_GPU_SYNC` (sets 108 and 214):**
+
+```
+decision 3 (FL_GPU_SYNC): 2048 of 2048 pixels wrong (first 0x00000000); frame ready value 1; ready fence after the wait 0xffffffffffffffff; producer exited at acquire: no
+```
+
+The producer was alive at acquire, so the frame was handed out as `FL_GPU_SYNC` does: before it is ready, for the consumer to wait on. The producer then died before its upload ran. Its device going away set the shared fence to `UINT64_MAX`, which released the consumer's own GPU wait on a frame that was never written. FrameLink does not take part in that wait, so the acquire-time fix cannot cover it. This goes back to Jon.
+
+**Cost of the fix.** Most of the refused frames would have been correct: before the fix, the test passed 3000 of 3000 times in isolation, with these frames delivered. When the fence reads `UINT64_MAX`, a finished frame cannot be told from an unfinished one, so both are refused. Jon accepted this cost.
+
+**`device_owner_win` (set 182), unrelated to this change:** at `line 30`, re-creating a channel with the name of one just closed, while a pool snapshot of it is still held, returned something other than the expected `FL_BUSY`. It failed once in 300 sets and passed in the full suite. No earlier failure of this test is on record. It stands and is not attributed.
