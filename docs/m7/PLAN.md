@@ -1,6 +1,6 @@
 # M7: release and handoff (FrameLink 1.0.0)
 
-Started 2026-12-01 by Jon. Branch: `feature/m7-release` (draft PR #49), from `master` at `9f63fef9`, the merge of PRs #47 and #48. Those PRs merged the M6 work, which is closed on all three platforms ([acceptance review](../m6/EVIDENCE_REVIEW_20261201.md)).
+Started 2026-12-01 by Jon; **done 2026-12-02 with the 1.0.0 release** (tag `v1.0.0` on `edd46154`). Branch: `feature/m7-release` (PR #49, merged), from `master` at `9f63fef9`, the merge of PRs #47 and #48. Those PRs merged the M6 work, which is closed on all three platforms ([acceptance review](../m6/EVIDENCE_REVIEW_20261201.md)).
 
 ## Decisions
 
@@ -13,7 +13,7 @@ Started 2026-12-01 by Jon. Branch: `feature/m7-release` (draft PR #49), from `ma
 
 ## Tasks (one at a time, in order)
 
-- [ ] **7.1 API and version review.**
+- [x] **7.1 API and version review.** Done: version 1.0.0, full install, [COMPATIBILITY.md](COMPATIBILITY.md), [REQUIREMENTS_TESTS.md](REQUIREMENTS_TESTS.md), the [capability matrix](../CAPABILITY_MATRIX.md).
   - The version set to 1.0.0.
   - Compatibility and migration notes: from pre-1.0 revisions and from the first freeze `060c54e4` to `679fd97376`.
   - A requirements-to-tests matrix: each advertised capability, the tests and evidence that qualify it, and the platform scope.

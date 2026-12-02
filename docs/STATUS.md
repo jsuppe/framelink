@@ -1,4 +1,4 @@
-# FrameLink project status — 2026-12-01
+# FrameLink project status — 2026-12-02
 
 This is the authoritative current-status page. Other documents link here instead of repeating status. Dated evidence folders (`docs/m*/…/README.md`) are records of their own date and are not updated.
 
@@ -8,14 +8,25 @@ This is the authoritative current-status page. Other documents link here instead
 | M1–M5, M5a, M5b | **Complete** within documented scope (merged; see [ROADMAP_TASKS.md](ROADMAP_TASKS.md)) |
 | M6 — Windows | **Ready**, recorded 2026-11-17 by Jon ([M6_WINDOWS_READINESS.md](m6/M6_WINDOWS_READINESS.md)); requalified at `679fd97376` on 2026-12-01 (decision 14, [record](m6/windows-requal-d14/README.md)), API frozen again (`m6-windows-api-freeze-2`) |
 | M6 — Linux and Android | **Closed**, 2026-12-01, by Jon's decisions on the acceptance review ([review](m6/EVIDENCE_REVIEW_20261201.md)): every M6 item on every platform is pass, limit, supported or kept |
-| M7 — Release and handoff | **Held**; M6 is closed on all platforms (2026-12-01) and starting M7 is Jon's call. 7.1: the API is frozen at `679fd97376` (Windows tag; the Linux/Android check found no breaking change); 7.2–7.4 not started |
+| M7 — Release and handoff | **Done.** **FrameLink 1.0.0 released 2026-12-02**: PR #49 merged as `edd46154`, tag `v1.0.0`, [GitHub release](https://github.com/jsuppe/framelink/releases/tag/v1.0.0) (source only). [Plan and record](m7/PLAN.md), [release notes](m7/RELEASE_NOTES.md) |
 
-## Where things stand (2026-12-01)
+## Where things stand (2026-12-02)
+
+- **FrameLink 1.0.0 is released** (tag `v1.0.0` on `edd46154`), a source release for Windows, Linux and Android.
+  - **Scope:** the [capability matrix](CAPABILITY_MATRIX.md). Known limits are in the [release notes](m7/RELEASE_NOTES.md#known-limits).
+  - **Getting started:** [INSTALL.md](INSTALL.md) and the [integration guide](GUIDE.md).
+  - **Suites at the release candidate, from a clean checkout** ([M7.3](m7/clean-install/README.md)): Windows 203/203, Linux 208/208, Android 153/155 (2 platform skips).
+- **Changes since the API freeze `679fd97376`:**
+  - Decision 3: a Windows producer that dies mid-frame no longer has its unwritten frame delivered, and the new export `flFrameConfirmed` lets `FL_GPU_SYNC` consumers check a frame ([record](m7/decision3/README.md)).
+  - The example producer opens its connection before streaming ([record](m7/source-drift/README.md)).
+  - `FL_VERSION` and the wire protocol are unchanged ([compatibility](m7/COMPATIBILITY.md)).
+- **Next:** nothing is planned after 1.0. New work starts from `master` after `v1.0.0`, and fixes ship as 1.0.x. vkrender PR #25 (the renderer used for 6a) is still a draft. D2 (the overload default) stays deferred.
+
+## State at the close of M6 (2026-12-01)
 
 - **M6 is closed on all three platforms.** The [acceptance review](m6/EVIDENCE_REVIEW_20261201.md) lists each M6 item per platform with its evidence and revision. Each one ends as a pass, a recorded limit ([PLATFORM_LIMITS.md](m6/PLATFORM_LIMITS.md)), supported by Jon's decision, or kept from an earlier revision by a scope decision. D2 (the overload default) stays deferred.
 - **Revision:** the product code is `679fd97376` (`m6-windows-api-freeze-2`) on every platform. Suites: Windows 200/200, Linux 206/206, Android 153/155 (2 known skips).
-- **Not merged yet:** PR #47 (`feature/m6-linux-gpu-readback-rate`, into `master`) and PR #48 (`feature/m6-faults-gpu-busy`, on top of #47) hold the Linux/Android M6 work and decisions 8–17. Both are open, mergeable and green. vkrender PR #25 (the renderer used for 6a) is a draft. Merging is Jon's call.
-- **Next:** merge the M6 PRs, then start M7 (release and handoff) when Jon decides to.
+- **Merged on 2026-12-01:** PR #47 and PR #48, which hold the Linux/Android M6 work and decisions 8–17 (`master` at `9f63fef9`). M7 started from there.
 
 ## M6 history, 2026-11-18 to 2026-12-01
 
@@ -57,10 +68,10 @@ These entries record the work as it happened; each status is that of its own dat
 ## Current revisions
 | Repository | Revision | Notes |
 |---|---|---|
-| framelink `master` | current head | `c6d7db7` (merge of PR #10, M6 Windows), then the tooling change (PR #11), documentation (PR #12 and later), M6.9 on Linux and Android (PRs #17, #18), M6.8b/8c (PRs #19–#22), and the relay, lifecycle and drain fixes (PRs #35–#46) |
-| M6 branches (open) | PR #47, then PR #48 on top | The final M6 product code is `679fd97376`; later commits on PR #48 are docs and evidence only |
+| framelink release | `v1.0.0` = `edd46154` | Merge of PR #49 (M7). Release notes: [m7/RELEASE_NOTES.md](m7/RELEASE_NOTES.md) |
+| framelink `master` | current head | `v1.0.0`, then docs only (PR #50 and later). Earlier: `c6d7db7` (merge of PR #10, M6 Windows), the M6 Linux/Android work (PRs #17–#48, ending at `9f63fef9`) |
 | Frozen API | `679fd97376621998178cbdd977c14c8e33517f18` | Tag `m6-windows-api-freeze-2` (decision 14, 2026-12-01). `FL_VERSION` 6. The first freeze, `060c54e4` (`m6-windows-api-freeze`), is kept as history. [API freeze](m6/API_FREEZE_CANDIDATE.md) |
-| vkrender `master` | current head | Code as of `f18c97f` (PR #15 merge; later commits are docs and test scripts). Pins framelink `c6d7db7` (code identical to the frozen revision); includes the renderer repair `86853d6`, the scene-output fix (PR #20) and fullscreen across displays (PR #15) |
+| vkrender `master` | current head | Code as of `f18c97f` (PR #15 merge; later commits are docs and test scripts). Pins framelink `c6d7db7` (code identical to the frozen revision; `FL_VERSION` 6, so it interoperates with 1.0.0); includes the renderer repair `86853d6`, the scene-output fix (PR #20) and fullscreen across displays (PR #15) |
 | vkrender-airplay `main` | `ac4e29f` | Pins framelink `c6d7db7` |
 | framecam `master` | `4a87bb3` | Virtual camera; not pinned, builds against the framelink checkout beside it (vkrender builds it with its own pin) |
 
