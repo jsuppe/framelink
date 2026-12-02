@@ -1,0 +1,41 @@
+=== documented packages (INSTALL.md, Ubuntu)
+documented install exit 0
+cmake version 4.2.3
+g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+Python 3.14.4
+=== clean checkout
+warning: remote HEAD refers to nonexistent ref, unable to checkout
+9d3ffe2f M7.3 Linux run 1 (clean Ubuntu 26.04 container): passes; INSTALL.md apt line completed
+=== build (INSTALL.md)
+configure exit 0
+--   Found gstreamer-check-1.0, version 1.28.2
+--   Found gstreamer-video-1.0, version 1.28.2
+-- Configuring done (2.4s)
+-- Generating done (0.1s)
+-- Build files have been written to: /src/build
+build exit 0
+=== ctest --preset ci
+100% tests passed, 0 tests failed out of 42
+=== ctest --test-dir build (everything)
+full suite exit 0
+  5/208 Test   #5: read_lease_egl_delayed_completion ...............***Skipped   0.08 sec
+100% tests passed, 0 tests failed out of 208
+	  5 - read_lease_egl_delayed_completion (Skipped)
+=== install (INSTALL.md)
+install exit 0
+=== use the GStreamer elements (INSTALL.md)
+  Version                  1.0.0
+  framelinkaudiosink: FrameLink audio producer
+  framelinkaudiosrc: FrameLink audio consumer
+  framelinkavsink: FrameLink A/V producer
+  framelinkavsrc: FrameLink A/V consumer
+  framelinksink: framelink sink
+  framelinksrc: framelink source
+=== guide: run the example in the primary profile (GUIDE.md, Linux)
+producer exit 0
+consumer exit 0
+{"event":"verify","mode":"element","tracks":"av","format":"NV12","frames":600,"expected_frames":600,"samples":480000,"expected_samples":480000,"lag_min_ms":0.161,"lag_max_ms":11.273,"latency_ms":0,"pool":2,"video_queue":1,"output_queue":1,"native":true,"result":"pass"}
+consumer: connecting to /tmp/xdg/fl-demo
+consumer: finished
+=== done
+docker exit 0
