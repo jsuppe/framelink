@@ -1,0 +1,26 @@
+Windows host, 33ebd797 (eager open) + diag patch, test alone x20: per case, ms (late = arrival minus due; negative is early)
+-1000-100 runs 20
+   wake lag median     1.9  p95     2.0  max     2.0
+   push     median     0.1  p95     0.1  max     0.1
+   transit  median    40.0  p95    41.0  max    41.0
+   late     median  -118.0  p95  -118.0  max  -118.0
+-100000-100 runs 20
+   wake lag median     1.9  p95     2.0  max     2.3
+   push     median     0.1  p95     0.1  max     0.1
+   transit  median    26.0  p95    27.0  max    27.0
+   late     median   105.5  p95   106.1  max   106.9
+-100000-2000 runs 20
+   wake lag median     1.9  p95     2.3  max     2.4
+   push     median     0.1  p95     0.1  max     0.1
+   transit  median  1925.1  p95  1926.6  max  1926.7
+   late     median  -118.2  p95  -117.9  max  -117.6
+1000-100 runs 20
+   wake lag median     1.9  p95     2.0  max     2.4
+   push     median     0.1  p95     0.1  max     0.1
+   transit  median    41.0  p95    42.0  max    42.5
+   late     median  -118.1  p95  -118.0  max  -118.0
+100000-100 runs 20
+   wake lag median     1.9  p95     2.2  max     2.3
+   push     median     0.1  p95     0.1  max     0.1
+   transit  median   146.2  p95   147.5  max   148.5
+   late     median  -118.1  p95  -118.0  max  -118.0

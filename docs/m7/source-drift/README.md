@@ -37,3 +37,18 @@ The cost falls on lazily connected streaming producers on Windows, whose first f
 The failure stands, recorded and not repeated. Any change goes to Jon:
 - making the example producer open eagerly in streaming mode, which changes a sample;
 - or a note in the Windows guide to set `connect-timeout-ms` for live streams.
+
+## Change: the example producer opens eagerly (Jon, 2026-12-02: options 1 and 2)
+
+- **Option 1.** `framelink_av_producer` sets `connect-timeout-ms` on its `framelinksink` for every streaming session, not only coordinated ones, so the producer opens inside `start()`. The start time is fixed 500 ms ahead when the session is configured, so the open finishes before frame 0 is due. No deadlock: the consumer creates its channel before it signals READY, and the producer waits for READY before it starts.
+- **Option 2.** [GST_AV_REFERENCE.md](../../GST_AV_REFERENCE.md#framelinksink) now advises setting `connect-timeout-ms` for live streams.
+
+Checks at `33ebd797`:
+
+| Check | Result |
+|---|---|
+| Windows: clean build, exports, full suite | exit 0; 90/50/2; **202/202** (`vulkan_nv12-slots` skipped: Linux only) ([log](run-33ebd797.log)) |
+| Windows: the test alone ×20 with the timing patch | **0 failures.** Push at most 0.1 ms (was 95–111 ms); producer wake lag at most 2.4 ms; audio headroom 118 ms in every passing case (was a 55 ms median, 38 ms worst) ([figures](summary-33ebd797.txt)) |
+| Linux, full suite run serially | **207/207** (1 skip) |
+| Linux, full suite at `-j8` (a first run, not the baseline method) | 201/207. `install_consumer` failed because the build environment was not passed to that run. `m5_startup`, `m5_preconnect`, `m5_consumer_drain`, `broker_producer_stream` and `m5b_gst_av_example` failed on timing under 8-way parallel load; all passed in the serial run. Recorded, not attributed |
+| Android | 153/155 (2 platform skips). Android does not build the A/V example apps, so the change does not reach it |
