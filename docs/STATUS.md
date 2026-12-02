@@ -1,4 +1,4 @@
-# FrameLink project status — 2026-11-24
+# FrameLink project status — 2026-12-01
 
 This is the authoritative current-status page. Other documents link here instead of repeating status. Dated evidence folders (`docs/m*/…/README.md`) are records of their own date and are not updated.
 
@@ -6,9 +6,20 @@ This is the authoritative current-status page. Other documents link here instead
 | Milestone | Status |
 |---|---|
 | M1–M5, M5a, M5b | **Complete** within documented scope (merged; see [ROADMAP_TASKS.md](ROADMAP_TASKS.md)) |
-| M6 — Windows scope | **Ready**, recorded 2026-11-17 by Jon. [M6_WINDOWS_READINESS.md](m6/M6_WINDOWS_READINESS.md) |
+| M6 — Windows | **Ready**, recorded 2026-11-17 by Jon ([M6_WINDOWS_READINESS.md](m6/M6_WINDOWS_READINESS.md)); requalified at `679fd97376` on 2026-12-01 (decision 14, [record](m6/windows-requal-d14/README.md)), API frozen again (`m6-windows-api-freeze-2`) |
 | M6 — Linux and Android | **Closed**, 2026-12-01, by Jon's decisions on the acceptance review ([review](m6/EVIDENCE_REVIEW_20261201.md)): every M6 item on every platform is pass, limit, supported or kept |
-| M7 — Release and handoff | **Held**; M6 is closed on all platforms (2026-12-01) and the start is Jon's call. 7.1 (API freeze) is done for Windows only; 7.2–7.4 not started |
+| M7 — Release and handoff | **Held**; M6 is closed on all platforms (2026-12-01) and starting M7 is Jon's call. 7.1: the API is frozen at `679fd97376` (Windows tag; the Linux/Android check found no breaking change); 7.2–7.4 not started |
+
+## Where things stand (2026-12-01)
+
+- **M6 is closed on all three platforms.** The [acceptance review](m6/EVIDENCE_REVIEW_20261201.md) lists each M6 item per platform with its evidence and revision. Each one ends as a pass, a recorded limit ([PLATFORM_LIMITS.md](m6/PLATFORM_LIMITS.md)), supported by Jon's decision, or kept from an earlier revision by a scope decision. D2 (the overload default) stays deferred.
+- **Revision:** the product code is `679fd97376` (`m6-windows-api-freeze-2`) on every platform. Suites: Windows 200/200, Linux 206/206, Android 153/155 (2 known skips).
+- **Not merged yet:** PR #47 (`feature/m6-linux-gpu-readback-rate`, into `master`) and PR #48 (`feature/m6-faults-gpu-busy`, on top of #47) hold the Linux/Android M6 work and decisions 8–17. Both are open, mergeable and green. vkrender PR #25 (the renderer used for 6a) is a draft. Merging is Jon's call.
+- **Next:** merge the M6 PRs, then start M7 (release and handoff) when Jon decides to.
+
+## M6 history, 2026-11-18 to 2026-12-01
+
+These entries record the work as it happened; each status is that of its own date. Later entries supersede earlier ones, and the [acceptance review](m6/EVIDENCE_REVIEW_20261201.md) gives the final state.
 
 **Decision (Jon, 2026-11-18):** extend M6 to Linux and Android next; M7 stays held until then.
 
@@ -19,7 +30,7 @@ This is the authoritative current-status page. Other documents link here instead
 4. Check the Linux/Android integration against the frozen Windows API `060c54e4`; any breaking change goes to Jon first. Done on 2026-11-19 at `4a944ab9`: no breaking change; the Windows exports and element surface are identical, and the frozen revision's 180 tests pass against the new DLLs. Jon decided all five recorded observations on 2026-11-19 ([evidence](m6/api-check-linux-android-20261119/README.md)): full native relay parity on Linux, then Android, as part of 9d (in progress, [plan](m6/linux-native-relay/README.md)); Linux exports only API symbols; public epoch and cancellable session calls; `flReconfigure` removed; `gpu-readback` registered on `framelinkavsrc` everywhere.
 5. Final-revision qualification: budget acceptance (M6.2b/2e, done 2026-12-01), lifecycle (M6.3), faults (M6.4), 9d/9e and the acceptance review (M6.7c).
 
-**Latest measurements (2026-11-22, not yet the final-revision campaign):**
+**Measurements and decisions, 2026-11-22 to 2026-12-01:**
 - Native relay rate cells with the pre-roll at `0e8da988`: Linux 4/4, Android 3/4 (RGBA 1080p60 fails on one late audio block, open for Jon), Windows 1080p60 2/2 ([plan](m6/WINDOWS_NATIVE_RELAY_RATE_PLAN.md#pre-roll-cells-on-every-platform)).
 - Windows 4K30 failed on the noisy host; the frozen binaries failed there too ([A/B](m6/windows-4k-ab-20261122/README.md)). On a quieted host both 4K30 cells passed 1800 s, while two A/B runs just before failed on 196 ms stalls coinciding with Windows Update restore points ([record](m6/windows-4k-quiet-20261122/README.md)). Investigated on 2026-11-23 ([record](m6/windows-stall-investigation-20261123/README.md)): the quiet-host stalls are harness CSV writes blocked by shadow-copy snapshots; the desktop stalls are `flSubmit`'s D3D11 `Signal` waiting 50–140 ms on an NVIDIA driver lock held during a monitor power change (display idle-off after 5 min, wake, or connector re-detection), named with Windows symbols. Since `efa86dec` the harness writes its CSVs off the timed threads and takes `--pool`/`--video-queue` (default 2/1, unchanged). On the desktop, NV12 4K30 failed again at 2/1 on a 178 ms `flSubmit` stall after a display wake; pool 4 / queue 2 passed 1800 s, but no stall occurred in that run. With the monitor turned off and on during the run, both 4/2 and 2/1 failed at the first change that hit a submit (155 ms and 64 ms stalls; the relay's forward stalled too). No buffering profile keeps those frames within the 34 ms budget, so 4K30 qualification needs a host with no display power changes during the run. Since `357d82a5` the Windows relay holds the display awake, as vkrender does while presenting; Windows honours that only from the interactive session. With the display timeout back at 5 min, both formal 4K30 cells passed 1800 s on the normal desktop with zero misses ([record](m6/windows-native-relay-rate-357d82a/README.md); arrival max 31.63 ms BGRA, 16.95 ms NV12). The display had gone idle-off just before the first measured frame, so it stayed off throughout. A re-run with the display lit throughout also passed both cells with zero misses (arrival max 20.77 ms BGRA, 16.93 ms NV12). **Decision (Jon, 2026-11-24): Windows native 4K30 is qualified** on the `357d82a5` cells, with the stream's display held awake as a presenting renderer does. Display power changes during a stream are a recorded limit (below). The 4K30 source's ~41 KB/min memory slope is NVIDIA's D3D11 driver: under the source's CPU-to-GPU 4K upload it keeps one 33 KB block every ~19–21 s and stops at under 2 MB by about 1300 s, with `UpdateSubresource` or a mapped staging texture and `CopyResource` alike (heap traces of both show the same block from the same driver routine); a 3600 s run stays flat after that, for 2303 s ([record](m6/windows-source-memory-20261124/README.md)).
 - Primary-profile lifecycle at `e1284833` ([record](m6/lifecycle/primary-e128483/README.md)): native Linux 7/8, Android 4/4; shared CPU Linux 6/8, Android 7/8; held leases and shared-CPU 1800 s cells pass on both. Open: Linux storage-sized memory steps against the lifecycle gate, and one Android drain-report timeout. The Linux steps were diagnosed on 2026-11-24 ([record](m6/lifecycle/linux-memory-steps-20261124/README.md)): frame-sized system-memory buffers (the harness's `videotestsrc` pool, or `framelinkavsrc`'s CPU output pool) are freed every cycle, but glibc keeps some resident in its per-thread arenas. With glibc's mmap threshold fixed at 8 MiB, all three failing cells pass with no steps (1.6–2.3 KB/cycle). **Decision (Jon, 2026-11-24):** fix the product pool and set the harness's glibc threshold in producer-side processes only; the gate is unchanged. Since `91053ff9`, `framelinkavsrc`'s CPU output buffers on glibc each have their own mapping, and the bench's producer-side roles fix the mmap threshold at 8 MiB (recorded as `harness.malloc`). All three cells then pass with no steps and no tunable (1.78–2.42 KB/cycle; diagnostic runs, the recorded failures stand until M6.3 on the final revision). The drain-report timeout was diagnosed on 2026-11-25 ([record](m6/lifecycle/android-drain-timeout-20261125/README.md)): a race in `framelinkavsrc`, where the application's teardown at EOS could cancel the bin's drain report before it was written (margin on the device 0.05–1.65 ms over 100 cycles), leaving the producer to time out. A test fault reproduces it deterministically. Fixed: teardown after EOS lets the pending report finish first. Android suite 137/139 on the fix, with one `gst_av_parity` consumer-pause failure on a producer error the case does not accept, most likely unrelated (8/8 reruns pass; whether the case should accept it is Jon's decision).
@@ -46,8 +57,9 @@ This is the authoritative current-status page. Other documents link here instead
 ## Current revisions
 | Repository | Revision | Notes |
 |---|---|---|
-| framelink `master` | current head | `c6d7db7` (merge of PR #10, M6 Windows) plus the tooling change (PR #11), documentation (PR #12 and later) and M6.9 on Linux and Android (PRs #17, #18) and M6.8b/8c (PRs #19–#22): code for those platforms only, Windows API and behavior unchanged (180/180 on the qualification host; [API check](m6/api-check-linux-android-20261119/README.md)) |
-| Frozen Windows API | `060c54e41bcbfe7ca8dbdef89e6e74fb2930935c` | Tag `m6-windows-api-freeze`. `FL_VERSION` 6. [API freeze](m6/API_FREEZE_CANDIDATE.md) |
+| framelink `master` | current head | `c6d7db7` (merge of PR #10, M6 Windows), then the tooling change (PR #11), documentation (PR #12 and later), M6.9 on Linux and Android (PRs #17, #18), M6.8b/8c (PRs #19–#22), and the relay, lifecycle and drain fixes (PRs #35–#46) |
+| M6 branches (open) | PR #47, then PR #48 on top | The final M6 product code is `679fd97376`; later commits on PR #48 are docs and evidence only |
+| Frozen API | `679fd97376621998178cbdd977c14c8e33517f18` | Tag `m6-windows-api-freeze-2` (decision 14, 2026-12-01). `FL_VERSION` 6. The first freeze, `060c54e4` (`m6-windows-api-freeze`), is kept as history. [API freeze](m6/API_FREEZE_CANDIDATE.md) |
 | vkrender `master` | current head | Code as of `f18c97f` (PR #15 merge; later commits are docs and test scripts). Pins framelink `c6d7db7` (code identical to the frozen revision); includes the renderer repair `86853d6`, the scene-output fix (PR #20) and fullscreen across displays (PR #15) |
 | vkrender-airplay `main` | `ac4e29f` | Pins framelink `c6d7db7` |
 | framecam `master` | `4a87bb3` | Virtual camera; not pinned, builds against the framelink checkout beside it (vkrender builds it with its own pin) |
@@ -57,20 +69,21 @@ vkrender and vkrender-airplay stay on the same framelink revision because peers 
 ## Windows: supported configurations
 Host: Windows 11 build 26300, NVIDIA RTX 5090, driver 32.0.16.1714, same adapter. No inference to other GPUs, drivers, OS builds or cross-adapter use.
 
-| Path | Configurations | Evidence on the final revision |
+| Path | Configurations | Evidence at `679fd97376` ([decision 14, pass 2](m6/windows-requal-d14/README.md)) |
 |---|---|---|
-| Negotiated shared CPU | BGRA and NV12 at 1920x1080p60 and 3840x2160p30 | 1800 s 4/4 pass; lifecycle 8/8 by accepted reviewed equivalence |
-| Native D3D11 two-hop, retained device owner (option B) | NV12 1080p60, NV12 4K30, BGRA 4K30, BGRA 1080p60 | 4K30 1800 s 2/2 pass; lifecycle 6/6 plus BGRA 1080p60 and held leases (cycles 100–199 rule) |
-| Native 1080p60 (NV12 and BGRA) | Supported by Jon's decision | **No clean 1800 s pass on the final revision.** Both 1800 s failures are recorded; working assumption: host scheduling stall. [Details](m6/windows-final-duration-060c54e4/README.md) |
+| Negotiated shared CPU | BGRA and NV12 at 1920x1080p60 and 3840x2160p30 | 1800 s: 4K30 2/2 pass; 1080p60 one video miss each in 108,000, supported under the host-scheduling assumption. Faults 4 × 70/70, growth 3/3. Lifecycle 8/8 by accepted reviewed equivalence (kept) |
+| Native D3D11 two-hop, retained device owner (option B) | NV12 1080p60, NV12 4K30, BGRA 4K30, BGRA 1080p60 | 1800 s: NV12 1080p60, BGRA 4K30, NV12 4K30 pass. Faults 1080p60 2 × 75/75; 4K30 burst drops are a limit. Growth 3/3, device loss 10/10, renderer identity 6/6. Lifecycle 6/6 plus BGRA 1080p60 and held leases at `f4185511` (kept) |
+| Native BGRA 1080p60 | Supported by Jon's decision | **Failed its 1800 s run in every requalification pass**, each time on one timing event. Working assumption: host scheduling ([limits](m6/PLATFORM_LIMITS.md)) |
 
-Integrated: 180/180 tests, 137 exports (128 retained + 9 owner), C11 headers, 3/3 unchanged old clients, hosted CI. [Evidence review](m6/EVIDENCE_REVIEW_20261117.md).
+Integrated: 200/200 tests at `679fd97376`, exports matching `windows.txt`, hosted CI. Earlier review: [2026-11-17](m6/EVIDENCE_REVIEW_20261117.md); final: [2026-12-01](m6/EVIDENCE_REVIEW_20261201.md).
 
 ## Windows: excluded or limited
 | Item | Status |
 |---|---|
 | Decoded relay 3840x2160p30 | **Not qualified**, excluded (two 34 ms misses) |
 | Decoded relay 1920x1080p60 | Short functional pair only; no endurance claim |
-| Renderer final submission (NV12 1080p60) | Submission proof only (three 5 s captures, ring 12 / pending 6, explicit CPU conversion) |
+| Renderer (NV12 1080p60, vkrender PR #25) | Frame identity through GPU completion and present submission, PCM and A/V offset, 6/6 at `679fd97376`; not physical scanout |
+| Native 4K30 under a 200 ms producer burst | **Limit** (decision 14): 3 counted frames dropped in 9 of 10 bursts, recovery within limits |
 | Legacy fresh-device native reconnect | **Fails** the 100-cycle limit; use the device owner |
 | Owner device-removal path | Implemented, **not tested** |
 | Physical scanout, acoustic sync, cold display wake, suspend | Not established by any test |
@@ -83,10 +96,17 @@ Integrated: 180/180 tests, 137 exports (128 retained + 9 owner), C11 headers, 3/
 - **Default (non-owner) native lifecycle growth**: no remedy; the owner profile is the supported path.
 
 ## Linux and Android
-- **Measured:** primary zero-added-delay 1800 s cells pass their transport gates: Linux native BGRA/NV12 at 1080p60 and 4K30, Android native RGBA at 1080p60 and 4K30 ([PRIMARY_RESULTS.md](m6/PRIMARY_RESULTS.md)). Integrated regressions passed earlier (Linux 114/114, Android 72/72).
-- **Done on `679fd97376`:** M6.2 native and shared-CPU cells (Android shared-CPU BGRA 4K30 open), M6.3 lifecycle, M6.4 faults and growth, M6.9 9d/9e; see the [acceptance review](m6/EVIDENCE_REVIEW_20261201.md).
-- **M6.8 8c:** closed with limits (Jon, 2026-12-01): Linux GPU-staged memory steps, Android CPU receiver late frames ([PLATFORM_LIMITS.md](m6/PLATFORM_LIMITS.md)).
-- The Windows API freeze does not establish that Linux/Android integration will need no breaking change; that check is part of the deferred work.
+Hosts: Linux, RTX 3090; Android, a Mali-G52 tablet. All results are at `679fd97376` unless marked kept ([acceptance review](m6/EVIDENCE_REVIEW_20261201.md)).
+
+| Path | Status |
+|---|---|
+| Native (DMA-BUF; AHardwareBuffer) | 1800 s pass: Linux BGRA/NV12 at 1080p60 and 4K30, Android RGBA at 1080p60 and 4K30 ([M6.2e](m6/m62e-679fd97376/README.md)). Faults, growth, lifecycle, held leases and renderer identity pass ([9e](m6/9e-679fd97376/README.md)) |
+| Negotiated shared CPU | 1800 s Linux 4/4 pass. Android 3/4: BGRA 4K30 had one late frame, a **limit**. Lifecycle and growth pass |
+| Linux GPU-staged CPU receiver (BGRA) | No misses at 1080p60 or 4K30; consumer memory steps over the 64 kB/min gate are a **limit** (M6.8 8c). NV12 not supported by staging |
+| Android CPU receiver (RGBA) | 3 late frames per 1800 s cell, a **limit** (M6.8 8c); at 4K30 bursts drop one counted frame, a **limit** (decision 16) |
+| Native relay (9d) | Linux and Android qualified 40/40 (kept). Rate: Linux 4/4 at `0e8da988`; Android 3/4, RGBA 1080p60 a **limit** |
+| GPU device loss (decision 13) | Linux `FL_DEVICE_LOST` on context reset (kept); Android resets are invisible to fences, documented |
+| Integrated suites | Linux 206/206, Android 153/155 (2 known skips) |
 
 ## Tooling (all repositories)
 Builds use the same tooling on every platform: Ninja, Release, `CMakePresets.json` (`cmake --preset ci`, `cmake --build --preset ci`, `ctest --preset ci`), one CI job definition per platform, and pinned runners (`ubuntu-26.04`, `windows-2025`). Only dependency installation and the MSVC environment differ.

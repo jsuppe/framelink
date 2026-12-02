@@ -1,5 +1,7 @@
 # M6 Windows readiness — approved scope and closure checklist
 
+**Update 2026-12-01:** Windows was requalified at `679fd97376` (decision 14, [record](windows-requal-d14/README.md)), and the API is frozen again there (`m6-windows-api-freeze-2`). M6 is closed on all three platforms ([acceptance review](EVIDENCE_REVIEW_20261201.md)). The 2026-11-17 record below stands as history.
+
 ## M6 READY for the Windows scope / API FROZEN at `060c54e4` / M7 HELD — Jon, 2026-11-17
 Jon's decisions on the final evidence review ([review](EVIDENCE_REVIEW_20261117.md)):
 1. **Native two-hop 1080p60 is supported.** Working assumption: the late test-source wake-ups behind both 1800 s failures are a host scheduling issue, not FrameLink. Root-cause testing is deferred ([plan](windows-final-duration-060c54e4/README.md#decision--jon-2026-11-17)). The question covered both formats, so NV12 1080p60 (failed at about 1298.7 s on `060c54e4`, passed on `a50841a`) and BGRA 1080p60 (failed at about 695 s on `a50841a`) are both supported. **Neither has a clean 1800 s pass on the final revision**; the failures stay recorded as failures, not passes.

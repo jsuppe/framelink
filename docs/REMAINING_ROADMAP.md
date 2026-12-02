@@ -1,8 +1,10 @@
 # FrameLink + renderer remaining roadmap
 
-## Status — 2026-11-17
+## Status — 2026-12-01
 
-M6 is **ready for the approved Windows scope** and the Windows API is **frozen at `060c54e4`** (tag `m6-windows-api-freeze`), both recorded by Jon on 2026-11-17. Native BGRA and NV12 1080p60 are supported under a recorded host-scheduling assumption, without a clean 1800 s pass on the final revision. Decoded relay 4K30 stays excluded. M6 for Linux and Android is open and deferred, and M7 is held. Current status and revisions: [STATUS.md](STATUS.md). The 2026-11-12 Windows scope approval and the closure checklist are in [M6 Windows readiness](m6/M6_WINDOWS_READINESS.md).
+**M1–M6 are done.** M6 closed on Windows, Linux and Android on 2026-12-01, by Jon's decisions on the [acceptance review](m6/EVIDENCE_REVIEW_20261201.md). Limits are recorded in [PLATFORM_LIMITS.md](m6/PLATFORM_LIMITS.md), and the API is frozen at `679fd97376` (`m6-windows-api-freeze-2`). The Linux/Android M6 work is on open PRs #47 and #48. **M7 is held until Jon starts it.** Current status and revisions: [STATUS.md](STATUS.md).
+
+**2026-11-17 (history):** M6 is **ready for the approved Windows scope** and the Windows API is **frozen at `060c54e4`** (tag `m6-windows-api-freeze`), both recorded by Jon on 2026-11-17. Native BGRA and NV12 1080p60 are supported under a recorded host-scheduling assumption, without a clean 1800 s pass on the final revision. Decoded relay 4K30 stays excluded. M6 for Linux and Android is open and deferred, and M7 is held. Current status and revisions: [STATUS.md](STATUS.md). The 2026-11-12 Windows scope approval and the closure checklist are in [M6 Windows readiness](m6/M6_WINDOWS_READINESS.md).
 
 Sections below that carry an earlier date describe status at that date.
 
@@ -11,7 +13,7 @@ Updated 2026-11-04. Scope: local cross-platform video/audio sessions and rendere
 integration. Historical cloud calling, unrelated receiver features and HDR are
 not part of this release. M1–M5 are merged within their documented qualification
 scope. M5a is complete within documented paths (PR #7, `3e1d51f`).
-M5b is complete within documented scope (PR #8, `9f86c35`). As of 2026-11-17, M6 is ready for the approved Windows scope (PR #10) and open for Linux/Android; M7 is held ([status](STATUS.md)). Planned work is not implemented merely by being listed.
+M5b is complete within documented scope (PR #8, `9f86c35`). M6 is closed on all three platforms (Windows PR #10 merged; Linux/Android on PRs #47 and #48, 2026-12-01); M7 is held ([status](STATUS.md)). Planned work is not implemented merely by being listed.
 
 For individually checkable tasks and current merge gates, see
 [the executable roadmap checklist](ROADMAP_TASKS.md).
@@ -229,7 +231,7 @@ bounds, supported platform tests pass, final CI/review/merge is verified.
 Physical output qualification remains separate.
 
 ## M6 — Reliability, performance and observability
-**Status (2026-11-17):** ready for the [approved Windows scope](m6/M6_WINDOWS_READINESS.md); Linux and Android work is deferred. Per-task, per-platform state is in [ROADMAP_TASKS.md](ROADMAP_TASKS.md#m6--reliability-performance-and-observability).
+**Status (2026-12-01):** closed on all three platforms ([acceptance review](m6/EVIDENCE_REVIEW_20261201.md)); Windows requalified at `679fd97376` (decision 14). Per-task, per-platform state is in [ROADMAP_TASKS.md](ROADMAP_TASKS.md#m6--reliability-performance-and-observability).
 
 Deliverables: reproducible stress/benchmark suite, opt-in tracing, measured overhead
 and release acceptance report.
@@ -243,9 +245,9 @@ Tasks:
 Gate: no unexplained corruption/hangs/unbounded growth; documented performance envelope and limitations.
 
 ## M7 — Release and handoff
-**Status (2026-11-17):** held. The Windows API freeze (`060c54e4`) covers the Windows part of the first task; nothing else has started.
+**Status (2026-12-01):** held until Jon starts it. The API freeze (`679fd97376`) and the Linux/Android API check cover part of the first task; nothing else has started. Form (decision 17): all three platforms; a source release with tag, notes, capability matrix and evidence, with no prebuilt binaries; FrameLink alone, with vkrender a separate consumer.
 
-Deliverables: versioned release, build artifacts, API documentation, runnable examples
+Deliverables: versioned source release (no prebuilt binaries, decision 17), API documentation, runnable examples
 and completed requirements/validation matrix.
 Tasks:
 - Final review, compatibility/migration notes and clean-install checks.
@@ -256,7 +258,7 @@ Gate: a clean machine can reproduce the documented A/V workflow; all release-sco
 or explicitly capability-gated, with unqualified hardware behavior never labeled passed.
 
 ## Execution dependencies
-M1 -> M2 -> M3 -> M4 -> M5 -> M5a -> M5b -> M6 -> M7. M6's Windows scope is complete; whether M7 for Windows precedes Linux/Android M6 is Jon's open decision.
+M1 -> M2 -> M3 -> M4 -> M5 -> M5a -> M5b -> M6 -> M7. M6 is complete on all three platforms (2026-12-01); M7 starts when Jon decides.
 Jon's 2026-10-31 override requires **one task at a time**: no concurrent
 implementation/review/validation workstreams. Finish and validate the current
 task, then immediately take the next ready task in the current milestone. Proposed soak lengths are release

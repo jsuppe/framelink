@@ -1,6 +1,8 @@
 # Primary zero-added-delay results — 2026-11-07
 
-> **Status (2026-11-17).** The Windows rows below predate the final revision; Windows is now qualified on `060c54e4` ([duration results](windows-final-duration-060c54e4/README.md)). The Linux and Android acceptance described here is still open and deferred. Current status: [STATUS.md](../STATUS.md).
+> **Status (2026-12-01).** Superseded as acceptance evidence: the final 1800 s cells are [M6.2e](m62e-679fd97376/README.md) (Linux, Android) and [decision 14](windows-requal-d14/README.md) (Windows), all at `679fd97376`, and M6 is closed ([acceptance review](EVIDENCE_REVIEW_20261201.md)). The measurements below stand as a record of 2026-11-07.
+>
+> **Status (2026-11-17, history).** The Windows rows below predate the final revision; Windows is now qualified on `060c54e4` ([duration results](windows-final-duration-060c54e4/README.md)). The Linux and Android acceptance described here is still open and deferred. Current status: [STATUS.md](../STATUS.md).
 
 ## Status: measurements complete for 14 supported cells; acceptance remains open
 
