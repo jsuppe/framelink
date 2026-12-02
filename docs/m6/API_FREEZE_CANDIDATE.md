@@ -58,6 +58,14 @@ Jon chose to tag **`m6-windows-api-freeze-2`** at `679fd97376621998178cbdd977c14
 
 All changes are additive: no exported name was removed or renamed, and no existing signature, struct layout, enum value, property or default changed. Behaviour changes callers can see, each recorded with its decision: a stalled coordinated consumer now gets counted, marked drops instead of the fatal "frame replaced before it was read" (16); a removed device returns `FL_DEVICE_LOST` (13); a peer's failure reaches the other side with one stable message and a reason code (8–10). Requalification at this revision: suite 200/200; every case passed except the native 4K30 burst limit and three single 1080p60 timing events, both judged by Jon (below and in [PLATFORM_LIMITS.md](PLATFORM_LIMITS.md)).
 
+## Changes after the second freeze (1.0)
+
+- **Decision 3 (Jon, 2026-12-02): `flFrameConfirmed`, +1 function** (`framelink.dll` 89 → 90, `libframelink.so` 84 → 85; Android has the same function). The change is additive.
+
+  On Windows, `flAcquireFrame` now refuses, with `FL_DISCONNECTED`, the frames of a producer whose device has gone away (ready fence `UINT64_MAX`), instead of delivering them as ready. This is a behaviour change on Windows only; no signature changed.
+
+  `FL_VERSION` and the wire protocol are unchanged. Evidence: [decision 3](../m7/decision3/README.md).
+
 ## Deferred decisions (Jon, 2026-11-17: deferred until a convenience entry point is proposed)
 - **D2:** the default for new convenience callers (strict bounded failure versus explicitly specified realtime/latest behaviour).
 - **D3:** whether a new convenience entrypoint may choose a compatibility copy profile.

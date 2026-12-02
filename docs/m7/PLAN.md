@@ -31,9 +31,11 @@ Started 2026-12-01 by Jon. Branch: `feature/m7-release` (draft PR #49), from `ma
   - The tag `v1.0.0` and the GitHub release: notes, the capability matrix and links to the evidence (source only).
   - Known limits published.
 
-## Open: decision 3 (found 2026-12-01)
+## Decision 3 (found 2026-12-01, fixed 2026-12-02)
 
-During the M7.1 Windows check, the intermittent `read_lease_d3d11_producer_death` failure recurred ([record](windows-check/README.md)). Its decision 3 diagnostic was never carried out, and the M6 acceptance review missed it. Decisions 4 (the `gst_native_producer_win` time limit) and 7 (the measured sink note) were not carried out either ([correction](../m6/EVIDENCE_REVIEW_20261201.md#correction-2026-12-01-decision-3-was-not-carried-out)). These go to Jon.
+During the M7.1 Windows check, the intermittent `read_lease_d3d11_producer_death` failure recurred ([record](windows-check/README.md)). Its decision 3 diagnostic was never carried out, and the M6 acceptance review missed it. Decisions 4 (the `gst_native_producer_win` time limit) and 7 (the measured sink note) were not carried out either ([correction](../m6/EVIDENCE_REVIEW_20261201.md#correction-2026-12-01-decision-3-was-not-carried-out)).
+
+Jon paused M7 for it, and chose to fix it, to cover `FL_GPU_SYNC`, and to add `flFrameConfirmed`. The diagnosis, the fix and its checks are in [decision3/](decision3/README.md). At `31f38fbd`: Windows 0 failures of either death test in 300 suite-order sets; Linux 207/207; Android 153/155 (2 platform skips). Decisions 4 and 7 go into 7.2 (Jon, 2026-12-01).
 
 ## Rules carried over
 

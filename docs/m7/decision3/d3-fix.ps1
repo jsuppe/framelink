@@ -25,11 +25,11 @@ for ($i = 1; $i -le $sets; $i++) {
   $log = "$out\sets\set-$i.log"
   vc "ctest --test-dir build -I 1,24 -V > `"$log`" 2>&1" | Out-Null
   $txt = Get-Content $log -Raw
-  foreach ($k in @('acquire refused it','the frame''s pixels were complete','all-pixel verification passed')) { if ($txt -match [regex]::Escape($k)) { $count[$k] = 1 + [int]$count[$k] } }
+  foreach ($k in @('acquire refused it','the frame''s pixels were complete','flFrameConfirmed refused it','device owner: re-create','all-pixel verification passed')) { if ($txt -match [regex]::Escape($k)) { $count[$k] = 1 + [int]$count[$k] } }
   $failed = Select-String -Path $log -Pattern '\*\*\*Failed|\*\*\*Timeout|\*\*\*Exception' | ForEach-Object { $_.Line.Trim() }
   if ($failed) {
     Write-Host "set $i : $($failed -join ' | ')"
-    Select-String -Path $log -Pattern 'decision 3|line \d+:' | ForEach-Object { Write-Host "  $($_.Line.Trim())" }
+    Select-String -Path $log -Pattern 'decision 3|device owner:|line \d+:' | ForEach-Object { Write-Host "  $($_.Line.Trim())" }
   } else { Remove-Item $log }
 }
 Write-Host "sets run: $sets"

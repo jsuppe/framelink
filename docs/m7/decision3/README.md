@@ -80,3 +80,24 @@ The producer was alive at acquire, so the frame was handed out as `FL_GPU_SYNC` 
 **Cost of the fix.** Most of the refused frames would have been correct: before the fix, the test passed 3000 of 3000 times in isolation, with these frames delivered. When the fence reads `UINT64_MAX`, a finished frame cannot be told from an unfinished one, so both are refused. Jon accepted this cost.
 
 **`device_owner_win` (set 182), unrelated to this change:** at `line 30`, re-creating a channel with the name of one just closed, while a pool snapshot of it is still held, returned something other than the expected `FL_BUSY`. It failed once in 300 sets and passed in the full suite. No earlier failure of this test is on record. It stands and is not attributed.
+
+## Fix check: `31f38fbd` (`flFrameConfirmed`, 2026-12-02)
+
+Jon chose "contract + helper" for `FL_GPU_SYNC`. `flFrameConfirmed(channel, frame)` tells a consumer whether the frame it holds was really written. An `FL_GPU_SYNC` consumer calls it once its own reads of the frame have completed and discards the frame unless it returns `FL_OK`. On Windows it returns `FL_DISCONNECTED` when the ready fence reads `UINT64_MAX`. Vulkan has the wrapper `flVkFrameConfirmed`. `read_lease_d3d11_producer_death_gpu_sync` now calls it and never accepts wrong pixels. `device_owner_win` prints the actual result if it fails again (Jon chose to diagnose it like decision 3).
+
+Linux and Android implement it from the frame's sync fd. They were checked in their suites: Linux **207/207** (1 skip: `read_lease_egl_delayed_completion`); Android **153/155** (2 platform skips).
+
+Driver: [`d3-fix.ps1`](d3-fix.ps1); output: [`fix-31f38fbd/run.log`](fix-31f38fbd/run.log).
+
+| Check | Result |
+|---|---|
+| Build, exports | exit 0; 90/50/2 match `windows.txt` (adds `flFrameConfirmed`) |
+| 300 sets of tests 1–24 in suite order, all run | **0 failures of any test.** `read_lease_d3d11_producer_death` 0, `read_lease_d3d11_producer_death_gpu_sync` 0, `device_owner_win` 0 (so it gave no diagnostic) |
+| Outcomes, counted per set | `flFrameConfirmed` refused the `FL_GPU_SYNC` frame in **36** sets; that frame was complete in 1 set. A frame was refused at acquire in 298 sets (the message is the same in both death tests) |
+| Death tests, ×3 | **12/12** |
+| Native 1080p60 fault cells, declared set ×5 | BGRA **75/75**, NV12 **75/75** |
+| Full suite | **201/202: `m4_source_drift` failed** ([log](fix-31f38fbd/suite-m4_source_drift.log)); `vulkan_nv12-slots` skipped (Linux only) |
+
+**`m4_source_drift` failure.** The consumer reported `audio playout budget exhausted` with 3 late audio blocks and 391 ms arrival drift. The producer then failed to send to the closed consumer. The test does not touch the read-lease or fence paths that changed here. It failed once before in a full Windows suite (M6, [android-native-relay](../../m6/android-native-relay/README.md)) and passed in the 9c8c856e full suite. It stands and is not attributed. It was not repeated.
+
+**Before and after `flFrameConfirmed`.** At `9c8c856e`, the `FL_GPU_SYNC` consumer received 2 unwritten frames in 300 sets. At `31f38fbd`, 0 in 300, with 36 caught by `flFrameConfirmed`. The `FL_GPU_SYNC` frame was complete in 1 set, against 53 before: when the fence reads `UINT64_MAX`, a finished frame cannot be told from an unfinished one, so `flFrameConfirmed` refuses both. This is the same cost Jon accepted for the acquire-time fix.

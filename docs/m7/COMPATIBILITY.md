@@ -34,7 +34,7 @@ A breaking change needs a new `FL_VERSION` and a documented migration.
 
 **Pairing:** the GStreamer plugin (`gstframelink`) and the session library (`framelink_gst_session`) must come from the same build. They ship together.
 
-Export lists are checked in CI against `tools/exports/{windows,linux}.txt`. Windows exports are `framelink.dll` 89, `framelink_gst_session.dll` 50 and `gstframelink.dll` 2. Linux exports are `libframelink.so` 84, `libframelink_gst_session.so` 48 and `libgstframelink.so` 2.
+Export lists are checked in CI against `tools/exports/{windows,linux}.txt`. Windows exports are `framelink.dll` 90, `framelink_gst_session.dll` 50 and `gstframelink.dll` 2. Linux exports are `libframelink.so` 85, `libframelink_gst_session.so` 48 and `libgstframelink.so` 2. The one export added since `679fd97376` is `flFrameConfirmed` (decision 3, below).
 
 ## Migrating from pre-release revisions
 
@@ -44,6 +44,8 @@ Behaviour changes that callers can see:
 
 | Change | Since | What to do |
 |---|---|---|
+| **A producer that dies mid-frame (decision 3, 1.0).** On Windows, `flAcquireFrame` no longer delivers frames whose ready fence reads `UINT64_MAX` (the producer's device is gone). It returns `FL_DISCONNECTED` instead. Before this change, a frame the producer never wrote could be delivered as valid. | 1.0 | Nothing for consumers without `FL_GPU_SYNC`. Frames that were in flight when the producer died are dropped, as for any peer death. |
+| **New `flFrameConfirmed(channel, frame)`** (additive). `FL_GPU_SYNC` consumers receive a frame before it is ready and wait on their own queue. A producer that dies mid-frame releases that wait without its writes. | 1.0 | `FL_GPU_SYNC` consumers call it once their reads of the frame have completed, and discard the frame unless it returns `FL_OK`. Vulkan: `flVkFrameConfirmed`. |
 | `FL_DEVICE_LOST` (12) is returned when the GPU device is reset or removed (Windows and Linux). On Android, resets are not visible to fences; detect them with your GL/Vulkan context's robustness query. | decision 13 | Treat it as "recreate your GPU objects and reconnect". It is distinct from `FL_DISCONNECTED`, which means the peer went away. |
 | Coordinated GStreamer sources enable producer credit. A stalled consumer now gets counted, marked drops instead of the fatal "frame replaced before it was read". | decision 16 | Count drops from the consumer's discontinuity marks if you need them. No change is needed otherwise. |
 | A peer's failure reaches the other side with one stable error message and a reason code (`fl_gst_session_peer_failure`). Every FrameLink flow error posts its own GStreamer error. | decisions 8–10 | Match on the stable messages ("FrameLink producer failed: …", "FrameLink peer closed or failed") instead of GStreamer's generic flow error. |
