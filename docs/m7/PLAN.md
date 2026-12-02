@@ -18,7 +18,11 @@ Started 2026-12-01 by Jon. Branch: `feature/m7-release` (draft PR #49), from `ma
   - Compatibility and migration notes: from pre-1.0 revisions and from the first freeze `060c54e4` to `679fd97376`.
   - A requirements-to-tests matrix: each advertised capability, the tests and evidence that qualify it, and the platform scope.
   - The release capability scope: the capability matrix that the release notes carry, taken from the [acceptance review](../m6/EVIDENCE_REVIEW_20261201.md) and [PLATFORM_LIMITS.md](../m6/PLATFORM_LIMITS.md).
-- [ ] **7.2 Integration package.**
+- [ ] **7.2 Integration package.** In progress. Done so far:
+  - Decision 4 (`gst_native_producer_win` limit 60 s, a progress line per sub-case) and decision 7 (which sinks hold the last frame, [measured](sink-hold/README.md)).
+  - `framelink_gst_av --profile primary` (Jon, 2026-12-02: extend the example), test `gst_av_example_primary` ([results](examples/)).
+  - [Integration guide](../GUIDE.md): choosing a path, the example per platform, deployment, sizing, diagnostics, troubleshooting.
+  - Sample guide audit (`samples/README.md`, `samples/GST_AV_EXAMPLE.md`).
   - Producer and consumer examples on Windows, Linux and Android in the zero-added-delay primary profile, including the native decoder and relay paths.
   - Invocation guides, deployment instructions, and diagnostics and troubleshooting.
   - An audit of the existing `samples/` guides against 1.0 behaviour.

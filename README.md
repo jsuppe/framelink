@@ -167,6 +167,7 @@ missing fence wait fails — not merely "no pixels arrived".
 Install with `cmake --install build --prefix <dir>` and use it with
 `find_package(framelink)` or pkg-config; see [docs/INSTALL.md](docs/INSTALL.md).
 What 1.0 supports per platform: [docs/CAPABILITY_MATRIX.md](docs/CAPABILITY_MATRIX.md).
+Choosing a path, running the example, deployment and troubleshooting: [docs/GUIDE.md](docs/GUIDE.md).
 
 Set `FRAMELINK_DEBUG=1` for connection diagnostics. Errors always print.
 
