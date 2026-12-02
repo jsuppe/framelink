@@ -2,7 +2,7 @@
 
 ## Status — 2026-12-01
 
-**M6 is closed on Windows, Linux and Android** (Jon's decisions on the [acceptance review](EVIDENCE_REVIEW_20261201.md), 2026-12-01). The API is frozen at `679fd97376` (`m6-windows-api-freeze-2`). Current status: [STATUS.md](../STATUS.md).
+**M6 is closed on Windows, Linux and Android** (Jon's decisions on the [acceptance review](EVIDENCE_REVIEW_20261201.md), 2026-12-01). The API is frozen at `679fd97376` (`m6-windows-api-freeze-2`). Current status: [STATUS.md](../STATUS.md). These limits ship in FrameLink 1.0.0 (released 2026-12-02) and are listed in its [release notes](../m7/RELEASE_NOTES.md#known-limits).
 
 **2026-11-17 (history):** M6 is **ready for the approved Windows scope** and the Windows API is **frozen at `060c54e4`** (tag `m6-windows-api-freeze`), both recorded by Jon on 2026-11-17. Native BGRA and NV12 1080p60 are supported under a recorded host-scheduling assumption, without a clean 1800 s pass on the final revision. Decoded relay 4K30 stays excluded. M6 for Linux and Android is open and deferred, and M7 is held. Current status and revisions: [STATUS.md](../STATUS.md). The 2026-11-12 Windows scope approval and the closure checklist are in [M6 Windows readiness](M6_WINDOWS_READINESS.md).
 

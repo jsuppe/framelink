@@ -240,7 +240,7 @@ Receive-depth gate evidence: [review and platform tests](receive-depth/README.md
 
 ## Current next action — 2026-12-01
 
-None in M6: it is closed on all three platforms ([acceptance review](EVIDENCE_REVIEW_20261201.md)). M7 starts when Jon decides. The 2026-11-18 entry follows as history.
+None in M6: it is closed on all three platforms ([acceptance review](EVIDENCE_REVIEW_20261201.md)). M7 is done: FrameLink 1.0.0 was released on 2026-12-02 ([M7 record](../m7/PLAN.md)). The 2026-11-18 entry follows as history.
 
 ### 2026-11-18 (history)
 

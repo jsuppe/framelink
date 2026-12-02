@@ -1,8 +1,8 @@
 # FrameLink + renderer remaining roadmap
 
-## Status — 2026-12-01
+## Status — 2026-12-02
 
-**M1–M6 are done.** M6 closed on Windows, Linux and Android on 2026-12-01, by Jon's decisions on the [acceptance review](m6/EVIDENCE_REVIEW_20261201.md). Limits are recorded in [PLATFORM_LIMITS.md](m6/PLATFORM_LIMITS.md), and the API is frozen at `679fd97376` (`m6-windows-api-freeze-2`). The Linux/Android M6 work is on open PRs #47 and #48. **M7 is held until Jon starts it.** Current status and revisions: [STATUS.md](STATUS.md).
+**M1–M7 are done. FrameLink 1.0.0 was released on 2026-12-02** (tag `v1.0.0`; [release notes](m7/RELEASE_NOTES.md)). M6 closed on Windows, Linux and Android on 2026-12-01, by Jon's decisions on the [acceptance review](m6/EVIDENCE_REVIEW_20261201.md). M7 delivered the release ([plan and record](m7/PLAN.md)). No milestone is planned after 1.0. Current status and revisions: [STATUS.md](STATUS.md).
 
 **2026-11-17 (history):** M6 is **ready for the approved Windows scope** and the Windows API is **frozen at `060c54e4`** (tag `m6-windows-api-freeze`), both recorded by Jon on 2026-11-17. Native BGRA and NV12 1080p60 are supported under a recorded host-scheduling assumption, without a clean 1800 s pass on the final revision. Decoded relay 4K30 stays excluded. M6 for Linux and Android is open and deferred, and M7 is held. Current status and revisions: [STATUS.md](STATUS.md). The 2026-11-12 Windows scope approval and the closure checklist are in [M6 Windows readiness](m6/M6_WINDOWS_READINESS.md).
 
@@ -13,7 +13,7 @@ Updated 2026-11-04. Scope: local cross-platform video/audio sessions and rendere
 integration. Historical cloud calling, unrelated receiver features and HDR are
 not part of this release. M1–M5 are merged within their documented qualification
 scope. M5a is complete within documented paths (PR #7, `3e1d51f`).
-M5b is complete within documented scope (PR #8, `9f86c35`). M6 is closed on all three platforms (Windows PR #10 merged; Linux/Android on PRs #47 and #48, 2026-12-01); M7 is held ([status](STATUS.md)). Planned work is not implemented merely by being listed.
+M5b is complete within documented scope (PR #8, `9f86c35`). M6 is closed on all three platforms (Windows PR #10; Linux/Android PRs #47 and #48, merged 2026-12-01). M7 is done: 1.0.0 released 2026-12-02 (PR #49) ([status](STATUS.md)). Planned work is not implemented merely by being listed.
 
 For individually checkable tasks and current merge gates, see
 [the executable roadmap checklist](ROADMAP_TASKS.md).
@@ -245,7 +245,7 @@ Tasks:
 Gate: no unexplained corruption/hangs/unbounded growth; documented performance envelope and limitations.
 
 ## M7 — Release and handoff
-**Status (2026-12-01):** held until Jon starts it. The API freeze (`679fd97376`) and the Linux/Android API check cover part of the first task; nothing else has started. Form (decision 17): all three platforms; a source release with tag, notes, capability matrix and evidence, with no prebuilt binaries; FrameLink alone, with vkrender a separate consumer.
+**Status (2026-12-02):** **done.** FrameLink 1.0.0 was released: PR #49 merged as `edd46154`, tag `v1.0.0`, GitHub release, source only. The tasks below were carried out as recorded in [m7/PLAN.md](m7/PLAN.md); the gate was met by the clean-install runs ([M7.3](m7/clean-install/README.md)). Form (decision 17): all three platforms; a source release with tag, notes, capability matrix and evidence, with no prebuilt binaries; FrameLink alone, with vkrender a separate consumer.
 
 Deliverables: versioned source release (no prebuilt binaries, decision 17), API documentation, runnable examples
 and completed requirements/validation matrix.
@@ -258,7 +258,7 @@ Gate: a clean machine can reproduce the documented A/V workflow; all release-sco
 or explicitly capability-gated, with unqualified hardware behavior never labeled passed.
 
 ## Execution dependencies
-M1 -> M2 -> M3 -> M4 -> M5 -> M5a -> M5b -> M6 -> M7. M6 is complete on all three platforms (2026-12-01); M7 starts when Jon decides.
+M1 -> M2 -> M3 -> M4 -> M5 -> M5a -> M5b -> M6 -> M7. M6 is complete on all three platforms (2026-12-01); M7 is complete (1.0.0, 2026-12-02).
 Jon's 2026-10-31 override requires **one task at a time**: no concurrent
 implementation/review/validation workstreams. Finish and validate the current
 task, then immediately take the next ready task in the current milestone. Proposed soak lengths are release

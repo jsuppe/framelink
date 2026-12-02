@@ -1,6 +1,8 @@
 # FrameLink + vkrender — executable roadmap checklist
 
-## Status — 2026-12-01
+## Status — 2026-12-02
+
+**M7 is done: FrameLink 1.0.0 was released on 2026-12-02** (tag `v1.0.0`; [release notes](m7/RELEASE_NOTES.md), [M7 record](m7/PLAN.md)).
 
 **M6 is closed on all three platforms** (Jon's decisions on the [acceptance review](m6/EVIDENCE_REVIEW_20261201.md), 2026-12-01). Each M6 item ends on each platform as a pass, a recorded limit ([PLATFORM_LIMITS.md](m6/PLATFORM_LIMITS.md)), supported by Jon's decision, or kept from an earlier revision by a scope decision. D2 (the overload default) stays deferred. The final product code is `679fd97376`, tagged `m6-windows-api-freeze-2`. The Linux/Android work is on PRs #47 and #48 (open, green; merging is Jon's call). **M7 is held until Jon starts it.** Current status: [STATUS.md](STATUS.md).
 
@@ -16,8 +18,7 @@ Updated 2026-11-04. This is the checkable execution view of
 remain authoritative. Checked means implemented, reviewed and validated within
 the stated scope—not universal hardware support or physical-output qualification.
 
-Remaining work: merging the M6 PRs (#47, #48), then M7 when Jon starts it
-(see [STATUS.md](STATUS.md)). One task at a time; no concurrent
+Remaining work: none planned after 1.0 (see [STATUS.md](STATUS.md)). One task at a time; no concurrent
 implementation/review/validation streams. Automated status reporting remains cancelled.
 
 ## Completed milestones
@@ -471,22 +472,23 @@ included); a source release (tag, notes, capability matrix, evidence; no prebuil
 binaries), so M7.3 is a clean build and run from source; FrameLink alone, with
 vkrender a separate consumer.
 
-**State (2026-12-01): held until Jon starts it.** M6 is closed on all platforms; the API is
-frozen at `679fd97376`. Deliverable: reproducible versioned release, not merely source
-branches or a demo that depends on the developer's machine.
+**State (2026-12-02): done.** FrameLink 1.0.0 was released (PR #49 merged as `edd46154`,
+tag `v1.0.0`, GitHub release, source only). The full record, with Jon's decisions, is
+[m7/PLAN.md](m7/PLAN.md).
 
-- [ ] **M7.1 API/version review:** compatibility and migration notes, final
-  requirements-to-tests matrix and explicit release capability scope.
-  API frozen at `679fd97376` (`m6-windows-api-freeze-2`, decision 14; first freeze `060c54e4`)
-  with its compatibility promise ([API freeze](m6/API_FREEZE_CANDIDATE.md)). The Linux/Android
-  API check found no breaking change (2026-11-19, [record](m6/api-check-linux-android-20261119/README.md)).
-  A requirements-to-tests matrix and the migration notes are not done.
-- [ ] **M7.2 Integration package:** producer/consumer and Windows GStreamer
-  examples, invocation guides, deployment instructions and diagnostic troubleshooting.
-- [ ] **M7.3 Clean-install validation:** dependencies, platform artifacts and
-  runnable A/V workflow on clean supported machines.
-- [ ] **M7.4 Final release gate:** CI on final revisions, review/merge, tag,
-  artifacts, evidence and known-limit publication.
+- [x] **M7.1 API/version review:** version 1.0.0 (`FL_VERSION` 6), full install with a
+  CMake package and pkg-config files, [compatibility and migration notes](m7/COMPATIBILITY.md),
+  [requirements-to-tests matrix](m7/REQUIREMENTS_TESTS.md) and the
+  [capability matrix](CAPABILITY_MATRIX.md). Decision 3 was fixed during M7, adding
+  `flFrameConfirmed` ([record](m7/decision3/README.md)).
+- [x] **M7.2 Integration package:** `framelink_gst_av --profile primary` with its test on all
+  three platforms, the [integration guide](GUIDE.md), decisions 4 and 7, and an audit of the
+  sample guides.
+- [x] **M7.3 Clean-install validation:** a clean checkout on all three platforms, following
+  INSTALL.md; five docs gaps were fixed ([record](m7/clean-install/README.md)).
+- [x] **M7.4 Final release gate:** CI on the final revisions, PR #49 merged, tag `v1.0.0`,
+  [GitHub release](https://github.com/jsuppe/framelink/releases/tag/v1.0.0) with the notes,
+  the evidence and the known limits.
 
 ## Explicit limits — not silently checked off
 
