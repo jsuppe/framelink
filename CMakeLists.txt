@@ -14,6 +14,11 @@ if(WIN32)
         src/fl_ipc_win32.cpp)
     target_link_libraries(framelink PRIVATE d3d11 dxgi)
     target_compile_definitions(framelink PRIVATE _CRT_SECURE_NO_WARNINGS)
+    # Set here, before the shared headers are appended below (it used to be set
+    # after them and dropped framelink_shared_cpu_channel.h and
+    # framelink_shared_cpu_win.h from the Windows install).
+    set_target_properties(framelink PROPERTIES
+        PUBLIC_HEADER "include/framelink.h;include/framelink_d3d11.h;include/framelink_slots.h;include/framelink_trace.hpp;include/framelink_sync_fd.h")
 elseif(UNIX AND NOT ANDROID)
     find_package(PkgConfig REQUIRED)
     # GBM allocates the ring and exports dma-buf fds; libdrm supplies the
@@ -57,10 +62,6 @@ target_include_directories(framelink
             $<INSTALL_INTERFACE:include>
     PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 set_target_properties(framelink PROPERTIES VERSION ${PROJECT_VERSION} SOVERSION ${PROJECT_VERSION_MAJOR})
-if(WIN32)
-    set_target_properties(framelink PROPERTIES
-        PUBLIC_HEADER "include/framelink.h;include/framelink_d3d11.h;include/framelink_slots.h;include/framelink_trace.hpp;include/framelink_sync_fd.h")
-endif()
 
 set_property(TARGET framelink APPEND PROPERTY PUBLIC_HEADER include/framelink_session.h include/framelink_memory.h include/framelink_shared_cpu.h)
 # Header-only Vulkan interop: inline wrappers over the platform headers. The

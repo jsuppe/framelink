@@ -6,6 +6,14 @@
 #include "framelink_session.h"
 #include "framelink_shared_cpu.h"
 #include "framelink_slots.h"
+#include "framelink_shared_cpu_channel.h"
+#if defined(_WIN32)
+#include "framelink_d3d11.h"
+#include "framelink_shared_cpu_win.h"
+#elif defined(__linux__) && !defined(__ANDROID__)
+#include "framelink_dmabuf.h"
+#include "framelink_sync_fd.h"
+#endif
 
 int main(void) {
     const char* s = flResultString(FL_DEVICE_LOST);
