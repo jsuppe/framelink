@@ -1,0 +1,38 @@
+{
+ "cell": "gpu-bgra-1080p60",
+ "pass": false,
+ "budget_ms": 17.0,
+ "checks": {
+  "complete": true,
+  "video_counts": true,
+  "pcm_counts": true,
+  "video_arrival_misses_0": true,
+  "audio_arrival_misses_0": true,
+  "consumer_mem_slope_le_64": false,
+  "consumer_handle_slope_le_1": true,
+  "consumer_thread_slope_le_0.5": true,
+  "producer_mem_slope_le_64": false,
+  "producer_handle_slope_le_1": true,
+  "producer_thread_slope_le_0.5": true,
+  "exact_av_offset": true
+ },
+ "timing_error": null,
+ "reported": {
+  "video_arrival_ms": {
+   "p50": 7.830578,
+   "p95": 10.050995,
+   "p99": 10.592072,
+   "max": 14.22691
+  },
+  "audio_arrival_ms": {
+   "p50": 0.387644,
+   "p95": 0.559616,
+   "p99": 0.581926,
+   "max": 1.7771
+  },
+  "consumer_cpu_pct": "39.86",
+  "producer_cpu_pct": "4.70",
+  "consumer_mem_slope": "227.16",
+  "producer_mem_slope": "65.66"
+ }
+}

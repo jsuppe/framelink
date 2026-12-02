@@ -10,6 +10,7 @@
 #include <psapi.h>
 #define CHECK(x) do{if(!(x)){fprintf(stderr,"line %d: %s\n",__LINE__,#x);std::exit(1);}}while(0)
 #include "gst_memory_policy_fixture.h"
+#include "fl_test_loopback.h"
 static void run(bool nv12){
  auto name="native-producer-"+std::to_string(g_get_monotonic_time());flChannel*c=nullptr,*p=nullptr;
  CHECK(flCreateChannelEx(name.c_str(),64,32,nv12?FL_FORMAT_NV12:FL_FORMAT_RGBA8,2,FL_MAP_CPU|FL_REQUIRE_FRAME_METADATA,&c)==FL_OK);

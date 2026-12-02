@@ -1,0 +1,82 @@
+{
+ "capture": "nv12-1080p60-trace",
+ "rows": {
+  "source": 300,
+  "relay": 300,
+  "receiver": 300,
+  "pace": 0
+ },
+ "last_identity": {
+  "source": 299,
+  "relay": 299,
+  "receiver": 299
+ },
+ "pace_config": null,
+ "stages": {
+  "source.late_wake": {
+   "frames": 300,
+   "p50_ms": 0.0,
+   "p99_ms": 0.001,
+   "max_ms": 0.001,
+   "max_frame": 249
+  },
+  "source.acquire": {
+   "frames": 300,
+   "p50_ms": 0.002,
+   "p99_ms": 0.003,
+   "max_ms": 0.007,
+   "max_frame": 205
+  },
+  "source.upload": {
+   "frames": 300,
+   "p50_ms": 0.119,
+   "p99_ms": 0.226,
+   "max_ms": 0.231,
+   "max_frame": 253
+  },
+  "source.submit": {
+   "frames": 300,
+   "p50_ms": 0.059,
+   "p99_ms": 0.086,
+   "max_ms": 0.095,
+   "max_frame": 55
+  },
+  "source_to_relay": {
+   "frames": 300,
+   "p50_ms": 1.389,
+   "p99_ms": 2.351,
+   "max_ms": 2.675,
+   "max_frame": 253
+  },
+  "relay.forward": {
+   "frames": 300,
+   "p50_ms": 0.033,
+   "p99_ms": 0.057,
+   "max_ms": 0.069,
+   "max_frame": 267
+  },
+  "relay_to_receiver_pickup": {
+   "frames": 300,
+   "p50_ms": 1.96,
+   "p99_ms": 1.987,
+   "max_ms": 1.989,
+   "max_frame": 12
+  },
+  "receiver.complete": {
+   "frames": 300,
+   "p50_ms": 2.02,
+   "p99_ms": 4.021,
+   "max_ms": 4.028,
+   "max_frame": 225
+  },
+  "scheduled_to_receiver": {
+   "frames": 300,
+   "p50_ms": 3.212,
+   "p99_ms": 4.554,
+   "max_ms": 4.995,
+   "max_frame": 253
+  }
+ },
+ "outliers": [],
+ "outlier_frames": {}
+}

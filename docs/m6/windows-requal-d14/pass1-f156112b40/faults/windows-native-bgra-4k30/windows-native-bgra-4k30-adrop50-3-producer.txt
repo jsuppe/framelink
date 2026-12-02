@@ -1,0 +1,33 @@
+audio.push_burst.max=0
+audio.push_interval.ms=n=400 p50=10.00 p95=11.00 p99=11.01 max=60.00 min=8.99
+audio.push_lateness.ms=n=400 p50=0.97 p95=1.96 p99=1.98 max=1.98 min=0.01
+cpu.percent=11.91
+ended_monotonic_us=964419510908
+fault.dropped_blocks=5
+fault.dropped_samples=2400
+fault.elapsed_us=0
+fault.executed=1
+fault.gap_ns=-1
+fault.start_monotonic_us=964419460823
+handles=1673..1673 min=1673 max=1673
+handles.slope.per_min=0.00
+injection.elapsed_us=0
+injection.executed=0
+injection.frame=0
+injection.requested_ms=0
+injection.stage=none
+injection.start_monotonic_us=0
+mem.kb=233196..233200 min=233196 max=233200
+mem.kind=private
+mem.slope.kb_per_min=114.28
+pushed.frames=181
+pushed.samples=290400
+result=error: PCM sample duration/continuity mismatch
+result.debug=%USERPROFILE%\dev\apichk\d14\src\gst\gstframelinkaudio.cpp(29): reject (): /GstPipeline:pipeline0/GstFrameLinkAvSink:s/GstFrameLinkAudioSink:audio: FrameLink audio rejected before serialization
+result.source=/GstPipeline:pipeline0/GstFrameLinkAvSink:s/GstFrameLinkAudioSink:audio
+series.t_cpums_memkb_handles_threads=0.0:109:6632:232:12;1.1:1359:232540:2666:40;2.1:1891:233196:1673:40;3.2:2031:233196:1673:40;4.2:2203:233196:1673:40;5.3:2266:233200:1673:40;6.3:2391:233200:1673:40;6.4:2453:102604:1525:17;
+threads=40..40 min=40 max=40
+threads.slope.per_min=0.00
+video.push_burst.max=0
+video.push_interval.ms=n=121 p50=33.01 p95=34.01 p99=34.30 max=34.50 min=32.00
+video.push_lateness.ms=n=121 p50=0.81 p95=1.35 p99=1.82 max=1.90 min=0.01

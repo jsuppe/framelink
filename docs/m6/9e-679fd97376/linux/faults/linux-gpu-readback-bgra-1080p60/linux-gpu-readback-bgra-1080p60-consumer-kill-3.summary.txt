@@ -1,0 +1,56 @@
+arrival.budget_ms=17
+complete=yes
+config=BGRA 1920x1080@60 bin gpu-readback 12s
+consumer.pid=2079293
+exit=0/137
+expected.frames=720
+expected.samples=576000
+fault=consumer-kill
+fault.app_slot_drops=368
+fault.at_s=6
+fault.bound_ms=2000
+fault.detection_ms=9.9
+fault.pass=yes
+fault.survivor_error_stable=yes
+fault.survivor_result=error: FrameLink peer closed or failed
+harness.malloc=producer-side mmap_threshold=8388608
+label=linux-gpu-readback-bgra-1080p60-consumer-kill-3
+output.async=false
+output.queue_buffers=1
+output.sync=false
+playback.latency_ms=0
+producer.audio.push_burst.max=0
+producer.audio.push_interval.ms=n=999 p50=10.00 p95=10.05 p99=10.08 max=10.12 min=9.87
+producer.audio.push_lateness.ms=n=999 p50=0.13 p95=0.15 p99=0.17 max=0.19 min=0.05
+producer.cpu.percent=3.13
+producer.ended_monotonic_us=916610764329
+producer.handles=16..16 min=16 max=16
+producer.handles.slope.per_min=0.00
+producer.injection.elapsed_us=0
+producer.injection.executed=0
+producer.injection.frame=0
+producer.injection.requested_ms=0
+producer.injection.stage=none
+producer.injection.start_monotonic_us=0
+producer.mem.kb=16940..16948 min=16940 max=16948
+producer.mem.kind=rss
+producer.mem.slope.kb_per_min=0.00
+producer.native.acquire_wait.ms=n=720 p50=0.00 p95=0.08 p99=0.09 max=0.10 min=0.00
+producer.native.acquired=352
+producer.native.slot_drop_frames=352 353 354 355 356 357 358 359 360 361 362 363 364 365 366 367 368 369 370 371 372 373 374 375 376 377 378 379 380 381 382 383 
+producer.native.slot_drops=368
+producer.pid=2079301
+producer.pushed.frames=352
+producer.pushed.samples=575520
+producer.result=error: FrameLink peer closed or failed
+producer.result.debug=required session tracks not ready or cancelled; gst/gstframelinkaudio.cpp(35): rejectSession (): /GstPipeline:pipeline0/GstFrameLinkAvSink:s/GstFrameLinkAudioSink:audio: FrameLink audio session ended
+producer.result.source=/GstPipeline:pipeline0/GstFrameLinkAvSink:s/GstFrameLinkAudioSink:audio
+producer.series.t_cpums_memkb_handles_threads=0.0:10:13732:6:2;1.0:63:16940:16:9;2.0:121:16940:16:9;3.0:186:16940:16:9;4.0:236:16940:16:9;5.0:294:16944:16:9;6.0:348:16948:16:8;7.0:362:16948:16:8;8.0:377:16948:16:8;9.0:394:16948:16:8;10.0:409:16948:16:8;11.0:419:16948:16:8;12.0:435:16948:16:8;12.1:439:16912:14:6;
+producer.threads=9..8 min=8 max=9
+producer.threads.slope.per_min=0.00
+producer.video.push_burst.max=0
+producer.video.push_interval.ms=n=232 p50=16.67 p95=16.83 p99=16.89 max=16.91 min=16.18
+producer.video.push_lateness.ms=n=232 p50=0.50 p95=0.70 p99=0.72 max=0.73 min=0.14
+seconds=12
+video.pool=2
+video.queue=1

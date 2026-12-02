@@ -1,0 +1,31 @@
+2026-11-30T22:32:40.160Z start: revision 679fd97376 vkrender f2a8965fd6 phases host,build,suite,rate-native,rate-cpu,faults,growth,devloss,renderer; session hold returned 2147483648
+2026-11-30T22:32:42.218Z defender scheduled scan task: Ready -> Disabled; real-time protection True
+2026-11-30T22:32:52.265Z start display requests: [PROCESS] \Device\HarddiskVolume3\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+2026-11-30T22:32:53.363Z host recorded
+2026-11-30T22:33:00.600Z revision 679fd97376621998178cbdd977c14c8e33517f18
+2026-11-30T22:33:37.220Z build exit 0
+2026-11-30T22:33:40.007Z exports: exports match windows.txt: framelink.dll (89), framelink_gst_session.dll (50), gstframelink.dll (2)
+2026-11-30T22:45:59.387Z suite: 119/200 Test #119: vulkan_nv12-slots .........................***Skipped   0.33 sec
+2026-11-30T22:45:59.389Z suite: 100% tests passed, 0 tests failed out of 200
+2026-11-30T22:45:59.409Z rate-native display requests: [PROCESS] \Device\HarddiskVolume3\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+2026-11-30T22:46:07.251Z rate-native: PASS bgra1080p60 5s off arrival p99/max 6.27/7.17 ms
+2026-11-30T22:46:14.602Z rate-native: PASS bgra1080p60 5s trace arrival p99/max 6.72/6.84 ms
+2026-11-30T23:16:24.514Z rate-native:   worst stage: source.submit 7.178 ms at frame 76956 (limit 3.08 ms)
+2026-11-30T23:16:24.516Z rate-native: FAIL bgra1080p60 1800s off arrival diagnostic misses: video=[] audio=[128259]
+2026-11-30T23:16:31.925Z rate-native: PASS nv12-1080p60 5s off arrival p99/max 5.17/5.35 ms
+2026-11-30T23:16:39.400Z rate-native: PASS nv12-1080p60 5s trace arrival p99/max 5.23/5.26 ms
+2026-11-30T23:46:49.579Z rate-native: PASS nv12-1080p60 1800s off arrival p99/max 5.37/16.48 ms
+2026-11-30T23:46:56.977Z rate-native: PASS bgra4k30 5s off arrival p99/max 11.28/11.45 ms
+2026-11-30T23:47:04.420Z rate-native: PASS bgra4k30 5s trace arrival p99/max 11.33/12.10 ms
+2026-12-01T00:17:11.715Z rate-native: PASS bgra4k30 1800s off arrival p99/max 11.30/19.34 ms
+2026-12-01T00:17:19.014Z rate-native: PASS nv12-4k30 5s off arrival p99/max 9.01/9.11 ms
+2026-12-01T00:17:26.457Z rate-native: PASS nv12-4k30 5s trace arrival p99/max 8.13/8.13 ms
+2026-12-01T00:47:33.687Z rate-native: PASS nv12-4k30 1800s off arrival p99/max 9.05/18.64 ms
+2026-12-01T00:47:33.689Z rate-native: NOT ALL PASS
+2026-12-01T00:47:33.706Z rate-native exit 1
+2026-12-01T00:47:33.717Z rate-native end display requests: [PROCESS] \Device\HarddiskVolume3\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+2026-12-01T00:47:33.740Z rate-cpu display requests: [PROCESS] \Device\HarddiskVolume3\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+2026-12-01T01:17:34.904Z rate-cpu shared-cpu-bgra-1920x1080-60 exit 0 complete=yes consumer.audio.deadline_misses=6/180000 consumer.mem.slope.kb_per_min=2.41 consumer.video.deadline_misses=4/108000
+2026-12-01T01:47:36.639Z rate-cpu shared-cpu-nv12-1920x1080-60 exit 0 complete=yes consumer.audio.deadline_misses=8080/180000 consumer.mem.slope.kb_per_min=-0.12 consumer.video.deadline_misses=5395/108000
+2026-12-01T02:17:38.054Z rate-cpu shared-cpu-bgra-3840x2160-30 exit 0 complete=yes consumer.audio.deadline_misses=935/180000 consumer.mem.slope.kb_per_min=2.09 consumer.video.deadline_misses=374/54000
+2026-12-01T02:19:49.334Z STOPPED by the operator: the host was not free (Fortnite running); Defender scheduled scan task restored: Ready

@@ -1,6 +1,8 @@
 # M6 qualification matrix and numeric budgets
 
-> **Status (2026-11-17).** This M6.1 matrix and its budgets are unchanged. Windows readiness was decided against the [approved Windows scope](M6_WINDOWS_READINESS.md), not by closing this full matrix. Current status: [STATUS.md](../STATUS.md).
+> **Status (2026-12-01).** M6 is closed on all three platforms ([acceptance review](EVIDENCE_REVIEW_20261201.md)). The primary-profile acceptance budget is the M6.2b frame-period gates (Jon, 2026-12-01, [record](decisions-20261126.md#m62b-the-budget-that-accepts-the-primary-profile-2026-12-01)), not this matrix's buffered-playback budgets.
+>
+> **Status (2026-11-17, history).** This M6.1 matrix and its budgets are unchanged. Windows readiness was decided against the [approved Windows scope](M6_WINDOWS_READINESS.md), not by closing this full matrix. Current status: [STATUS.md](../STATUS.md).
 
 M6.1 defines what M6 qualifies, how it is measured, and the numeric limits that
 M6.2–M6.7 must meet. The limits are derived mechanically from measured

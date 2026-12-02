@@ -5,6 +5,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <initializer_list>
+#include "fl_test_loopback.h"
 #ifndef _WIN32
 #include <sys/socket.h>
 #include <unistd.h>
@@ -14,7 +15,7 @@
 #define CHECK(x) do{if(!(x)){fprintf(stderr,"line%d %s\n",__LINE__,#x);exit(1);}}while(0)
 struct Pair {
  GSocketConnection *client=nullptr,*server=nullptr;
- Pair(){auto*l=g_socket_listener_new();auto port=g_socket_listener_add_any_inet_port(l,nullptr,nullptr);CHECK(port);
+ Pair(){auto*l=g_socket_listener_new();auto port=flTestLoopbackPort(l);CHECK(port);
   std::thread accept([&]{server=g_socket_listener_accept(l,nullptr,nullptr,nullptr);});
   auto*c=g_socket_client_new();client=g_socket_client_connect_to_host(c,"127.0.0.1",port,nullptr,nullptr);
   accept.join();g_object_unref(c);g_object_unref(l);CHECK(client&&server);

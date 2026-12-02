@@ -1,0 +1,27 @@
+audio.push_burst.max=0
+audio.push_interval.ms=n=402 p50=10.00 p95=11.00 p99=11.01 max=11.15 min=8.00
+audio.push_lateness.ms=n=402 p50=0.66 p95=1.66 p99=1.95 max=2.11 min=0.11
+cpu.percent=5.97
+ended_monotonic_us=963072866476
+handles=1673..1673 min=1673 max=1673
+handles.slope.per_min=-0.00
+injection.elapsed_us=0
+injection.executed=0
+injection.frame=0
+injection.requested_ms=0
+injection.stage=none
+injection.start_monotonic_us=0
+mem.kb=112676..112676 min=112676 max=112676
+mem.kind=private
+mem.slope.kb_per_min=0.00
+pushed.frames=361
+pushed.samples=288960
+result=error: FrameLink pool exhausted within configured wait budget
+result.debug=%USERPROFILE%\dev\apichk\d14\src\gst\gstframelink.cpp(673): sinkRenderImpl (): /GstPipeline:pipeline0/GstFrameLinkAvSink:s/GstFrameLinkSink:video: buffer-wait-ms=5; frame was not submitted
+result.source=/GstPipeline:pipeline0/GstFrameLinkAvSink:s/GstFrameLinkSink:video
+series.t_cpums_memkb_handles_threads=0.0:109:6584:226:12;1.1:1344:111808:2666:40;2.1:1844:112676:1673:40;3.2:1891:112676:1673:40;4.2:1969:112676:1673:40;5.2:2062:112676:1673:40;6.3:2094:112676:1673:40;6.4:2141:54812:1524:17;
+threads=40..40 min=40 max=40
+threads.slope.per_min=0.00
+video.push_burst.max=0
+video.push_interval.ms=n=241 p50=17.00 p95=18.00 p99=18.01 max=18.50 min=15.00
+video.push_lateness.ms=n=241 p50=0.67 p95=1.76 p99=1.99 max=1.99 min=0.01

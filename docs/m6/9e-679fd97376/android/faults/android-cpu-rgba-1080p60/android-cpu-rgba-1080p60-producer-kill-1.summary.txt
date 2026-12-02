@@ -1,0 +1,75 @@
+arrival.budget_ms=17
+complete=yes
+config=RGBA 1920x1080@60 bin cpu 12s
+consumer.audio.arrival.all.ms=n=569 p50=1.94 p95=2.90 p99=3.30 max=3.53 min=0.68
+consumer.audio.arrival.ms=n=369 p50=1.93 p95=2.90 p99=3.30 max=3.37 min=0.73
+consumer.audio.contiguous=yes
+consumer.audio.deadline_misses=0/569
+consumer.audio.gap_event_ns=0
+consumer.audio.gap_events=0
+consumer.audio.output_queue.admission_residence.ms=n=569 p50=0.34 p95=0.43 p99=0.56 max=0.90 min=0.04
+consumer.audio.output_queue.pending=0
+consumer.audio.output_queue.sampled_max_buffers=0
+consumer.audio.output_queue.unmatched=0
+consumer.audio.pts_jump_ns=0
+consumer.audio.pts_jumps=0
+consumer.audio.render.all.ms=n=569 p50=2.34 p95=3.34 p99=3.68 max=4.07 min=0.77
+consumer.audio.render.ms=n=369 p50=2.31 p95=3.36 p99=3.68 max=4.07 min=0.90
+consumer.audio.render_interval.ms=n=368 p50=9.98 p95=11.26 p99=11.80 max=12.08 min=7.62
+consumer.audio.render_jitter.p1_p99.ms=2.75
+consumer.av_offset.abs.ms=n=4 p50=4.57 p95=4.74 p99=4.74 max=4.74 min=4.36
+consumer.av_offset.ms=n=4 p50=4.57 p95=4.74 p99=4.74 max=4.74 min=4.36
+consumer.cpu.percent=27.00
+consumer.ended_monotonic_us=5862327532757
+consumer.frames=340
+consumer.handles=32..32 min=32 max=32
+consumer.handles.slope.per_min=0.00
+consumer.mem.kb=58768..58768 min=58768 max=58768
+consumer.mem.kind=rss
+consumer.mem.slope.kb_per_min=0.00
+consumer.memory=memory:SystemMemory
+consumer.pid=14824
+consumer.queue.accounting=complete
+consumer.result=error: FrameLink peer closed or failed
+consumer.result.debug=audio peer closed before GDP EOS; gst/gstframelinkaudiosrc.cpp(67): readChunkImpl (): /GstPipeline:pipeline0/GstFrameLinkAvSrc:c/GstFrameLinkAudioSrc:audio/FlAudioReader:flaudioreader1
+consumer.result.source=/GstPipeline:pipeline0/GstFrameLinkAvSrc:c/GstFrameLinkAudioSrc:audio/FlAudioReader:flaudioreader1
+consumer.samples=273120
+consumer.scope=transport-consumer
+consumer.series.t_cpums_memkb_handles_threads=0.0:190:39116:6:2;1.0:477:58768:32:10;2.0:764:58768:32:10;3.0:1041:58768:32:10;4.0:1307:58768:32:10;5.0:1571:58768:32:10;6.0:1852:58768:32:10;6.1:1864:42628:20:6;
+consumer.threads=10..10 min=10 max=10
+consumer.threads.slope.per_min=0.00
+consumer.video.arrival.all.ms=n=340 p50=6.62 p95=8.72 p99=10.64 max=31.81 min=5.46
+consumer.video.arrival.ms=n=220 p50=6.54 p95=8.03 p99=8.94 max=9.70 min=5.46
+consumer.video.callback_refcount_hist=0,0,0,340,0,0,0,0
+consumer.video.deadline_misses=3/340
+consumer.video.discont_after_first=0
+consumer.video.gap_event_ns=0
+consumer.video.gap_events=0
+consumer.video.output_queue.admission_residence.ms=n=340 p50=0.27 p95=0.49 p99=0.67 max=0.91 min=0.07
+consumer.video.output_queue.pending=0
+consumer.video.output_queue.sampled_max_buffers=0
+consumer.video.output_queue.unmatched=0
+consumer.video.render.all.ms=n=340 p50=7.02 p95=9.10 p99=14.12 max=32.08 min=5.77
+consumer.video.render.ms=n=220 p50=6.86 p95=8.22 p99=9.31 max=9.93 min=5.77
+consumer.video.render_interval.ms=n=219 p50=16.81 p95=17.66 p99=18.09 max=19.46 min=14.18
+consumer.video.render_jitter.p1_p99.ms=3.52
+exit=137/0
+expected.frames=720
+expected.samples=576000
+fault=producer-kill
+fault.at_s=6
+fault.bound_ms=2000
+fault.detection_ms=39.8
+fault.pass=yes
+fault.survivor_error_stable=yes
+fault.survivor_result=error: FrameLink peer closed or failed
+harness.malloc=default
+label=android-cpu-rgba-1080p60-producer-kill-1
+output.async=false
+output.queue_buffers=1
+output.sync=false
+playback.latency_ms=0
+producer.pid=14834
+seconds=12
+video.pool=2
+video.queue=1

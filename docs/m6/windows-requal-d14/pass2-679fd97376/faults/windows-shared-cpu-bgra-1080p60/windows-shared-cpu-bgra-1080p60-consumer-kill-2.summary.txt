@@ -1,0 +1,51 @@
+arrival.budget_ms=17
+complete=yes
+config=BGRA 1920x1080@60 bin shared-cpu 12s
+consumer.pid=34504
+exit=0/99
+expected.frames=720
+expected.samples=576000
+fault=consumer-kill
+fault.at_s=6
+fault.bound_ms=2000
+fault.detection_ms=6.1
+fault.pass=yes
+fault.survivor_error_stable=yes
+fault.survivor_result=error: FrameLink peer closed or failed
+harness.malloc=default
+label=windows-shared-cpu-bgra-1080p60-consumer-kill-2
+output.async=false
+output.queue_buffers=1
+output.sync=false
+playback.latency_ms=0
+producer.audio.push_burst.max=0
+producer.audio.push_interval.ms=n=393 p50=10.00 p95=11.00 p99=11.01 max=11.03 min=8.99
+producer.audio.push_lateness.ms=n=393 p50=0.89 p95=1.86 p99=1.86 max=1.88 min=0.05
+producer.cpu.percent=8.40
+producer.ended_monotonic_us=1017083705538
+producer.handles=1497..1497 min=1497 max=1497
+producer.handles.slope.per_min=0.00
+producer.injection.elapsed_us=0
+producer.injection.executed=0
+producer.injection.frame=0
+producer.injection.requested_ms=0
+producer.injection.stage=none
+producer.injection.start_monotonic_us=0
+producer.mem.kb=32312..32312 min=32312 max=32312
+producer.mem.kind=private
+producer.mem.slope.kb_per_min=0.00
+producer.pid=22772
+producer.pushed.frames=356
+producer.pushed.samples=284640
+producer.result=error: FrameLink peer closed or failed
+producer.result.debug=coordinated session not ready or cancelled; %USERPROFILE%\dev\apichk\d14\src\gst\gstframelink.cpp(569): sinkRenderImpl (): /GstPipeline:pipeline0/GstFrameLinkAvSink:s/GstFrameLinkSink:video
+producer.result.source=/GstPipeline:pipeline0/GstFrameLinkAvSink:s/GstFrameLinkSink:video
+producer.series.t_cpums_memkb_handles_threads=0.0:141:6576:271:12;1.1:1266:31600:2490:18;2.1:1719:32312:1497:18;3.2:1828:32312:1497:18;4.2:1938:32312:1497:18;5.3:1984:32312:1497:18;6.0:2047:15988:1489:16;
+producer.threads=18..18 min=18 max=18
+producer.threads.slope.per_min=0.00
+producer.video.push_burst.max=0
+producer.video.push_interval.ms=n=236 p50=16.99 p95=18.00 p99=18.01 max=18.48 min=14.99
+producer.video.push_lateness.ms=n=236 p50=0.76 p95=1.89 p99=1.98 max=1.98 min=0.00
+seconds=12
+video.pool=2
+video.queue=1

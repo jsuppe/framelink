@@ -42,6 +42,7 @@ enum class MsgType : uint32_t {
     SharedCpuEos = 15, // FCE1 ordered terminal marker; leases still drain
     SharedCpuAuthNonce = 16, // Windows explicit authenticated CPU pipe profile
     SharedCpuAuthProof = 17, // directional HMAC of configuration/nonces/processes
+    FrameTaken = 18, // consumer -> producer: producer credit (fl_credit.hpp), opt-in feature
     Bye = 7,        // either way: orderly shutdown
 };
 

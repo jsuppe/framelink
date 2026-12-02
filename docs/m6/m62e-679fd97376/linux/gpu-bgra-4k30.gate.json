@@ -1,0 +1,38 @@
+{
+ "cell": "gpu-bgra-4k30",
+ "pass": false,
+ "budget_ms": 34.0,
+ "checks": {
+  "complete": true,
+  "video_counts": true,
+  "pcm_counts": true,
+  "video_arrival_misses_0": true,
+  "audio_arrival_misses_0": true,
+  "consumer_mem_slope_le_64": false,
+  "consumer_handle_slope_le_1": true,
+  "consumer_thread_slope_le_0.5": true,
+  "producer_mem_slope_le_64": true,
+  "producer_handle_slope_le_1": true,
+  "producer_thread_slope_le_0.5": true,
+  "exact_av_offset": true
+ },
+ "timing_error": null,
+ "reported": {
+  "video_arrival_ms": {
+   "p50": 15.578388,
+   "p95": 17.348983,
+   "p99": 17.673013,
+   "max": 21.351491
+  },
+  "audio_arrival_ms": {
+   "p50": 0.337249,
+   "p95": 0.563477,
+   "p99": 0.583177,
+   "max": 1.432572
+  },
+  "consumer_cpu_pct": "44.09",
+  "producer_cpu_pct": "3.42",
+  "consumer_mem_slope": "64.66",
+  "producer_mem_slope": "34.46"
+ }
+}

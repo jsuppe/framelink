@@ -14,10 +14,11 @@ extern "C" {GST_PLUGIN_STATIC_DECLARE(framelink);GST_PLUGIN_STATIC_DECLARE(app);
 #endif
 #define CHECK(x) do{if(!(x)){fprintf(stderr,"line%d %s\n",__LINE__,#x);exit(1);}}while(0)
 #include "fl_gst_cpu_test_pair.hpp"
+#include "fl_test_loopback.h"
 static void streamPair(GSocketConnection**a,GSocketConnection**b){
 #ifdef _WIN32
  auto*listener=g_socket_listener_new();
- auto port=g_socket_listener_add_any_inet_port(listener,nullptr,nullptr);CHECK(port);
+ auto port=flTestLoopbackPort(listener);CHECK(port);
  std::thread accept([&]{*a=g_socket_listener_accept(listener,nullptr,nullptr,nullptr);});
  auto*client=g_socket_client_new();g_socket_client_set_timeout(client,2);
  *b=g_socket_client_connect_to_host(client,"127.0.0.1",port,nullptr,nullptr);

@@ -1,8 +1,12 @@
 # FrameLink + vkrender — executable roadmap checklist
 
-## Status — 2026-11-17
+## Status — 2026-12-01
 
-M6 is **ready for the approved Windows scope** and the Windows API is **frozen at `060c54e4`** (tag `m6-windows-api-freeze`), both recorded by Jon on 2026-11-17. Native BGRA and NV12 1080p60 are supported under a recorded host-scheduling assumption, without a clean 1800 s pass on the final revision. Decoded relay 4K30 stays excluded. M6 for Linux and Android is open and next (Jon's decision, 2026-11-18), and M7 is held until then. Current status, revisions and the order of work: [STATUS.md](STATUS.md). The 2026-11-12 Windows scope approval and the closure checklist are in [M6 Windows readiness](m6/M6_WINDOWS_READINESS.md).
+**M6 is closed on all three platforms** (Jon's decisions on the [acceptance review](m6/EVIDENCE_REVIEW_20261201.md), 2026-12-01). Each M6 item ends on each platform as a pass, a recorded limit ([PLATFORM_LIMITS.md](m6/PLATFORM_LIMITS.md)), supported by Jon's decision, or kept from an earlier revision by a scope decision. D2 (the overload default) stays deferred. The final product code is `679fd97376`, tagged `m6-windows-api-freeze-2`. The Linux/Android work is on PRs #47 and #48 (open, green; merging is Jon's call). **M7 is held until Jon starts it.** Current status: [STATUS.md](STATUS.md).
+
+**Update 2026-11-28 (history).** M6 for Linux and Android is in progress on PR #48 (`feature/m6-faults-gpu-busy`). Decision 15 (faults on the remaining cells) has run on all supported cells; the GPU-staged receiver's startup frame loss is fixed (reader thread, `30c64032`; pooled, `654936f8`). The consumer RSS growth was the test harness (`e9feda4f`'s per-buffer weak references), now behind a bench flag. Decision 16 (Jon, 2026-11-29): bound the producer by the consumer's unread queue (A3, done at `3066a00b`: Android pool 4 / queue 2 drains bursts at about 4.3x real time) and shorten the Android copy (A1: performance hint on the copy threads, `f1c78089`; primary profile now drains at about 3x), then rerun the Android CPU fault cases and set its budget (B1: done; recoveries within limits, one counted frame at 4K30 recorded as a limit). Decision 16 is done. The NV12 chroma check found the combined NV12 Vulkan import at fault, not the per-plane one; Linux now imports NV12 per plane by default (Jon, `e5f609d9`). Decision 14 (Windows requalification) done 2026-12-01: API frozen again at `679fd97376` (`m6-windows-api-freeze-2`). Open, in order: budget acceptance (M6.2b/2e), 9e on the final revision and the acceptance review (M6.7c). The 2026-11-17 status follows.
+
+**2026-11-17 (history):** M6 is **ready for the approved Windows scope** and the Windows API is **frozen at `060c54e4`** (tag `m6-windows-api-freeze`), both recorded by Jon on 2026-11-17. Native BGRA and NV12 1080p60 are supported under a recorded host-scheduling assumption, without a clean 1800 s pass on the final revision. Decoded relay 4K30 stays excluded. M6 for Linux and Android is open and next (Jon's decision, 2026-11-18), and M7 is held until then. Current status, revisions and the order of work: [STATUS.md](STATUS.md). The 2026-11-12 Windows scope approval and the closure checklist are in [M6 Windows readiness](m6/M6_WINDOWS_READINESS.md).
 
 Sections below that carry an earlier date describe status at that date.
 
@@ -12,8 +16,8 @@ Updated 2026-11-04. This is the checkable execution view of
 remain authoritative. Checked means implemented, reviewed and validated within
 the stated scope—not universal hardware support or physical-output qualification.
 
-Remaining work: M6 for Linux and Android, then M7 (Jon's decision, 2026-11-18;
-see [STATUS.md](STATUS.md)). One task at a time; no concurrent
+Remaining work: merging the M6 PRs (#47, #48), then M7 when Jon starts it
+(see [STATUS.md](STATUS.md)). One task at a time; no concurrent
 implementation/review/validation streams. Automated status reporting remains cancelled.
 
 ## Completed milestones
@@ -320,9 +324,9 @@ for mandatory M6.2–M6.9 subtasks, pending design decisions and final gates.
 M6.1 primary-profile budget acceptance is reopened; historical evidence remains.
 M6.7 prepares closure infrastructure; actual closure follows M6.8/M6.9.
 
-**State (2026-11-17): Windows scope ready; Linux and Android open and deferred.**
-The boxes below stay unchecked until every target is done; each carries its
-per-platform state. Windows readiness is the
+**State (2026-12-01): closed on all three platforms** ([acceptance review](m6/EVIDENCE_REVIEW_20261201.md)).
+A box is checked when every target is done, with its limits recorded; each box
+carries its per-platform state. Windows readiness is the
 [approved Windows scope](m6/M6_WINDOWS_READINESS.md), not universal Windows support.
 
 - [x] **M6.1 Define qualification matrix and numeric budgets:** supported
@@ -341,39 +345,81 @@ per-platform state. Windows readiness is the
   [budgets.json](m6/budgets.json) derived by a fixed rule, every baseline passes.
   Linux CPU 640x360/1280x720 unsupported (M6.8); Linux CPU path bimodal (cause
   open); Android NV12 slow (M6.5).
-- [ ] **M6.2 Sustained A/V:** 30-minute soaks on each supported target.
+- [x] **M6.2 Sustained A/V:** 30-minute soaks on each supported target.
   *Windows:* done on the final revision: shared CPU 4/4 and native 4K30 2/2 pass.
   Native 1080p60 is supported by Jon's decision without a clean pass
-  ([results](m6/windows-final-duration-060c54e4/README.md)). *Linux/Android:* native
-  1800 s cells measured ([primary results](m6/PRIMARY_RESULTS.md)); primary-profile
-  budget acceptance (M6.2b/2e) open; CPU target cells unsupported (M6.8).
-- [ ] **M6.3 Lifecycle endurance:** at least 100 restart/reconnect cycles per target.
+  ([results](m6/windows-final-duration-060c54e4/README.md)). *Linux/Android:* done on the frozen
+  `679fd97376` under the M6.2b budget (Jon: frame-period gates): native cells 6/6
+  pass ([M6.2e](m6/m62e-679fd97376/README.md)); GPU-staged and Android CPU cells
+  0/4, recorded as M6.8 limits (Jon). Shared CPU: Linux 4/4; Android 3/4, BGRA 4K30's one
+  late frame recorded as a limit (Jon) ([9e](m6/9e-679fd97376/README.md)). *Windows:* requalified
+  at `679fd97376` in decision 14 ([record](m6/windows-requal-d14/README.md)).
+- [x] **M6.3 Lifecycle endurance:** at least 100 restart/reconnect cycles per target.
   *Windows:* done: shared CPU 8/8; native through the retained device owner (option B),
   6/6 advertised cases plus BGRA 1080p60 and held leases, under the cycles 100–199
   rule. The legacy fresh-device reconnect fails and is unqualified.
-  *Linux/Android:* not started.
-- [ ] **M6.4 Fault qualification:** slow readers, underruns/drops, endpoint death,
+  *Linux/Android:* done on `679fd97376` (9e, 2026-12-01): Linux native 8/8, shared CPU 8/8; Android native 4/4, shared CPU 8/8; held leases on both.
+- [x] **M6.4 Fault qualification:** slow readers, underruns/drops, endpoint death,
   generation changes and cleanup; fix failures and rerun affected cases.
   *All platforms:* existing-policy coverage, 8 regressions on each
   ([fault coverage](m6/fault-coverage/README.md)). *Windows:* owner fault tests and
   relay/bin cancellation and death evidence. D2 (overload default) is deferred, so
   new overload policy is out of scope; the owner device-removal path is untested.
-- [ ] **M6.5 Performance/resource evidence:** distributions, queue depth,
+  *Linux/Android:* delayed GPU completion with a real GPU workload passes on both
+  (2026-11-25, [evidence](m6/fault-coverage/egl-gpu-busy/README.md)); the reusable-gate
+  injection remains unavailable (77). Jon chose subset D (GPU hang and device-loss cases required), done in decision 13.
+  At rate (2026-11-25, [evidence](m6/fault-coverage/at-rate/README.md)): endpoint death and consumer
+  stalls on the Linux native, Linux shared-CPU and Android native 1080p60 cells, 70/70 against declared
+  outcomes; default overload loss is counted only at the producer (D2). Producer bursts and audio underrun at rate (2026-11-25,
+  [evidence](m6/fault-coverage/producer-at-rate/README.md)): 85/90; every burst and underrun delivered or
+  explicitly refused/signalled, but the Android 200 ms burst missed its declared recovery limit 5/5 (first
+  attributed to the test source; corrected below). Queued bursts at FrameLink's input (2026-11-25,
+  [evidence](m6/fault-coverage/burst-transport/README.md)): 57/60; FrameLink's delay share never over budget;
+  Android intake about 8 ms per 1080p RGBA frame (about 2x real time), drain-rate check failed 3/5.
+  Malformed metadata at rate (2026-11-26, [evidence](m6/fault-coverage/malformed-at-rate/README.md)):
+  60/60; producer refuses with a specific error, bad buffer never delivered, consumer sees a peer failure.
+  Reruns after decisions 8–10 (2026-11-27, [evidence](m6/fault-coverage/rerun-decisions-8-10/README.md)):
+  122/130 at `66fa0dbf` (8 generic "Internal data stream error." survivors, kept); 130/130 at `263c32e4`,
+  every survivor with its declared stable error, including the producer's reason. Windows requalified in decision 14.
+  Growth across repeated faults (2026-11-26, [evidence](m6/fault-coverage/cycle-faults/README.md)): 9/9 runs
+  of 100 cycles, odd cycles faulted; all cycles pass and slopes within the frozen M6.3 limits.
+  GPU device loss (decision 13, 2026-11-27, [evidence](m6/device-loss-d13/README.md)): `FL_DEVICE_LOST`, injection tests on
+  all three platforms; real resets done on all three (Windows and Linux detected; Android resets invisible to fences: documented, Jon C;
+  `flReportDeviceLost` deferred until a consumer needs it).
+  Remaining cells (decision 15, 2026-11-28, [evidence](m6/fault-coverage/remaining-cells/README.md)): Linux native 300/300,
+  GPU-staged 113/140, Android native 148/150, Android CPU 126/140, Windows smoke 15/15; growth 5/6. Failures kept;
+  native-sink message fix and copy-out burst200 outcome go to Jon; full Windows campaign inside decision 14.
+  Both approved (Jon, 2026-11-28) and rerun at `6c45029e`: Linux native 300/300, GPU-staged 138/140, Android native 147/150,
+  Android CPU 125/140, Windows smoke 15/15; growth 4/6 (GPU-staged feed-thread frame loss in clean cycles).
+  Startup loss traced to the receiver's first context bind; option A (Jon) at `30c64032`, a reader thread per GPU-staged
+  receiver ([evidence](m6/fault-coverage/remaining-cells/feed-startup/README.md)): GPU-staged 140/140, 1800 s cells with no misses,
+  clean cycles all complete; growth memory gate 1/3 (per-thread malloc arenas at warm-up). Steady consumer RSS growth
+  (~330 kB/min at 1080p60) predates A.
+  Reader threads pooled across sessions (Jon, 1a) at `654936f8`: growth 3/3 PASS (1.67, 2.63, 3.77 KB/cycle),
+  no clean-cycle drops; GPU-staged cells 140/140 ([evidence](m6/fault-coverage/remaining-cells/pool-654936f8/)).
+  RSS growth (Jon, 2a): bisected to `e9feda4f`, the bench's per-buffer weak references (test only), now behind
+  `--buffer-life`; 1800 s cells back to the 2026-11-25 record ([evidence](m6/fault-coverage/remaining-cells/rss-growth/README.md)).
+- [x] **M6.5 Performance/resource evidence:** distributions, queue depth,
   CPU/GPU/memory/handles, clock behavior and bounded growth.
   Stage costs, Android NV12 cost isolation and platform limits are published
-  (M6.5a/b/d). Separating Windows queue timing from producer/GPU scheduling (5c)
-  remains open; the native 1080p60 late wake-up is its open instance.
-- [ ] **M6.6 Tracing qualification:** disabled vs enabled cost, record-loss
+  (M6.5a/b/d). 5c on Windows: the native 1080p60 late wake-up is host CPU starvation
+  (a Defender burst) and the other 1080p60 stalls are display power changes, neither in
+  FrameLink (2026-11-27, [evidence](m6/windows-1080p60-wake-d12/README.md)); the
+  requalification's host conditions are decision 14. Stage split in the rate runner on all platforms.
+- [x] **M6.6 Tracing qualification:** disabled vs enabled cost, record-loss
   detection and reproducible frame/audio accounting.
   Overhead and loss detection are done on all platforms (6b; default 4096
-  events/thread). End-to-end identity joining through GPU completion and
-  presentation (6a) remains open.
-- [ ] **M6.7 Automate and close:** deterministic CI faults, reproducible benchmark
+  events/thread). 6a: identity through GPU completion and present submission, with PCM
+  and A/V offset, on all three platforms (2026-11-27, [evidence](m6/renderer-identity-6a/README.md);
+  vkrender PR #25, not merged). Android limited to 720p60 by its in-APK test producer;
+  the black BGRA frames in vkrender on Linux were an NVIDIA non-dedicated import bug, fixed by
+  dedicated imports (decision 12). Rerun at `679fd97376`: Windows 6/6, Linux 10/10, Android 5/5 (9e).
+- [x] **M6.7 Automate and close:** deterministic CI faults, reproducible benchmark
   commands and reviewed acceptance report with remaining unsupported modes.
   CI negatives and gate scripts are done (7a/7b). *Windows:* the final-revision
   acceptance is the [evidence review](m6/EVIDENCE_REVIEW_20261117.md).
-  *Linux/Android:* final-revision qualification follows M6.8/M6.9.
-- [ ] **M6.8 CPU-consumer ring memory (found in M5b.11):** Linux GBM linear
+  *Linux/Android:* acceptance review closed 2026-12-01 by Jon's decisions ([review](m6/EVIDENCE_REVIEW_20261201.md)): M6.8 8c and the Android shared-CPU BGRA 4K30 miss recorded as limits; Windows lifecycle evidence at `f4185511` kept.
+- [x] **M6.8 CPU-consumer ring memory (found in M5b.11):** Linux GBM linear
   rings live in discrete-GPU video memory, so the CPU consumer path reads
   ~34MB/s (640x360 RGBA: 27ms median, 78ms p90 on an RTX 3090) and cannot
   sustain 30fps there. Allocate CPU-consumed rings in cached system memory (or
@@ -386,8 +432,13 @@ per-platform state. Windows readiness is the
   4K30 failed ([evidence](m6/cpu-path/android-cpu-receiver-20261118/README.md)), then completed
   with prepared output buffers ([evidence](m6/cpu-path/android-output-prepare-20261118/README.md)).
   8c on Linux: GPU-staged receiver BGRA 4K30 and 1080p60 complete 1800 s
-  ([evidence](m6/cpu-path/linux-gpu-readback-rate/README.md)); NV12 not supported by staging.
-- [ ] **M6.9 Native producer in coordinated sessions (found in M5b.12):** the
+  ([evidence](m6/cpu-path/linux-gpu-readback-rate/README.md)); NV12 not supported by staging. Since `30c64032`
+  the receiver reads on a pooled reader thread that opens its context at start (decision 15): 1800 s cells rerun
+  with 0 misses and no stall. Rerun with pooled readers and the bench fix: 0 misses, consumer RSS as on 2026-11-25
+  ([evidence](m6/fault-coverage/remaining-cells/rss-growth/README.md)); the cause of its few 1–3.5 MB steps is open.
+  *Closed with limits (Jon, 2026-12-01):* Linux GPU-staged memory steps and Android CPU receiver late frames
+  on `679fd97376` ([limits](m6/PLATFORM_LIMITS.md)).
+- [x] **M6.9 Native producer in coordinated sessions (found in M5b.12):** the
   coordinated producer elements copy system-memory input into the ring; wire
   `framelinksink native-memory=true` (M5a policy binding, readiness fences)
   into sessions so native producer allocations travel without a copy, and
@@ -405,23 +456,31 @@ per-platform state. Windows readiness is the
   [evidence](m6/linux-native-relay-qualification-61375e7/README.md)). Rate cells
   at `b5c942a` ([evidence](m6/linux-native-relay-rate-b5c942a/README.md)): NV12
   1080p60 and NV12 4K30 pass 1800 s with resource slopes far inside the gates;
-  BGRA 1080p60 and BGRA 4K30 each fail zero-loss on one isolated stall (19–37 ms),
-  decision open. 9e not started.
+  BGRA 1080p60 and BGRA 4K30 each fail zero-loss on one isolated stall (19–37 ms);
+  cause established on 2026-11-27 as the test receiver's slow payload check, fixed in the harness at `0e8da988`
+  ([decision 11](m6/linux-native-relay-d11/README.md)). Stale long-lived Vulkan imports of linear rings reproduced; the header now documents the limit (Jon, B1). 9e done on `679fd97376` (2026-12-01, [record](m6/9e-679fd97376/README.md)).
   *Android (AHardwareBuffer):* 9a–9c done with focused checks (2026-11-18): the same
   profile with exact RGBA/RGB10A2_LE AHardwareBuffers
-  ([evidence](m6/android-native-av-session/README.md)). 9d and 9e not started.
+  ([evidence](m6/android-native-av-session/README.md)). 9d done 2026-11-19 to 11-22 ([plan](m6/android-native-relay/README.md), [qualification 40/40](m6/android-native-relay-qualification-57c0100/README.md), [rate cells at `0e8da988`](m6/android-native-relay-rate-0e8da98/README.md): 3/4, RGBA 1080p60 fails on one late audio block, open for Jon). 9e done on `679fd97376` (2026-12-01, [record](m6/9e-679fd97376/README.md)).
 
 ## M7 — Release and developer handoff
 
-**State (2026-11-18): held until M6 Linux and Android.** M7.1 is done for Windows only (API frozen at
-`060c54e4`). Deliverable: reproducible versioned release, not merely source
+**1.0 scope (decision 17, Jon, 2026-11-27):** all three platforms; every M6 item
+closes on every platform first (decisions 13–16 and the Windows requalification
+included); a source release (tag, notes, capability matrix, evidence; no prebuilt
+binaries), so M7.3 is a clean build and run from source; FrameLink alone, with
+vkrender a separate consumer.
+
+**State (2026-12-01): held until Jon starts it.** M6 is closed on all platforms; the API is
+frozen at `679fd97376`. Deliverable: reproducible versioned release, not merely source
 branches or a demo that depends on the developer's machine.
 
 - [ ] **M7.1 API/version review:** compatibility and migration notes, final
   requirements-to-tests matrix and explicit release capability scope.
-  *Windows:* API frozen at `060c54e4` with its compatibility promise
-  ([API freeze](m6/API_FREEZE_CANDIDATE.md)). A requirements-to-tests matrix and
-  the Linux/Android API check are not done.
+  API frozen at `679fd97376` (`m6-windows-api-freeze-2`, decision 14; first freeze `060c54e4`)
+  with its compatibility promise ([API freeze](m6/API_FREEZE_CANDIDATE.md)). The Linux/Android
+  API check found no breaking change (2026-11-19, [record](m6/api-check-linux-android-20261119/README.md)).
+  A requirements-to-tests matrix and the migration notes are not done.
 - [ ] **M7.2 Integration package:** producer/consumer and Windows GStreamer
   examples, invocation guides, deployment instructions and diagnostic troubleshooting.
 - [ ] **M7.3 Clean-install validation:** dependencies, platform artifacts and

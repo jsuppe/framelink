@@ -1,0 +1,36 @@
+revision f156112b40aa60fb6c320d02c2894c8f26d924e0
+build exit 0
+registry TdrLevel = (default)
+registry TdrDelay = (default)
+registry TdrDdiDelay = (default)
+registry TdrLimitCount = (default)
+registry TdrLimitTime = (default)
+run 1 : hang: collect=GPU device lost or reset after 2679 ms; fence completed value 0xffffffffffffffff; device removed 
+reason 0x887a0006
+run 1 : hang: consumer acquire afterwards=GPU device lost or reset
+run 1 : hang: producer reacquire result=peer disconnected
+run 1 : hang: fresh run afterwards exit 0
+run 1 : GPU timeout reset in the consumer's read: FL_DEVICE_LOST, terminal; a fresh run afterwards passed
+run 1 exit 0, 9.4 s
+run 2 : hang: collect=GPU device lost or reset after 2375 ms; fence completed value 0xffffffffffffffff; device removed 
+reason 0x887a0006
+run 2 : hang: consumer acquire afterwards=GPU device lost or reset
+run 2 : hang: producer reacquire result=peer disconnected
+run 2 : hang: fresh run afterwards exit 0
+run 2 : GPU timeout reset in the consumer's read: FL_DEVICE_LOST, terminal; a fresh run afterwards passed
+run 2 exit 0, 9.1 s
+run 3 : hang: collect=GPU device lost or reset after 2475 ms; fence completed value 0xffffffffffffffff; device removed 
+reason 0x887a0006
+run 3 : hang: consumer acquire afterwards=GPU device lost or reset
+run 3 : hang: producer reacquire result=peer disconnected
+run 3 : hang: fresh run afterwards exit 0
+run 3 : GPU timeout reset in the consumer's read: FL_DEVICE_LOST, terminal; a fresh run afterwards passed
+run 3 exit 0, 9.1 s
+event 2026-11-30T19:47:58.1184514Z nvlddmkm 153: 
+event 2026-11-30T19:47:58.0874521Z nvlddmkm 153: 
+event 2026-11-30T19:47:28.9703331Z nvlddmkm 153: 
+event 2026-11-30T19:47:28.9399488Z nvlddmkm 153: 
+event 2026-11-30T19:46:59.8878098Z nvlddmkm 153: 
+event 2026-11-30T19:46:59.8548057Z nvlddmkm 153: 
+event 2026-11-30T19:46:59.8212890Z nvlddmkm 153: 
+done

@@ -1,0 +1,34 @@
+== per-plane
+mode per-plane, 4 buffers 3840x2160, luma stride 3840 offset 0, chroma stride 3840 offset 8323072, same object yes
+device: NVIDIA GeForce RTX 3090 driver 0x912c8100
+round 0: [0 ok] [1 ok] [2 ok] [3 ok]
+round 1: [0 ok] [1 ok] [2 ok] [3 ok]
+round 2: [0 ok] [1 ok] [2 ok] [3 ok]
+round 3: [0 ok] [1 ok] [2 ok] [3 ok]
+round 4: [0 ok] [1 ok] [2 ok] [3 ok]
+round 5: [0 ok] [1 ok] [2 ok] [3 ok]
+PASS: 0 bad reads
+exit 0
+== separate
+mode separate, 4 buffers 3840x2160, luma stride 3840 offset 0, chroma stride 3840 offset 0, same object no
+device: NVIDIA GeForce RTX 3090 driver 0x912c8100
+round 0: [0 ok] [1 ok] [2 ok] [3 ok]
+round 1: [0 ok] [1 ok] [2 ok] [3 ok]
+round 2: [0 ok] [1 ok] [2 ok] [3 ok]
+round 3: [0 ok] [1 ok] [2 ok] [3 ok]
+round 4: [0 ok] [1 ok] [2 ok] [3 ok]
+round 5: [0 ok] [1 ok] [2 ok] [3 ok]
+PASS: 0 bad reads
+exit 0
+== combined
+mode combined, 4 buffers 3840x2160, luma stride 3840 offset 0, chroma stride 3840 offset 8323072, same object yes
+device: NVIDIA GeForce RTX 3090 driver 0x912c8100
+combined G8_B8R8_2PLANE_420 linear dma-buf, sampled+transfer: importable (result 0)
+round 0: [0 ok] [1 luma 144/144 chroma 64/144 zero 80] [2 luma 144/144 chroma 0/144 zero 144] [3 ok]
+round 1: [0 ok] [1 luma 144/144 chroma 64/144 zero 80] [2 luma 144/144 chroma 0/144 zero 144] [3 ok]
+round 2: [0 ok] [1 luma 144/144 chroma 64/144 zero 80] [2 luma 144/144 chroma 0/144 zero 144] [3 ok]
+round 3: [0 ok] [1 luma 144/144 chroma 64/144 zero 80] [2 luma 144/144 chroma 0/144 zero 144] [3 ok]
+round 4: [0 ok] [1 luma 144/144 chroma 64/144 zero 80] [2 luma 144/144 chroma 0/144 zero 144] [3 ok]
+round 5: [0 ok] [1 luma 144/144 chroma 64/144 zero 80] [2 luma 144/144 chroma 0/144 zero 144] [3 ok]
+FAIL: 12 bad reads
+exit 3

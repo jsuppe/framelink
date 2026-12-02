@@ -1,0 +1,33 @@
+audio.push_burst.max=0
+audio.push_interval.ms=n=400 p50=10.00 p95=11.00 p99=11.00 max=11.50 min=8.99
+audio.push_lateness.ms=n=400 p50=0.91 p95=1.85 p99=1.98 max=1.99 min=0.03
+cpu.percent=3.97
+ended_monotonic_us=966571353165
+fault.dropped_blocks=0
+fault.dropped_samples=0
+fault.elapsed_us=0
+fault.executed=1
+fault.gap_ns=-1
+fault.start_monotonic_us=966571353090
+handles=1492..1492 min=1492 max=1492
+handles.slope.per_min=0.00
+injection.elapsed_us=0
+injection.executed=0
+injection.frame=0
+injection.requested_ms=0
+injection.stage=none
+injection.start_monotonic_us=0
+mem.kb=21716..21716 min=21716 max=21716
+mem.kind=private
+mem.slope.kb_per_min=0.00
+pushed.frames=360
+pushed.samples=288000
+result=error: PCM block is misaligned, empty or exceeds bounded queue budget
+result.debug=%USERPROFILE%\dev\apichk\d14\src\gst\gstframelinkaudio.cpp(29): reject (): /GstPipeline:pipeline0/GstFrameLinkAvSink:s/GstFrameLinkAudioSink:audio: FrameLink audio rejected before serialization
+result.source=/GstPipeline:pipeline0/GstFrameLinkAvSink:s/GstFrameLinkAudioSink:audio
+series.t_cpums_memkb_handles_threads=0.0:109:6488:259:12;1.1:1156:21124:2485:18;2.1:1641:21716:1492:18;3.2:1688:21716:1492:18;4.2:1719:21716:1492:18;5.3:1766:21716:1492:18;6.0:1844:15548:1484:16;
+threads=18..18 min=18 max=18
+threads.slope.per_min=0.00
+video.push_burst.max=0
+video.push_interval.ms=n=240 p50=17.00 p95=18.00 p99=18.00 max=18.01 min=14.99
+video.push_lateness.ms=n=240 p50=0.78 p95=1.78 p99=1.94 max=1.97 min=0.01

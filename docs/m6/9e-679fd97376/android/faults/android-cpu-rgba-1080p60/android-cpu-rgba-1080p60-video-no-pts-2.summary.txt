@@ -1,0 +1,111 @@
+arrival.budget_ms=17
+complete=yes
+config=RGBA 1920x1080@60 bin cpu 12s
+consumer.audio.arrival.all.ms=n=602 p50=1.87 p95=2.63 p99=2.82 max=2.98 min=0.92
+consumer.audio.arrival.ms=n=402 p50=1.87 p95=2.56 p99=2.77 max=2.98 min=0.92
+consumer.audio.contiguous=yes
+consumer.audio.deadline_misses=0/602
+consumer.audio.gap_event_ns=0
+consumer.audio.gap_events=0
+consumer.audio.output_queue.admission_residence.ms=n=602 p50=0.34 p95=0.50 p99=0.78 max=0.87 min=0.07
+consumer.audio.output_queue.pending=0
+consumer.audio.output_queue.sampled_max_buffers=0
+consumer.audio.output_queue.unmatched=0
+consumer.audio.pts_jump_ns=0
+consumer.audio.pts_jumps=0
+consumer.audio.render.all.ms=n=602 p50=2.26 p95=3.08 p99=3.38 max=3.53 min=1.04
+consumer.audio.render.ms=n=402 p50=2.27 p95=3.07 p99=3.37 max=3.53 min=1.04
+consumer.audio.render_interval.ms=n=401 p50=10.00 p95=11.04 p99=11.45 max=11.93 min=8.26
+consumer.audio.render_jitter.p1_p99.ms=2.14
+consumer.av_offset.abs.ms=n=4 p50=4.87 p95=5.13 p99=5.13 max=5.13 min=4.72
+consumer.av_offset.ms=n=4 p50=4.87 p95=5.13 p99=5.13 max=5.13 min=4.72
+consumer.cpu.percent=26.92
+consumer.ended_monotonic_us=5862578239000
+consumer.frames=359
+consumer.handles=32..31 min=31 max=32
+consumer.handles.slope.per_min=-29.81
+consumer.mem.kb=58416..58416 min=58416 max=58416
+consumer.mem.kind=rss
+consumer.mem.slope.kb_per_min=0.00
+consumer.memory=memory:SystemMemory
+consumer.pid=15972
+consumer.queue.accounting=complete
+consumer.result=error: FrameLink producer failed: invalid input
+consumer.result.debug=audio peer closed before GDP EOS; gst/gstframelinkaudiosrc.cpp(67): readChunkImpl (): /GstPipeline:pipeline0/GstFrameLinkAvSrc:c/GstFrameLinkAudioSrc:audio/FlAudioReader:flaudioreader1
+consumer.result.source=/GstPipeline:pipeline0/GstFrameLinkAvSrc:c/GstFrameLinkAudioSrc:audio/FlAudioReader:flaudioreader1
+consumer.samples=288960
+consumer.scope=transport-consumer
+consumer.series.t_cpums_memkb_handles_threads=0.0:182:39256:6:2;1.0:449:58416:32:10;2.0:721:58416:32:10;3.0:986:58416:31:10;4.0:1271:58416:32:10;5.0:1536:58416:32:10;6.0:1804:58416:31:10;6.4:1898:42268:20:6;
+consumer.threads=10..10 min=10 max=10
+consumer.threads.slope.per_min=-0.00
+consumer.video.arrival.all.ms=n=359 p50=6.77 p95=8.89 p99=10.43 max=29.65 min=5.39
+consumer.video.arrival.ms=n=239 p50=6.85 p95=8.72 p99=9.46 max=10.22 min=5.39
+consumer.video.callback_refcount_hist=0,0,0,359,0,0,0,0
+consumer.video.deadline_misses=2/359
+consumer.video.discont_after_first=0
+consumer.video.gap_event_ns=0
+consumer.video.gap_events=0
+consumer.video.output_queue.admission_residence.ms=n=359 p50=0.27 p95=0.42 p99=0.50 max=0.59 min=0.07
+consumer.video.output_queue.pending=0
+consumer.video.output_queue.sampled_max_buffers=0
+consumer.video.output_queue.unmatched=0
+consumer.video.render.all.ms=n=359 p50=7.12 p95=9.23 p99=10.61 max=29.88 min=5.65
+consumer.video.render.ms=n=239 p50=7.21 p95=9.13 p99=9.80 max=10.45 min=5.72
+consumer.video.render_interval.ms=n=238 p50=16.90 p95=17.77 p99=19.19 max=19.61 min=13.16
+consumer.video.render_jitter.p1_p99.ms=3.93
+exit=0/0
+expected.frames=720
+expected.samples=576000
+fault=video-no-pts
+fault.bound_ms=2000
+fault.detection_ms=1.9
+fault.expect=explicit-failure
+fault.expected_consumer_error=error: FrameLink producer failed: invalid input
+fault.expected_message=valid supported frame metadata and TIME mapping required
+fault.frame=360
+fault.ms=0
+fault.pass=yes
+fault.recovery_limit_frames=2
+harness.malloc=default
+label=android-cpu-rgba-1080p60-video-no-pts-2
+output.async=false
+output.queue_buffers=1
+output.sync=false
+playback.latency_ms=0
+producer.audio.push_burst.max=0
+producer.audio.push_interval.ms=n=402 p50=10.01 p95=10.28 p99=10.42 max=10.54 min=9.47
+producer.audio.push_lateness.ms=n=402 p50=0.36 p95=0.56 p99=0.69 max=0.85 min=0.13
+producer.cpu.percent=38.54
+producer.ended_monotonic_us=5862578237731
+producer.fault.dropped_blocks=0
+producer.fault.dropped_samples=0
+producer.fault.elapsed_us=0
+producer.fault.executed=1
+producer.fault.gap_ns=-1
+producer.fault.start_monotonic_us=5862578237050
+producer.handles=28..28 min=28 max=28
+producer.handles.slope.per_min=0.00
+producer.injection.elapsed_us=0
+producer.injection.executed=0
+producer.injection.frame=0
+producer.injection.requested_ms=0
+producer.injection.stage=none
+producer.injection.start_monotonic_us=0
+producer.mem.kb=67212..67212 min=67212 max=67212
+producer.mem.kind=rss
+producer.mem.slope.kb_per_min=0.00
+producer.pid=15979
+producer.pushed.frames=360
+producer.pushed.samples=288960
+producer.result=error: valid supported frame metadata and TIME mapping required
+producer.result.debug=gst/gstframelink.cpp(709): sinkRenderImpl (): /GstPipeline:pipeline0/GstFrameLinkAvSink:s/GstFrameLinkSink:video
+producer.result.source=/GstPipeline:pipeline0/GstFrameLinkAvSink:s/GstFrameLinkSink:video
+producer.series.t_cpums_memkb_handles_threads=0.0:197:39448:6:2;1.0:631:67212:28:7;2.0:1013:67212:28:7;3.0:1394:67212:28:7;4.0:1776:67212:28:7;5.0:2180:67212:28:7;6.0:2566:67212:28:7;6.2:2614:42868:19:5;
+producer.threads=7..7 min=7 max=7
+producer.threads.slope.per_min=0.00
+producer.video.push_burst.max=0
+producer.video.push_interval.ms=n=239 p50=16.67 p95=16.82 p99=16.90 max=16.98 min=16.27
+producer.video.push_lateness.ms=n=239 p50=0.24 p95=0.36 p99=0.46 max=0.53 min=0.10
+seconds=12
+video.pool=2
+video.queue=1

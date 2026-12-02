@@ -45,6 +45,7 @@
 #include "framelink_sync_fd.h"
 #include "fl_sync_fd.hpp"
 #include "fl_pending.hpp"
+#include "fl_credit.hpp"
 #include "framelink_ahb.h"
 
 #ifdef __ANDROID__
@@ -83,6 +84,7 @@ struct flImage {
 
 struct LeaseCompletion {
     uint64_t token=0;
+    uint64_t ordinal=0; // per-process completion count, for test fault injection
     int fd=-1;
     ~LeaseCompletion() { if(fd>=0)close(fd); }
 };
@@ -111,8 +113,12 @@ struct flChannel {
     std::thread accept;
     std::atomic<bool> stop{false};
     std::atomic<bool> peerGone{false};
+    // A fence completed with an error or the device reports removed (decision 13).
+    // Sticky: every later frame or lease call returns FL_DEVICE_LOST.
+    std::atomic<bool> deviceLost{false};
     std::mutex pendingMutex;
     fl::PendingFrames pending; // announced, not yet acquired
+    fl::ConsumerCredit credit; // decision 16: opt-in producer credit
     fl::ReadLedger readers;
     std::array<LeaseCompletion,fl::ReadLedger::MaxReaders> leaseCompletions;
     bool frameHeld = false;
@@ -128,6 +134,7 @@ struct flChannel {
 
     // producer (single-reader: no mutex needed, one calling thread by contract)
     fl::Channel link;
+    fl::ProducerCredit producerCredit; // decision 16: bounded by the consumer's unread queue when required
     std::vector<uint64_t> slotSubmitValue; // last submit counter per slot
     uint64_t consumedValue = 0;            // everything <= this is free
 };
@@ -279,6 +286,7 @@ flResult importRing(flChannel* ch, const fl::RingDescMsg* rd) {
     ch->slotSubmitValue.assign(rd->poolSize, 0);
     ch->consumedValue = 0;
     ch->readyValue = 0;
+    ch->producerCredit.reset(); // the consumer resets its taken value with the ring
     ch->info.generation = rd->generation;
     ch->info.width = rd->width;
     ch->info.height = rd->height;
@@ -290,6 +298,11 @@ flResult importRing(flChannel* ch, const fl::RingDescMsg* rd) {
 // Producer: apply one already-received control message. Called from whichever
 // producer entry point happened to be reading the socket.
 void applyRelease(flChannel* ch, const fl::Message& msg) {
+    if (msg.type == fl::MsgType::FrameTaken) {
+        if (msg.payload.size() == sizeof(fl::FrameTakenMsg)) ch->producerCredit.apply(*msg.as<fl::FrameTakenMsg>());
+        for (int fd : msg.fds) close(fd);
+        return;
+    }
     if (msg.type != fl::MsgType::FrameReleased) return;
     const auto* fr = msg.as<fl::FrameReadyMsg>();
     if (!fr) return;
@@ -310,6 +323,17 @@ void drainProducerMessages(flChannel* ch) {
     }
 }
 
+// Consumer: publish producer credit (fl_credit.hpp) on the producer's socket.
+// pendingMutex held; peer is the attached producer.
+bool publishCredit(flChannel* ch, const fl::FrameTakenMsg& m) {
+    return !ch->peer.connected() || ch->peer.send(fl::MsgType::FrameTaken, m);
+}
+bool creditPeerAttached(flChannel* ch) { return ch->peer.connected(); }
+bool sendCredit(flChannel* ch, bool force) {
+    fl::FrameTakenMsg m{};
+    return !fl::creditDue(ch, force, m) || publishCredit(ch, m);
+}
+
 void acceptLoop(flChannel* ch, fl::Channel delegated) {
     struct Gone {flChannel* ch;~Gone(){ch->peerGone=true;}} gone{ch};
     // One listener for the channel's whole life - FL_BUSY depends on it (the
@@ -327,7 +351,7 @@ void acceptLoop(flChannel* ch, fl::Channel delegated) {
 
         fl::HelloMsg hello{};
         hello.version = FL_VERSION;
-        hello._pad=fl::localFeatures(ch->flags);
+        {std::lock_guard<std::mutex> hold(ch->pendingMutex);hello._pad=fl::localFeatures(ch->flags,ch->credit.enabled);}
         hello.pid = (uint32_t)getpid();
         if (!link.send(fl::MsgType::Hello, hello)) continue;
         auto peer = link.recv();
@@ -351,10 +375,12 @@ void acceptLoop(flChannel* ch, fl::Channel delegated) {
             }
             // A new producer starts its timeline at one. Old release values
             // must never authorize reuse on the replacement timeline.
-            ch->pending.clear();ch->sync.clear();
+            ch->pending.resetTimeline();ch->credit.reset();ch->sync.clear();
             ch->readers.resetEpoch();ch->heldReady=ch->retiredValue=0;ch->peerFeatures=ph->_pad;
             ++ch->info.generation;
             if (!handOverRing(ch, link)) continue;
+            // Credit goes on the new link directly: peer is not set yet.
+            if(ch->credit.enabled){fl::FrameTakenMsg m{};m.depth=ch->pending.depth();if(!link.send(fl::MsgType::FrameTaken,m))continue;}
         }
 
         ch->peerGone = false;
@@ -395,11 +421,16 @@ void acceptLoop(flChannel* ch, fl::Channel delegated) {
                     if (!reallocRing(ch, g->width, g->height, pool)) {
                         FL_LOG_ERR("framelink: reallocation to %ux%u failed", g->width,
                                    g->height);
-                        if(!handOverRing(ch,ch->peer))break;
+                        // Same ring and timeline: the cleared frames count as taken.
+                        if(!handOverRing(ch,ch->peer)||!sendCredit(ch,true))break;
                         continue;
                     }
                     FL_LOG("framelink: '%s' reallocated to %ux%u at the producer's request",
                            ch->name.c_str(), g->width, g->height);
+                    // A new ring restarts the producer's ready values.
+                    ch->pending.resetTimeline();ch->credit.reset();
+                    if (!handOverRing(ch, ch->peer) || !sendCredit(ch, true)) break;
+                    continue;
                 }
                 if (!handOverRing(ch, ch->peer)) break;
                 continue;
@@ -421,6 +452,7 @@ void acceptLoop(flChannel* ch, fl::Channel delegated) {
             for(size_t i=1;i<msg->fds.size();i++)close(msg->fds[i]);
             if(ch->flags & FL_TRACK_ARRIVAL)frame.arrival=fl::arrivalNowNs();
             ch->pending.push(frame);
+            if(!sendCredit(ch,false))break; // a replaced frame is discarded: credit moves
         }
         ch->peerGone = true;
         if (ch->stop.load() || ch->delegated) return;
@@ -445,6 +477,7 @@ FL_API const char* flResultString(flResult r) {
         case FL_OOM: return "out of memory";
         case FL_INTERNAL: return "internal error";
         case FL_BUSY: return "channel already has a producer";
+        case FL_DEVICE_LOST: return "GPU device lost or reset";
     }
     return "unknown";
 }
@@ -576,6 +609,7 @@ static flResult openProducer(const char* name, fl::Channel link, flChannel** out
     }
     if(!fl::compatibleFeatures(fl::localFeatures(0),srv->_pad)){delete ch;return trace.result(FL_VERSION_MISMATCH);}
     ch->peerFeatures=srv->_pad;
+    ch->producerCredit.on=(srv->_pad&(fl::ProducerCreditFeature<<16))!=0;
     fl::HelloMsg mine{};
     mine.version = FL_VERSION;
     mine._pad=fl::localFeatures(0);
@@ -640,7 +674,7 @@ FL_API flResult flRequestGeometry(flChannel* ch, uint32_t width, uint32_t height
     for (;;) {
         auto reply = ch->link.recv();
         if (!reply) return trace.result(FL_DISCONNECTED);
-        if (reply->type == fl::MsgType::FrameReleased) {
+        if (reply->type == fl::MsgType::FrameReleased || reply->type == fl::MsgType::FrameTaken) {
             applyRelease(ch, *reply);
             continue;
         }
@@ -663,7 +697,10 @@ FL_API flResult flAcquireBuffer(flChannel* ch, flBuffer* out, uint32_t timeoutMs
         // completion); the disconnect is reported only when no slot is free.
         const bool gone=!ch->link.connected();
         ch->sync.advance(ch->consumedValue);
-        for (size_t i = 0; i < ch->images.size(); ++i) {
+        // Producer credit: stay within the consumer's unread queue. readyValue
+        // includes a frame between begin and end submit, which is in flight.
+        const bool credited=ch->producerCredit.permits(ch->readyValue);
+        for (size_t i = 0; credited && i < ch->images.size(); ++i) {
             if (ch->slotSubmitValue[i] <= ch->consumedValue && !ch->bufferReferences.busy((uint32_t)i)) {
                 // Pin until flEndSubmit records the real value (the sentinel is
                 // unreachable by the consumer - it can only release submitted
@@ -759,9 +796,19 @@ FL_API flResult flAcquireFrame(flChannel* ch, flFrame* out, uint32_t timeoutMs) 
     for (uint32_t waited = 0;; waited += 2) {
         {
             std::lock_guard<std::mutex> hold(ch->pendingMutex);
+            if (ch->deviceLost.load()) return trace.result(FL_DEVICE_LOST);
+            // A ready fence completed with an error means the producer's GPU
+            // work was abandoned by a reset: never deliver that frame.
+            const fl::FenceState readyState=ch->pending.empty() ? fl::FenceState::Pending :
+                fl::fenceState(ch->pending.front().fence,ch->pending.front().ready,0);
+            if (!ch->frameHeld && readyState==fl::FenceState::Error) {
+                ch->deviceLost=true;
+                return trace.result(FL_DEVICE_LOST);
+            }
             if (!ch->pending.empty() && !ch->frameHeld &&
-                ((ch->flags & FL_GPU_SYNC) || fl::fenceReady(ch->pending.front().fence))) {
+                ((ch->flags & FL_GPU_SYNC) || readyState==fl::FenceState::Signaled)) {
                 const fl::PendingFrame f=ch->pending.pop();
+                ch->credit.note(f.ready);sendCredit(ch,true);
                 ch->sync.held=f.fence;
                 ch->frameHeld=true;ch->heldArrival=f.arrival;
                 ch->heldReady=f.ready;ch->heldSlot=f.slot;ch->heldMetadata=f.metadata;
@@ -831,6 +878,9 @@ FL_API flResult flFrameReadySyncFd(flChannel* ch,const flFrame* frame,int* fd) {
     if(!ch || !ch->isConsumer || !frame || !fd)return FL_INVALID;
     std::lock_guard<std::mutex> hold(ch->pendingMutex);
     if(!ch->frameHeld || frame->_readyValue!=ch->heldReady || frame->slot!=ch->heldSlot)return FL_INVALID;
+    if(ch->deviceLost.load() || fl::fenceState(ch->sync.held,frame->_readyValue,0)==fl::FenceState::Error) {
+        ch->deviceLost=true;return FL_DEVICE_LOST;
+    }
     *fd=ch->sync.held;return FL_OK;
 }
 FL_API flResult flSubmitSyncFd(flChannel* ch,const flBuffer* buffer,int fd,int64_t pts) {
@@ -869,6 +919,9 @@ static flResult pollLeaseCompletions(flChannel* ch) {
         if(!result)continue;
         if(p.revents & (POLLERR|POLLHUP|POLLNVAL))return FL_INTERNAL;
         if(p.revents & POLLIN) {
+            // Completed with an error (a GPU reset): the read is over, so the
+            // storage still retires, but the consumer is told the device was lost.
+            if(fl::fenceState(pending.fd,0,pending.ordinal)==fl::FenceState::Error)ch->deviceLost=true;
             auto r=ch->readers.finishDeferred(pending.token);if(r!=FL_OK)return r;
             close(pending.fd);pending.fd=-1;pending.token=0;
         }
@@ -883,7 +936,8 @@ FL_API flResult flCompleteReadLeaseSyncFd(flChannel* ch,uint64_t token,int fd) {
     for(auto& pending:ch->leaseCompletions) if(!pending.token) {
         int owned=fcntl(fd,F_DUPFD_CLOEXEC,0);if(owned<0)return FL_INVALID;
         auto r=ch->readers.defer(token);if(r!=FL_OK){close(owned);return r;}
-        pending.fd=owned;pending.token=token;return FL_OK;
+        static std::atomic<uint64_t> completions{0};
+        pending.fd=owned;pending.token=token;pending.ordinal=++completions;return FL_OK;
     }
     return FL_BUSY;
 }

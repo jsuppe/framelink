@@ -12,7 +12,26 @@ FL_API flResult flSetReceiveQueue(flChannel* ch,uint32_t frames) {
     std::lock_guard<std::mutex> lock(ch->pendingMutex);
     if(frames>1 && frames+2>ch->info.poolSize)return FL_INVALID;
     ch->pending.setDepth(frames);
-    return FL_OK;
+    // Shrinking may discard unread frames; either way the producer's bound moves.
+    return sendCredit(ch,true)?FL_OK:FL_DISCONNECTED;
+}
+FL_API flResult flSetProducerCredit(flChannel* ch,uint32_t enable) {
+    if(!ch || !ch->isConsumer || enable>1)return FL_INVALID;
+    std::lock_guard<std::mutex> lock(ch->pendingMutex);
+    const bool attached=creditPeerAttached(ch);
+    if(enable && attached && !(ch->peerFeatures&fl::ProducerCreditFeature))return FL_VERSION_MISMATCH;
+    if(ch->credit.enabled==(enable!=0))return FL_OK;
+    if(!enable){
+        ch->credit.enabled=false;
+        if(!attached)return FL_OK;
+        fl::FrameTakenMsg off{};off.takenValue=ch->credit.taken; // depth 0: credit off
+        return publishCredit(ch,off)?FL_OK:FL_DISCONNECTED;
+    }
+    ch->credit.enabled=true;
+    // Frames already announced and still unread are not taken; frames taken
+    // before credit was enabled are. heldReady covers the frame being read.
+    ch->credit.note(ch->heldReady);
+    return sendCredit(ch,true)?FL_OK:FL_DISCONNECTED;
 }
 FL_API flResult flLeaseFrame(flChannel* ch, const flFrame* frame, uint64_t* lease) {
     fltrace::Scope trace("reader.acquire",fltrace::id(ch?ch->name.c_str():nullptr));
@@ -53,14 +72,17 @@ FL_API flResult flCollectReadLeases(flChannel* ch) {
     std::lock_guard<std::mutex> lock(ch->pendingMutex);
     auto polled=pollLeaseCompletions(ch);
     if(polled!=FL_OK)return polled;
+    // After a device loss (decision 13) completed reads still retire, so the
+    // producer gets its storage back, and then the loss is reported.
+    const flResult lost=ch->deviceLost.load()?FL_DEVICE_LOST:FL_OK;
     auto r=ch->readers.retirement();
-    if(!r.value)return ch->readers.empty()?FL_OK:FL_BUSY;
+    if(!r.value)return lost!=FL_OK?lost:ch->readers.empty()?FL_OK:FL_BUSY;
     auto result=retireReadLeases(ch,r.value);
     if(result!=FL_OK)return result;
     fltrace::Scope trace("reader.retire",fltrace::id(ch->name.c_str()));
     auto retired=ch->readers.retired(r);traceReadState(trace,ch);
     if(trace.active)trace.event.fence=r.value;
-    return trace.result(retired);
+    return trace.result(retired!=FL_OK?retired:lost);
 }
 
 FL_API flResult flFrameAgeNs(flChannel* ch,const flFrame* frame,uint64_t* ageNs) {

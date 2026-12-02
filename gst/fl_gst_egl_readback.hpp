@@ -18,6 +18,11 @@
 #include <cstdio>
 #include <cstring>
 #include <limits>
+#include <condition_variable>
+#include <mutex>
+#include <thread>
+#include <vector>
+#include <pthread.h>
 
 class FrameLinkEglReadback {
     int fd_=-1;
@@ -135,13 +140,16 @@ public:
     // the driver tears it down when the thread exits (a GLib pool thread, about
     // 15 s later), and on NVIDIA that teardown stalled the reading thread's
     // readback by about 40 ms (docs/m6/cpu-path/linux-gpu-readback-rate).
-    bool prepare(const uint8_t node[8],uint32_t width,uint32_t height){
+    //
+    // keepThread: the caller is the thread that will read (FrameLinkEglReader),
+    // so its per-thread EGL state is kept for those reads.
+    bool prepare(const uint8_t node[8],uint32_t width,uint32_t height,bool keepThread=false){
         if(!width||!height||width>uint32_t(std::numeric_limits<GLsizei>::max())||height>uint32_t(std::numeric_limits<GLsizei>::max()))return false;
         uint32_t maj=0,min=0;nodeOf(node,maj,min);
         const bool threadHadContext=eglGetCurrentContext()!=EGL_NO_CONTEXT;
         bool ok=false;
         {Restore restore;ok=bind(maj,min,width,height);}
-        if(!threadHadContext)eglReleaseThread();
+        if(!threadHadContext&&!keepThread)eglReleaseThread();
         return ok;
     }
     uint64_t gpuCopyBytes()const{return gpuCopyBytes_;}
@@ -179,4 +187,108 @@ public:
         glFinish();ok=glGetError()==GL_NO_ERROR&&ok;
         glDeleteTextures(1,&texture);destroy_(display_,image);return ok;
     }
+};
+
+// Reader threads own the staging context (decision 15, Jon chose A and 1a;
+// docs/m6/fault-coverage/remaining-cells/feed-startup). The first time a thread
+// makes an EGL context current, the NVIDIA driver spends about 30 ms; when a
+// thread that held a context exits, its teardown stalls other readers by about
+// 40 ms (docs/m6/cpu-path/linux-gpu-readback-rate). So the context is opened at
+// start(), before any frame, and closed after the last frame, both on the
+// reader thread. Threads are never exited: a reader returns its thread to a
+// process-wide idle pool when it is destroyed, and the next reader reuses it,
+// so sessions do not create a thread (and a glibc malloc arena) each time.
+// There are at most as many threads as receivers that were alive at once.
+// read() is synchronous: the caller keeps the frame, and its slot, until the
+// GPU read has finished.
+class FrameLinkEglReaderThread {
+    enum Job{NONE,OPEN,READ,CLOSE};
+    std::mutex mutex_;
+    std::condition_variable wake_,done_;
+    std::thread::id threadId_;
+    Job job_=NONE;
+    uint8_t node_[8]{};uint32_t width_=0,height_=0;
+    flChannel* channel_=nullptr;const flFrame* frame_=nullptr;const GstFrameLinkMemoryPolicy* policy_=nullptr;
+    void* output_=nullptr;size_t bytes_=0;
+    bool ok_=false;uint64_t gpuCopyBytes_=0,readbackBytes_=0;
+    void run(){
+        pthread_setname_np(pthread_self(),"fl-egl-reader");
+        FrameLinkEglReadback* readback=nullptr;
+        for(;;){
+            std::unique_lock<std::mutex> lock(mutex_);
+            wake_.wait(lock,[&]{return job_!=NONE;});
+            const Job job=job_;lock.unlock();
+            bool ok=false;
+            if(job==OPEN){
+                delete readback;readback=new FrameLinkEglReadback;
+                ok=width_&&height_&&readback->prepare(node_,width_,height_,true);
+            }else if(job==READ){
+                // A failed or skipped prepare leaves read() to initialize, still here.
+                if(!readback)readback=new FrameLinkEglReadback;
+                ok=readback->read(channel_,*frame_,*policy_,output_,bytes_);
+            }else{
+                delete readback;readback=nullptr;   // releases context and display here
+                eglReleaseThread();ok=true;
+            }
+            lock.lock();
+            ok_=ok;
+            if(job==READ){gpuCopyBytes_=readback->gpuCopyBytes();readbackBytes_=readback->readbackBytes();}
+            job_=NONE;lock.unlock();done_.notify_all();
+        }
+    }
+    bool call(Job job){
+        std::unique_lock<std::mutex> lock(mutex_);
+        job_=job;wake_.notify_one();
+        done_.wait(lock,[&]{return job_==NONE;});
+        return ok_;
+    }
+    static std::mutex& poolMutex(){static std::mutex m;return m;}
+    static std::vector<FrameLinkEglReaderThread*>& idle(){static auto* v=new std::vector<FrameLinkEglReaderThread*>;return *v;}
+    FrameLinkEglReaderThread(){std::thread t([this]{run();});threadId_=t.get_id();t.detach();}
+public:
+    // Idle threads live until the process exits; they hold no context.
+    static FrameLinkEglReaderThread* acquire(){
+        {std::lock_guard<std::mutex> lock(poolMutex());auto& v=idle();
+         if(!v.empty()){auto* t=v.back();v.pop_back();return t;}}
+        return new FrameLinkEglReaderThread;
+    }
+    void release(){call(CLOSE);std::lock_guard<std::mutex> lock(poolMutex());idle().push_back(this);}
+    bool open(const uint8_t node[8],uint32_t width,uint32_t height){
+        memcpy(node_,node,8);width_=width;height_=height;return call(OPEN);
+    }
+    bool read(flChannel* channel,const flFrame& frame,const GstFrameLinkMemoryPolicy& policy,void* output,size_t bytes){
+        channel_=channel;frame_=&frame;policy_=&policy;output_=output;bytes_=bytes;
+        gpuCopyBytes_=readbackBytes_=0;return call(READ);
+    }
+    uint64_t gpuCopyBytes()const{return gpuCopyBytes_;}
+    uint64_t readbackBytes()const{return readbackBytes_;}
+    std::thread::id id()const{return threadId_;}
+};
+
+// One receiver's reader: a pooled thread from start() until destruction.
+class FrameLinkEglReader {
+    FrameLinkEglReaderThread* thread_=nullptr;
+    bool prepared_=false;
+public:
+    FrameLinkEglReader()=default;
+    FrameLinkEglReader(const FrameLinkEglReader&)=delete;
+    FrameLinkEglReader& operator=(const FrameLinkEglReader&)=delete;
+    // Takes a thread and opens the staging context on it (node and geometry as
+    // for FrameLinkEglReadback::prepare; zero geometry skips preparation).
+    // Returns whether the context is ready; on false the first read initializes.
+    bool start(const uint8_t node[8],uint32_t width,uint32_t height){
+        if(thread_)return prepared_;
+        thread_=FrameLinkEglReaderThread::acquire();
+        prepared_=thread_->open(node,width,height);
+        return prepared_;
+    }
+    // FrameLinkEglReadback::read on the reader thread; waits for it to finish.
+    bool read(flChannel* channel,const flFrame& frame,const GstFrameLinkMemoryPolicy& policy,void* output,size_t bytes){
+        if(!thread_){static const uint8_t none[8]{};start(none,0,0);}
+        return thread_->read(channel,frame,policy,output,bytes);
+    }
+    uint64_t gpuCopyBytes()const{return thread_?thread_->gpuCopyBytes():0;}
+    uint64_t readbackBytes()const{return thread_?thread_->readbackBytes():0;}
+    bool threadId(std::thread::id& id)const{if(!thread_)return false;id=thread_->id();return true;}
+    ~FrameLinkEglReader(){if(thread_)thread_->release();}
 };

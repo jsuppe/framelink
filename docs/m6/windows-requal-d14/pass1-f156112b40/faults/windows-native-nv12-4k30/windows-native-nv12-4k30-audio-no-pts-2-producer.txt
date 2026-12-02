@@ -1,0 +1,33 @@
+audio.push_burst.max=0
+audio.push_interval.ms=n=399 p50=10.00 p95=11.00 p99=11.01 max=11.50 min=8.56
+audio.push_lateness.ms=n=399 p50=0.86 p95=1.77 p99=1.99 max=2.50 min=0.01
+cpu.percent=7.82
+ended_monotonic_us=965098755675
+fault.dropped_blocks=0
+fault.dropped_samples=0
+fault.elapsed_us=0
+fault.executed=1
+fault.gap_ns=-1
+fault.start_monotonic_us=965098755570
+handles=1673..1673 min=1673 max=1673
+handles.slope.per_min=0.00
+injection.elapsed_us=0
+injection.executed=0
+injection.frame=0
+injection.requested_ms=0
+injection.stage=none
+injection.start_monotonic_us=0
+mem.kb=148268..148268 min=148268 max=148268
+mem.kind=private
+mem.slope.kb_per_min=0.00
+pushed.frames=180
+pushed.samples=288000
+result=error: PCM requires valid PTS, duration and TIME segment
+result.debug=%USERPROFILE%\dev\apichk\d14\src\gst\gstframelinkaudio.cpp(29): reject (): /GstPipeline:pipeline0/GstFrameLinkAvSink:s/GstFrameLinkAudioSink:audio: FrameLink audio rejected before serialization
+result.source=/GstPipeline:pipeline0/GstFrameLinkAvSink:s/GstFrameLinkAudioSink:audio
+series.t_cpums_memkb_handles_threads=0.0:156:6620:235:12;1.1:1375:147364:2666:40;2.1:1859:148268:1673:40;3.2:1922:148268:1673:40;4.2:2016:148268:1673:40;5.3:2125:148268:1673:40;6.3:2188:148268:1673:40;6.4:2219:62144:1525:17;
+threads=40..40 min=40 max=40
+threads.slope.per_min=0.00
+video.push_burst.max=0
+video.push_interval.ms=n=120 p50=33.01 p95=34.02 p99=34.52 max=34.73 min=32.00
+video.push_lateness.ms=n=120 p50=0.97 p95=1.62 p99=1.84 max=1.87 min=0.02

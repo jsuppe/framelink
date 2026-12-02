@@ -1,0 +1,51 @@
+arrival.budget_ms=34
+complete=yes
+config=BGRA 3840x2160@30 bin shared-cpu 12s
+consumer.pid=23440
+exit=0/99
+expected.frames=360
+expected.samples=576000
+fault=consumer-kill
+fault.at_s=6
+fault.bound_ms=2000
+fault.detection_ms=6.2
+fault.pass=yes
+fault.survivor_error_stable=yes
+fault.survivor_result=error: FrameLink peer closed or failed
+harness.malloc=default
+label=windows-shared-cpu-bgra-4k30-consumer-kill-3
+output.async=false
+output.queue_buffers=1
+output.sync=false
+playback.latency_ms=0
+producer.audio.push_burst.max=0
+producer.audio.push_interval.ms=n=391 p50=10.00 p95=11.00 p99=11.01 max=11.02 min=8.99
+producer.audio.push_lateness.ms=n=391 p50=0.85 p95=1.85 p99=1.95 max=1.98 min=0.00
+producer.cpu.percent=17.07
+producer.ended_monotonic_us=967287687254
+producer.handles=1492..1492 min=1492 max=1492
+producer.handles.slope.per_min=-0.00
+producer.injection.elapsed_us=0
+producer.injection.executed=0
+producer.injection.frame=0
+producer.injection.requested_ms=0
+producer.injection.stage=none
+producer.injection.start_monotonic_us=0
+producer.mem.kb=80724..80728 min=80724 max=80728
+producer.mem.kind=private
+producer.mem.slope.kb_per_min=224.31
+producer.pid=29288
+producer.pushed.frames=177
+producer.pushed.samples=283680
+producer.result=error: FrameLink peer closed or failed
+producer.result.debug=required session tracks not ready or cancelled; %USERPROFILE%\dev\apichk\d14\src\gst\gstframelinkaudio.cpp(35): rejectSession (): /GstPipeline:pipeline0/GstFrameLinkAvSink:s/GstFrameLinkAudioSink:audio: FrameLink audio session ended
+producer.result.source=/GstPipeline:pipeline0/GstFrameLinkAvSink:s/GstFrameLinkAudioSink:audio
+producer.series.t_cpums_memkb_handles_threads=0.0:94:6660:229:12;1.1:1281:80100:2485:18;2.1:1844:80724:1492:18;3.2:2016:80724:1492:18;4.3:2188:80724:1492:18;5.3:2391:80728:1492:18;6.0:2562:15608:1484:16;
+producer.threads=18..18 min=18 max=18
+producer.threads.slope.per_min=0.00
+producer.video.push_burst.max=0
+producer.video.push_interval.ms=n=117 p50=33.02 p95=34.00 p99=34.05 max=34.51 min=32.00
+producer.video.push_lateness.ms=n=117 p50=0.75 p95=1.47 p99=1.71 max=1.73 min=0.03
+seconds=12
+video.pool=2
+video.queue=1

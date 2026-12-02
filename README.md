@@ -9,11 +9,14 @@ matrix below rather than assuming every pipeline is zero-copy.
 and **Android** (AHardwareBuffer) share the core C API. Platform headers expose
 interop handles; allocation/format/fence support still depends on the driver.
 
-## Status — November 17, 2026
+## Status — December 1, 2026
 
-**M6 is ready for the approved Windows scope, and the Windows API is frozen at
-`060c54e4` (tag `m6-windows-api-freeze`, `FL_VERSION` 6).** M6 for Linux and
-Android is open and deferred; M7 (release) is held. See the
+**M6 is closed on Windows, Linux and Android, and the API is frozen at
+`679fd97376` (tag `m6-windows-api-freeze-2`, `FL_VERSION` 6).** Supported
+configurations and recorded limits are in the
+[acceptance review](docs/m6/EVIDENCE_REVIEW_20261201.md) and
+[platform limits](docs/m6/PLATFORM_LIMITS.md). The Linux/Android M6 work is on
+open PRs #47 and #48. M7 (release) is held until Jon starts it. See the
 [project status page](docs/STATUS.md) for supported configurations, exclusions,
 current revisions and open decisions.
 
@@ -73,7 +76,7 @@ Start here:
 - [Remaining milestone roadmap](docs/REMAINING_ROADMAP.md)
 
 Evidence documents are dated snapshots; [docs/STATUS.md](docs/STATUS.md) is the
-current status. There is no tagged release yet (M7 is held).
+current status. There is no release yet (M7 is held); the `m6-windows-api-freeze*` tags are API freezes, not releases.
 
 ```c
 // consumer — owns the buffers
@@ -197,8 +200,8 @@ Fan-out to multiple consumers of one channel is not implemented (use separate ch
 see the [A/V contract](docs/GSTREAMER_AV_CONTRACT.md) and
 [platform qualification](docs/m5b/platform-qualification/README.md).
 [Checkable roadmap](docs/ROADMAP_TASKS.md) distinguishes implemented, locally
-qualified and merged work. M6 is ready for the Windows scope; Linux/Android M6
-and the M7 release are next, in an order Jon has not yet chosen.
+qualified and merged work. M6 is closed on all three platforms; the M7 release
+is next, when Jon starts it.
 
 [Performance evidence](docs/m5a/multihop-performance-20261101/README.md) records
 supported one/two-boundary1080p60 paths with two original allocations: nominal

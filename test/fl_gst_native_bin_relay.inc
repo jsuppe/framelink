@@ -1,3 +1,4 @@
+#include "fl_test_loopback.h"
 // In-process GStreamer bin relays, shared by Windows (D3D11), desktop Linux and Android
 // (DMA-BUF); included by fl_gst_native_relay.cpp. A real native producer
 // (framelinkavsink with native-memory, writing into its own pool) feeds a
@@ -13,7 +14,7 @@
 #include <mutex>
 namespace binrelay {
 static void avStreamPair(GSocketConnection**a,GSocketConnection**b){
- auto*l=g_socket_listener_new();auto port=g_socket_listener_add_any_inet_port(l,nullptr,nullptr);CHECK(port);
+ auto*l=g_socket_listener_new();auto port=flTestLoopbackPort(l);CHECK(port);
  std::thread peer([&]{*a=g_socket_listener_accept(l,nullptr,nullptr,nullptr);});
  auto*c=g_socket_client_new();g_socket_client_set_timeout(c,2);*b=g_socket_client_connect_to_host(c,"127.0.0.1",port,nullptr,nullptr);
  peer.join();CHECK(*a&&*b);g_object_unref(c);g_object_unref(l);

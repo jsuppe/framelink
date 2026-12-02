@@ -16,6 +16,8 @@
 #include "framelink_memory.h"
 #include "fl_read_ledger.hpp"
 #include "fl_pending.hpp"
+#include "fl_credit.hpp"
+#include <chrono>
 #include "fl_buffer_refs.hpp"
 #include "fl_arrival.hpp"
 #include "fl_layout.h"
@@ -112,6 +114,10 @@ struct flChannel {
     ComPtr<ID3D11Fence> readyFence, consumedFence;
     HANDLE readyShared = nullptr, consumedShared = nullptr;
     HANDLE waitEvent = nullptr;
+    HANDLE creditTimer = nullptr; // producer: precise pauses while waiting for credit
+    // Producer credit (decision 16): the consumer's shared block, mapped on both sides.
+    HANDLE creditShared = nullptr;
+    fl::CreditBlock* creditView = nullptr;
 
     std::vector<flImage*> images;
     std::vector<uint64_t> slotReadyValue; // producer: last value signalled per slot
@@ -128,8 +134,12 @@ struct flChannel {
     std::promise<bool> listenerReady;
     std::atomic<bool> stop{false};
     std::atomic<bool> peerGone{false};
+    // A fence completed with an error or the device reports removed (decision 13).
+    // Sticky: every later frame or lease call returns FL_DEVICE_LOST.
+    std::atomic<bool> deviceLost{false};
     std::mutex pendingMutex;
     fl::PendingFrames pending; // announced, not yet acquired
+    fl::ConsumerCredit credit; // decision 16: opt-in producer credit
     fl::ReadLedger readers;
     std::array<LeaseCompletion,fl::ReadLedger::MaxReaders> leaseCompletions;
     bool frameHeld = false;
@@ -140,9 +150,34 @@ struct flChannel {
 
     // --- producer only ---
     fl::Channel link;
+    fl::ProducerCredit producerCredit; // read from creditView on every acquire
 };
 
 namespace {
+
+// Test-only fault injection (M6 decision 13, B2). FRAMELINK_TEST_FAULTS is
+// read once per process; unset (the normal case) it does nothing.
+// device-removed-after=N: once consumers in this process have acquired N
+// frames, every fence reads UINT64_MAX and every device reports removed, as
+// after a TDR or adapter removal.
+std::atomic<uint64_t> g_framesAcquired{0};
+uint64_t testDeviceRemovedAfter() {
+    static const uint64_t after=[]{
+        unsigned long long v=0;const char* env=getenv("FRAMELINK_TEST_FAULTS");
+        for(const char* p=env;p && *p;){const char* end=strchr(p,',');if(!end)end=p+strlen(p);
+            if(sscanf(p,"device-removed-after=%llu",&v)==1)return uint64_t(v);p=*end?end+1:end;}
+        return uint64_t(0);
+    }();
+    return after;
+}
+bool testDeviceRemoved() {const uint64_t n=testDeviceRemovedAfter();return n && g_framesAcquired.load()>=n;}
+// Every fence read and device-removed check goes through these.
+template<class F> uint64_t completedValue(const F& fence) {return testDeviceRemoved()?UINT64_MAX:fence->GetCompletedValue();}
+template<class D> bool deviceRemoved(const D& device) {return testDeviceRemoved() || FAILED(device->GetDeviceRemovedReason());}
+// A shared fence reads UINT64_MAX when ANY device holding it goes away: our
+// own device's removal (device loss) or the peer process's death (measured:
+// the producer-kill fault test). Only our own removed device is device loss.
+template<class D> flResult fenceLost(const D& device) {return device && deviceRemoved(device)?FL_DEVICE_LOST:FL_DISCONNECTED;}
 
 constexpr uint32_t kMaxPool = fl::kMaxPool;
 // Windows-only optional capability. Requiring it selects pull duplication,
@@ -211,14 +246,15 @@ flResult attachDevice(flChannel* ch, flD3D11DeviceOwner* owner,
                       const uint8_t* luid, bool checkLuid) {
     auto attachment=std::make_shared<DeviceAttachment>();
     std::lock_guard<std::mutex> lock(owner->mutex);
-    if(owner->poisoned || FAILED(owner->device->GetDeviceRemovedReason())) {
-        owner->poisoned=true; return FL_DISCONNECTED;
-    }
+    // A removed device is device loss (decision 13); a pool poisoned for an
+    // unsafe retirement on a live device stays a disconnect.
+    if(deviceRemoved(owner->device)) {owner->poisoned=true;return FL_DEVICE_LOST;}
+    if(owner->poisoned)return FL_DISCONNECTED;
     if(checkLuid && (!luid || memcmp(luid,owner->luid,8)))return FL_ADAPTER_MISMATCH;
     if(owner->attached)return FL_BUSY;
     if(owner->retiringFence) {
-        const auto completed=owner->retiringFence->GetCompletedValue();
-        if(completed==UINT64_MAX){owner->poisoned=true;return FL_DISCONNECTED;}
+        const auto completed=completedValue(owner->retiringFence);
+        if(completed==UINT64_MAX){owner->poisoned=true;return fenceLost(owner->device);}
         if(completed<owner->retiringValue)return FL_BUSY;
         owner->retiringFence.Reset();owner->retiringValue=0;
     }
@@ -344,7 +380,9 @@ bool resetSync(flChannel* ch) {
     ch->readyValue = 0;
     {
         std::lock_guard<std::mutex> hold(ch->pendingMutex);
-        ch->pending.clear(); // announced against the old fence
+        ch->pending.resetTimeline(); // announced against the old fence
+        ch->credit.reset();
+        if(ch->creditView)ch->creditView->taken.store(0,std::memory_order_release);
         ch->readers.resetEpoch();ch->heldReady=0;
     }
     ++ch->info.generation;
@@ -356,6 +394,56 @@ bool resetSync(flChannel* ch) {
 // Duplicate the current ring into `peerPid` and describe it. Called at attach
 // and again after flRequestGeometry reallocates, which is the whole reason it
 // is a function rather than inline handshake code.
+// Consumer: producer credit (fl_credit.hpp) through the shared block. The pipe
+// is synchronous, so it cannot be written while the accept thread is blocked
+// reading it. pendingMutex held.
+bool ensureCreditBlock(flChannel* ch) {
+    if (ch->creditView) return true;
+    HANDLE h = CreateFileMappingW(INVALID_HANDLE_VALUE, nullptr, PAGE_READWRITE, 0,
+                                  sizeof(fl::CreditBlock), nullptr);
+    if (!h) return false;
+    void* v = MapViewOfFile(h, FILE_MAP_ALL_ACCESS, 0, 0, sizeof(fl::CreditBlock));
+    if (!v) { CloseHandle(h); return false; }
+    ch->creditShared = h;
+    ch->creditView = new (v) fl::CreditBlock();
+    return true;
+}
+bool publishCredit(flChannel* ch, const fl::FrameTakenMsg& m) {
+    // Created on first use, so a depth published before the first handover is kept.
+    if (!ensureCreditBlock(ch)) return false;
+    ch->creditView->depth.store(m.depth, std::memory_order_release);
+    ch->creditView->taken.store(m.takenValue, std::memory_order_release);
+    return true;
+}
+bool creditPeerAttached(flChannel* ch) { return ch->peerFeatures && !ch->peerGone.load(); }
+bool sendCredit(flChannel* ch, bool force) {
+    fl::FrameTakenMsg m{};
+    return !fl::creditDue(ch, force, m) || publishCredit(ch, m);
+}
+void releaseCreditBlock(flChannel* ch) {
+    if (ch->creditView) UnmapViewOfFile(ch->creditView);
+    if (ch->creditShared) CloseHandle(ch->creditShared);
+    ch->creditView = nullptr; ch->creditShared = nullptr;
+}
+
+// Producer: a 0.5 ms pause on a high-resolution waitable timer, independent of
+// the system timer resolution; a yield where such a timer is unavailable.
+#ifndef CREATE_WAITABLE_TIMER_HIGH_RESOLUTION
+#define CREATE_WAITABLE_TIMER_HIGH_RESOLUTION 0x00000002
+#endif
+void creditPause(flChannel* ch) {
+    if (!ch->creditTimer)
+        ch->creditTimer = CreateWaitableTimerExW(nullptr, nullptr, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS);
+    if (ch->creditTimer) {
+        LARGE_INTEGER due; due.QuadPart = -5000; // relative, 100 ns units
+        if (SetWaitableTimer(ch->creditTimer, &due, 0, nullptr, nullptr, FALSE)) {
+            WaitForSingleObject(ch->creditTimer, INFINITE);
+            return;
+        }
+    }
+    SwitchToThread();
+}
+
 bool handOverRing(flChannel* ch, fl::Channel& link, uint32_t peerPid) {
     HANDLE peerProc = OpenProcess(PROCESS_DUP_HANDLE, FALSE, peerPid);
     if (!peerProc) {
@@ -368,10 +456,13 @@ bool handOverRing(flChannel* ch, fl::Channel& link, uint32_t peerPid) {
     pd.height = ch->info.height;
     pd.format = (uint32_t)ch->info.format;
     pd.poolSize = (uint32_t)ch->images.size();
+    // The credit block goes only to a producer that supports credit.
+    const bool credit=(ch->peerFeatures & fl::ProducerCreditFeature) && ensureCreditBlock(ch);
     if (ch->peerFeatures & (kPullRingFeature << 16)) {
         for(size_t i=0;i<ch->images.size();++i)pd.texture[i]=(uint64_t)(uintptr_t)ch->images[i]->shared;
         pd.readyFence=(uint64_t)(uintptr_t)ch->readyShared;
         pd.consumedFence=(uint64_t)(uintptr_t)ch->consumedShared;
+        if(credit)pd.modifier=(uint64_t)(uintptr_t)ch->creditShared;
         CloseHandle(peerProc);
         return link.send(fl::MsgType::RingDesc,pd);
     }
@@ -390,6 +481,12 @@ bool handOverRing(flChannel* ch, fl::Channel& link, uint32_t peerPid) {
                          FALSE, DUPLICATE_SAME_ACCESS);
     pd.readyFence = (uint64_t)(uintptr_t)dupReady;
     pd.consumedFence = (uint64_t)(uintptr_t)dupConsumed;
+    if (ok && credit) {
+        HANDLE dupCredit = nullptr;
+        ok = DuplicateHandle(GetCurrentProcess(), ch->creditShared, peerProc, &dupCredit, 0,
+                             FALSE, DUPLICATE_SAME_ACCESS) != 0;
+        pd.modifier = (uint64_t)(uintptr_t)dupCredit;
+    }
     CloseHandle(peerProc);
     if (!ok) {
         FL_LOG_ERR("framelink: DuplicateHandle into producer failed");
@@ -420,7 +517,7 @@ void acceptLoop(flChannel* ch) {
         // might interpret differently.
         fl::HelloMsg hello{};
         hello.version = FL_VERSION;
-        hello._pad=fl::localFeatures(ch->flags)|kPullRingFeature;
+        {std::lock_guard<std::mutex> hold(ch->pendingMutex);hello._pad=fl::localFeatures(ch->flags,ch->credit.enabled)|kPullRingFeature;}
         hello.pid = GetCurrentProcessId();
         hello.luidValid = 1;
         memcpy(hello.adapterLUID, ch->info.adapterLUID, 8);
@@ -447,13 +544,15 @@ void acceptLoop(flChannel* ch) {
             {
             std::lock_guard<std::mutex> hold(ch->pendingMutex);
             ch->peerFeatures=ph->_pad;
-            if(ch->poolPins->load() || !ch->readers.empty() || ch->frameHeld || ch->consumedFence->GetCompletedValue()<ch->heldReady ||
-               !ch->pending.all([ch](const fl::PendingFrame& f){return ch->readyFence->GetCompletedValue()>=f.ready;})) {
+            if(ch->poolPins->load() || !ch->readers.empty() || ch->frameHeld || completedValue(ch->consumedFence)<ch->heldReady ||
+               !ch->pending.all([ch](const fl::PendingFrame& f){return completedValue(ch->readyFence)>=f.ready;})) {
                 link.send(fl::MsgType::Busy);
                 continue;
             }
         }
-        if (!resetSync(ch) || !handOverRing(ch, link, link.peerPid())) continue;
+        if (!resetSync(ch)) continue;
+        {std::lock_guard<std::mutex> hold(ch->pendingMutex);sendCredit(ch,true);}
+        if (!handOverRing(ch, link, link.peerPid())) continue;
         }
 
         ch->peerGone = false;
@@ -479,7 +578,7 @@ void acceptLoop(flChannel* ch) {
                     // between here and the new ring being live.
                     {
                         std::lock_guard<std::mutex> hold(ch->pendingMutex);
-                        if(!ch->readers.empty() || ch->frameHeld || ((ch->flags & (FL_GPU_SYNC|FL_DEFER_RELEASE)) && ch->consumedFence->GetCompletedValue()<ch->heldReady)){if(!handOverRing(ch,link,link.peerPid()))break;continue;}
+                        if(!ch->readers.empty() || ch->frameHeld || ((ch->flags & (FL_GPU_SYNC|FL_DEFER_RELEASE)) && completedValue(ch->consumedFence)<ch->heldReady)){if(!handOverRing(ch,link,link.peerPid()))break;continue;}
                         ch->pending.clear(); // stale: the old ring is going away
                     }
                     const uint32_t pool = (uint32_t)ch->images.size();
@@ -498,6 +597,8 @@ void acceptLoop(flChannel* ch) {
                     }
                     FL_LOG("framelink: '%s' reallocated to %ux%u at the producer's request",
                            ch->name.c_str(), g->width, g->height);
+                    // The new timeline's credit is published before the ring.
+                    {std::lock_guard<std::mutex> hold(ch->pendingMutex);sendCredit(ch,true);}
                 }
                 if (!handOverRing(ch, link, link.peerPid())) break;
                 continue;
@@ -520,6 +621,7 @@ void acceptLoop(flChannel* ch) {
             frame.sequence=++ch->sequence;
             if(ch->flags & FL_TRACK_ARRIVAL)frame.arrival=fl::arrivalNowNs();
             ch->pending.push(frame);
+            sendCredit(ch,false); // a replaced frame is discarded: credit moves
         }
         ch->peerGone = true;
         FL_LOG("framelink: producer detached from '%s'", ch->name.c_str());
@@ -545,6 +647,7 @@ FL_API const char* flResultString(flResult r) {
         case FL_OOM: return "out of memory";
         case FL_INTERNAL: return "internal error";
         case FL_BUSY: return "channel already has a producer";
+        case FL_DEVICE_LOST: return "GPU device lost or reset";
     }
     return "unknown";
 }
@@ -811,7 +914,7 @@ FL_API flResult flOpenProducerD3D11BoundedWithDeviceOwner(flD3D11DeviceOwner* ow
 static flResult importRing(flChannel* ch, const fl::RingDescMsg* source) {
     fl::RingDescMsg local=*source;
     const bool pull=(ch->peerFeatures & (kPullRingFeature<<16))!=0;
-    if(pull) { memset(local.texture,0,sizeof(local.texture)); local.readyFence=local.consumedFence=0; }
+    if(pull) { memset(local.texture,0,sizeof(local.texture)); local.readyFence=local.consumedFence=0; local.modifier=0; }
     const fl::RingDescMsg* pd=&local;
     // Descriptor ownership transfers on receipt, including every failure path.
     // Stage all imports before replacing the old ring and borrowed image identity.
@@ -820,11 +923,12 @@ static flResult importRing(flChannel* ch, const fl::RingDescMsg* source) {
         bool transferred=false;
         ~Incoming() {
             if(transferred)return;
-            uint64_t handles[FL_MAX_POOL_SIZE+2]{};
+            uint64_t handles[FL_MAX_POOL_SIZE+3]{};
             for(uint32_t i=0;i<pd->poolSize && i<FL_MAX_POOL_SIZE;++i)handles[i]=pd->texture[i];
             handles[FL_MAX_POOL_SIZE]=pd->readyFence;
             handles[FL_MAX_POOL_SIZE+1]=pd->consumedFence;
-            for(size_t i=0;i<FL_MAX_POOL_SIZE+2;++i)if(handles[i]) {
+            handles[FL_MAX_POOL_SIZE+2]=pd->modifier; // the credit block, when sent
+            for(size_t i=0;i<FL_MAX_POOL_SIZE+3;++i)if(handles[i]) {
                 bool duplicate=false;
                 for(size_t j=0;j<i;++j)if(handles[j]==handles[i])duplicate=true;
                 if(!duplicate)CloseHandle((HANDLE)(uintptr_t)handles[i]);
@@ -844,6 +948,7 @@ static flResult importRing(flChannel* ch, const fl::RingDescMsg* source) {
         bool ok=true;
         for(uint32_t i=0;i<source->poolSize && ok;++i)ok=duplicate(source->texture[i],local.texture[i]);
         ok=ok && duplicate(source->readyFence,local.readyFence) && duplicate(source->consumedFence,local.consumedFence);
+        if(ok && source->modifier)ok=duplicate(source->modifier,local.modifier);
         CloseHandle(process);
         if(!ok)return FL_ACCESS_DENIED;
     }
@@ -868,6 +973,12 @@ static flResult importRing(flChannel* ch, const fl::RingDescMsg* source) {
     ComPtr<ID3D11Fence> ready,consumed;
     if(FAILED(dev5->OpenSharedFence((HANDLE)(uintptr_t)pd->readyFence,IID_PPV_ARGS(&ready))) ||
        FAILED(dev5->OpenSharedFence((HANDLE)(uintptr_t)pd->consumedFence,IID_PPV_ARGS(&consumed))))return FL_INTERNAL;
+    // Read-only view of the consumer's credit block (decision 16).
+    fl::CreditBlock* creditView=nullptr;
+    if(pd->modifier) {
+        creditView=static_cast<fl::CreditBlock*>(MapViewOfFile((HANDLE)(uintptr_t)pd->modifier,FILE_MAP_READ,0,0,sizeof(fl::CreditBlock)));
+        if(!creditView)return FL_INTERNAL;
+    }
     // Allocate bookkeeping before committing, so old imports stay intact on error.
     std::vector<flImage*> images;images.reserve(staged.size());
     std::vector<uint64_t> slots(staged.size(),0);
@@ -880,6 +991,9 @@ static flResult importRing(flChannel* ch, const fl::RingDescMsg* source) {
     ch->readyShared=(HANDLE)(uintptr_t)pd->readyFence;
     ch->consumedShared=(HANDLE)(uintptr_t)pd->consumedFence;
     ch->readyFence=ready;ch->consumedFence=consumed;
+    releaseCreditBlock(ch);
+    ch->creditShared=(HANDLE)(uintptr_t)pd->modifier;ch->creditView=creditView;
+    ch->producerCredit=fl::ProducerCredit{}; // the consumer's taken value restarts with the ring
     incoming.transferred=true;
     ch->ctx->Flush();
     ch->info.generation=pd->generation;ch->info.width=pd->width;ch->info.height=pd->height;
@@ -917,6 +1031,7 @@ FL_API flResult flRequestGeometry(flChannel* ch, uint32_t width, uint32_t height
             if(pd->texture[i])CloseHandle((HANDLE)(uintptr_t)pd->texture[i]);
         if(pd->readyFence)CloseHandle((HANDLE)(uintptr_t)pd->readyFence);
         if(pd->consumedFence)CloseHandle((HANDLE)(uintptr_t)pd->consumedFence);
+        if(pd->modifier)CloseHandle((HANDLE)(uintptr_t)pd->modifier);
         return trace.result(FL_OK);
     }
     ch->readyValue = 0; // fences are fresh with the new ring
@@ -928,12 +1043,29 @@ FL_API flResult flAcquireBuffer(flChannel* ch, flBuffer* out, uint32_t timeoutMs
 
     if (!ch || ch->isConsumer || !out) return trace.result(FL_INVALID);
     if (!ch->link.connected()) return trace.result(FL_DISCONNECTED);
-    const DWORD deadline = GetTickCount() + timeoutMs;
+    // A precise deadline: GetTickCount advances in timer ticks (about 15.6 ms),
+    // so a loop that re-reads it can see a short wait as expired (decision 14:
+    // with producer credit's short pauses, 200 ms bursts dropped frames that
+    // a 5 ms buffer-wait-ms should have absorbed).
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(timeoutMs);
     for (;;) {
-        const uint64_t consumed = ch->consumedFence->GetCompletedValue();
-        if(consumed==UINT64_MAX)return trace.result(FL_DISCONNECTED); // device removed, not all slots free
+        // Our own removed device is device loss even while the fences still
+        // read normally (measured: after an adapter removal the producer only
+        // timed out, its consumer having stopped releasing). Decision 13.
+        if (ch->deviceLost.load() || (ch->device && deviceRemoved(ch->device))) {
+            ch->deviceLost=true;return trace.result(FL_DEVICE_LOST);
+        }
+        const uint64_t consumed = completedValue(ch->consumedFence);
+        if(consumed==UINT64_MAX){ // a device holding the fence is gone; not all slots free
+            const flResult lost=fenceLost(ch->device);if(lost==FL_DEVICE_LOST)ch->deviceLost=true;
+            return trace.result(lost);
+        }
+        // Producer credit: stay within the consumer's unread queue.
+        if(ch->creditView){fl::FrameTakenMsg m{};m.takenValue=ch->creditView->taken.load(std::memory_order_acquire);
+            m.depth=ch->creditView->depth.load(std::memory_order_acquire);ch->producerCredit.apply(m);}
+        const bool credited=ch->producerCredit.permits(ch->readyValue);
         bool localBlocked = false;
-        for (size_t i = 0; i < ch->images.size(); ++i) {
+        for (size_t i = 0; credited && i < ch->images.size(); ++i) {
             // Free once the consumer has promised never to read this slot's
             // previous contents again.
             if (ch->slotReadyValue[i] <= consumed) {
@@ -951,7 +1083,7 @@ FL_API flResult flAcquireBuffer(flChannel* ch, flBuffer* out, uint32_t timeoutMs
         // A dead consumer cannot advance this fence. Detect it even when no
         // free slot remains and hence no submit/write would see broken pipe.
         if (!ch->link.peerAlive()) return trace.result(FL_DISCONNECTED);
-        const DWORD now = GetTickCount();
+        const auto now = std::chrono::steady_clock::now();
         if (now >= deadline) {
             if (trace.active) {
                 static const bool ringTrace=[] {
@@ -973,13 +1105,19 @@ FL_API flResult flAcquireBuffer(flChannel* ch, flBuffer* out, uint32_t timeoutMs
         // here can miss a finalizer release between the scan and wait, then
         // sleep on an unrelated outstanding remote fence for the full timeout.
         // Poll local finalizers without accumulating repeated GPU event requests.
+        // Waiting for credit (the consumer to take a frame): pause briefly and
+        // precisely. Sleep(1) sleeps up to a whole timer tick (about 15.6 ms by
+        // default), longer than a typical buffer-wait-ms, which turned a
+        // burst the consumer could absorb into counted drops (decision 14).
+        if (!credited) { creditPause(ch); continue; }
         if (localBlocked) { Sleep(1); continue; }
         uint64_t oldest = UINT64_MAX;
         for (uint64_t v : ch->slotReadyValue)
             if (v > consumed && v < oldest) oldest = v;
         if (oldest == UINT64_MAX) { Sleep(1); continue; }
         ch->consumedFence->SetEventOnCompletion(oldest, ch->waitEvent);
-        fltrace::call("wait.consumed_fence", [&]{return WaitForSingleObject(ch->waitEvent, deadline-now);});
+        const DWORD remaining = (DWORD)std::chrono::duration_cast<std::chrono::milliseconds>(deadline - now).count() + 1;
+        fltrace::call("wait.consumed_fence", [&]{return WaitForSingleObject(ch->waitEvent, remaining);});
     }
 }
 
@@ -1040,6 +1178,9 @@ FL_API flResult flBeginSubmit(flChannel* ch, const flBuffer* buf, uint64_t* sign
     if (!ch || ch->isConsumer || !buf || !signalValue ||
         buf->slot >= ch->images.size() || buf->image != ch->images[buf->slot] ||
         ch->slotReadyValue[buf->slot] != UINT64_MAX) return trace.result(FL_INVALID);
+    if (ch->deviceLost.load() || (ch->device && deviceRemoved(ch->device))) {
+        ch->deviceLost=true;return trace.result(FL_DEVICE_LOST);
+    }
     if (!ch->link.connected()) return trace.result(FL_DISCONNECTED);
     if (ch->submittingValue) return trace.result(FL_BUSY);
     if((ch->peerFeatures&(fl::FrameMetadataFeature<<16))&&!ch->slotMetadata[buf->slot].version)return trace.result(FL_FORMAT_UNSUPPORTED);
@@ -1077,7 +1218,7 @@ FL_API flResult flAcquireFrame(flChannel* ch, flFrame* out, uint32_t timeoutMs) 
     fltrace::Scope trace("flAcquireFrame", fltrace::id(ch ? ch->name.c_str() : nullptr));
 
     if (!ch || !ch->isConsumer || !out) return trace.result(FL_INVALID);
-    const DWORD deadline = GetTickCount() + timeoutMs;
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(timeoutMs); // precise, as flAcquireBuffer
     for (;;) {
         uint32_t slot = 0;
         uint64_t ready = 0;
@@ -1086,9 +1227,22 @@ FL_API flResult flAcquireFrame(flChannel* ch, flFrame* out, uint32_t timeoutMs) 
         bool got = false;
         {
             std::lock_guard<std::mutex> hold(ch->pendingMutex);
+            if (ch->deviceLost.load()) return trace.result(FL_DEVICE_LOST);
+            // Our removed device is device loss, never readiness (decision 13):
+            // nothing is delivered. The fence and device exist only once a ring
+            // is attached.
+            const uint64_t readyCompleted=ch->readyFence?completedValue(ch->readyFence):0;
+            if (ch->device && deviceRemoved(ch->device)) {
+                ch->deviceLost=true;
+                return trace.result(FL_DEVICE_LOST);
+            }
+            // UINT64_MAX with our device alive means the producer's process
+            // or device is gone; that path is unchanged here (decision 13
+            // changes device loss only).
             if (!ch->pending.empty() && !ch->frameHeld &&
-                ((ch->flags & FL_GPU_SYNC) || ch->readyFence->GetCompletedValue() >= ch->pending.front().ready)) {
+                ((ch->flags & FL_GPU_SYNC) || readyCompleted >= ch->pending.front().ready)) {
                 const fl::PendingFrame f=ch->pending.pop();
+                ch->credit.note(f.ready);sendCredit(ch,true);
                 ch->frameHeld = true;ch->heldArrival=f.arrival;
                 ch->heldReady = f.ready;
                 ch->heldSlot = f.slot;ch->heldMetadata=f.metadata;
@@ -1100,6 +1254,7 @@ FL_API flResult flAcquireFrame(flChannel* ch, flFrame* out, uint32_t timeoutMs) 
             }
         }
         if (got) {
+            ++g_framesAcquired; // test fault injection's frame count only
             // The producer's GPU writes are not necessarily done yet; the fence
             // is what makes this zero-copy AND correct. An FL_GPU_SYNC consumer
             // waits on that fence inside its own submit, so blocking here would
@@ -1114,8 +1269,7 @@ FL_API flResult flAcquireFrame(flChannel* ch, flFrame* out, uint32_t timeoutMs) 
                 return trace.result(FL_OK);
         }
         if (ch->peerGone.load()) return trace.result(FL_DISCONNECTED);
-        const DWORD now = GetTickCount();
-        if (now >= deadline) return trace.result(FL_TIMEOUT);
+        if (std::chrono::steady_clock::now() >= deadline) return trace.result(FL_TIMEOUT);
         Sleep(1);
     }
 }
@@ -1163,8 +1317,11 @@ static flResult retireReadLeases(flChannel* ch,uint64_t value) {
 }
 static flResult pollLeaseCompletions(flChannel* ch) {
     for(auto& pending:ch->leaseCompletions) if(pending.token) {
-        uint64_t value=pending.fence->GetCompletedValue();
-        if(value==UINT64_MAX)return FL_DISCONNECTED; // Device loss is not completion.
+        uint64_t value=completedValue(pending.fence);
+        if(value==UINT64_MAX){ // Device loss is not completion.
+            const flResult lost=fenceLost(ch->device);if(lost==FL_DEVICE_LOST)ch->deviceLost=true;
+            return lost;
+        }
         if(value>=pending.value) {
             auto r=ch->readers.finishDeferred(pending.token);if(r!=FL_OK)return r;
             pending.fence.Reset();pending.token=0;pending.value=0;
@@ -1232,13 +1389,13 @@ FL_API void flClose(flChannel* ch) {
         const uint64_t required=ch->isConsumer?ch->heldReady:ch->readyValue;
         const bool incomplete=ch->frameHeld || !ch->readers.empty() || !ch->pending.empty() ||
             ch->submittingSlot!=UINT32_MAX ||
-            (ch->isConsumer && ch->consumedFence && ch->consumedFence->GetCompletedValue()<required) ||
-            FAILED(owner->device->GetDeviceRemovedReason());
+            (ch->isConsumer && ch->consumedFence && completedValue(ch->consumedFence)<required) ||
+            deviceRemoved(owner->device);
         { std::lock_guard<std::mutex> lock(owner->mutex); owner->poisoned|=incomplete;
           // A remote reader may legitimately outlive producer close. Pin its
           // actual consumed fence, not storage for reuse; the next attachment
           // stays BUSY until real completion, never treating close as drain.
-          if(!ch->isConsumer && ch->consumedFence && ch->consumedFence->GetCompletedValue()<required) {
+          if(!ch->isConsumer && ch->consumedFence && completedValue(ch->consumedFence)<required) {
               owner->retiringFence=ch->consumedFence;owner->retiringValue=required;
           }
         }
@@ -1252,6 +1409,8 @@ FL_API void flClose(flChannel* ch) {
     if (ch->readyShared) CloseHandle(ch->readyShared);
     if (ch->consumedShared) CloseHandle(ch->consumedShared);
     if (ch->waitEvent) CloseHandle(ch->waitEvent);
+    if (ch->creditTimer) CloseHandle(ch->creditTimer);
+    releaseCreditBlock(ch);
     delete ch;
 }
 
@@ -1260,7 +1419,7 @@ FL_API flResult flSnapshotD3D11ConsumerPool(flChannel* ch, flD3D11PoolSnapshot**
     if(!ch || !ch->isConsumer || !out)return FL_INVALID;
     std::lock_guard<std::recursive_mutex> poolLock(ch->poolMutex);
     if(ch->stop.load() || !ch->info.generation || ch->images.size()!=ch->info.poolSize)return FL_DISCONNECTED;
-    if(FAILED(ch->device->GetDeviceRemovedReason()))return FL_DISCONNECTED;
+    if(deviceRemoved(ch->device))return FL_DEVICE_LOST;
     auto snapshot=std::make_unique<flD3D11PoolSnapshot>();
     snapshot->info=ch->info;
     snapshot->handles.resize(ch->images.size(),nullptr);

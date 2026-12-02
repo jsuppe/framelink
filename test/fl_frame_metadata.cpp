@@ -48,4 +48,4 @@ static void rejectLegacy(uint32_t features, bool wrongType=false, bool oversized
  else CHECK(peer.send(wrongType?fl::MsgType::FrameReady:fl::MsgType::Hello,old));auto refused=peer.recv();CHECK(!refused);}
  flClose(c);
 }
-int main(){roundtrip(false);roundtrip(true);rejectLegacy(0);rejectLegacy(1u|(2u<<16));rejectLegacy(1u,true);rejectLegacy(1u,false,true);puts("frame metadata: exact values, optional absence/reuse, required publication, readiness FD and legacy/unknown-required peer refusal pass");}
+int main(){roundtrip(false);roundtrip(true);rejectLegacy(0);rejectLegacy(1u|(4u<<16)); /* an unknown required feature (bit 2 is producer credit) */rejectLegacy(1u,true);rejectLegacy(1u,false,true);puts("frame metadata: exact values, optional absence/reuse, required publication, readiness FD and legacy/unknown-required peer refusal pass");}

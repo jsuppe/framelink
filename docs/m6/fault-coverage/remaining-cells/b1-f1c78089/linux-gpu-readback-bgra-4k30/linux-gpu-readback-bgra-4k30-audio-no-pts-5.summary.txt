@@ -1,0 +1,123 @@
+arrival.budget_ms=34
+complete=yes
+config=BGRA 3840x2160@30 bin gpu-readback 12s
+consumer.audio.arrival.all.ms=n=599 p50=0.57 p95=0.60 p99=0.62 max=0.71 min=0.15
+consumer.audio.arrival.ms=n=399 p50=0.57 p95=0.60 p99=0.62 max=0.71 min=0.15
+consumer.audio.contiguous=yes
+consumer.audio.deadline_misses=0/599
+consumer.audio.gap_event_ns=0
+consumer.audio.gap_events=0
+consumer.audio.output_queue.admission_residence.ms=n=599 p50=0.09 p95=0.10 p99=0.10 max=0.11 min=0.01
+consumer.audio.output_queue.pending=0
+consumer.audio.output_queue.sampled_max_buffers=0
+consumer.audio.output_queue.unmatched=0
+consumer.audio.pts_jump_ns=0
+consumer.audio.pts_jumps=0
+consumer.audio.render.all.ms=n=599 p50=0.67 p95=0.70 p99=0.73 max=0.78 min=0.18
+consumer.audio.render.ms=n=399 p50=0.67 p95=0.70 p99=0.73 max=0.78 min=0.18
+consumer.audio.render_interval.ms=n=398 p50=10.00 p95=10.09 p99=10.17 max=10.25 min=9.51
+consumer.audio.render_jitter.p1_p99.ms=0.53
+consumer.av_offset.abs.ms=n=4 p50=10.93 p95=13.13 p99=13.13 max=13.13 min=10.73
+consumer.av_offset.ms=n=4 p50=10.93 p95=13.13 p99=13.13 max=13.13 min=10.73
+consumer.content.checked=180
+consumer.content.index_gaps=0
+consumer.content.layout=offset=0 stride=15360 size=33177600
+consumer.content.mismatches=0
+consumer.content.missing_frames=0
+consumer.content.rows=4
+consumer.cpu.percent=32.76
+consumer.ended_monotonic_us=808163448264
+consumer.frames=180
+consumer.handles=45..45 min=45 max=45
+consumer.handles.slope.per_min=-0.00
+consumer.mem.kb=174712..176760 min=174712 max=176760
+consumer.mem.kind=rss
+consumer.mem.slope.kb_per_min=61286.21
+consumer.memory=memory:SystemMemory
+consumer.pid=1311646
+consumer.queue.accounting=complete
+consumer.result=error: FrameLink producer failed: invalid input
+consumer.result.debug=audio peer closed before GDP EOS; gst/gstframelinkaudiosrc.cpp(67): readChunkImpl (): /GstPipeline:pipeline0/GstFrameLinkAvSrc:c/GstFrameLinkAudioSrc:audio/FlAudioReader:flaudioreader1
+consumer.result.source=/GstPipeline:pipeline0/GstFrameLinkAvSrc:c/GstFrameLinkAudioSrc:audio/FlAudioReader:flaudioreader1
+consumer.samples=287520
+consumer.scope=transport-consumer
+consumer.series.t_cpums_memkb_handles_threads=0.0:10:13828:6:2;1.0:314:174584:45:12;2.0:638:174712:45:12;3.0:959:174712:45:12;4.0:1272:174712:45:12;5.0:1579:174712:45:12;6.0:1952:176760:45:12;6.5:2147:106892:29:8;
+consumer.threads=12..12 min=12 max=12
+consumer.threads.slope.per_min=0.00
+consumer.video.arrival.all.ms=n=180 p50=11.83 p95=14.33 p99=16.58 max=17.96 min=5.28
+consumer.video.arrival.ms=n=120 p50=12.06 p95=14.85 p99=16.58 max=17.96 min=5.69
+consumer.video.callback_refcount_hist=0,0,0,180,0,0,0,0
+consumer.video.deadline_misses=0/180
+consumer.video.discont_after_first=0
+consumer.video.gap_event_ns=0
+consumer.video.gap_events=0
+consumer.video.output_queue.admission_residence.ms=n=180 p50=0.08 p95=0.10 p99=0.11 max=0.12 min=0.01
+consumer.video.output_queue.pending=0
+consumer.video.output_queue.sampled_max_buffers=0
+consumer.video.output_queue.unmatched=0
+consumer.video.render.all.ms=n=180 p50=12.07 p95=14.46 p99=16.83 max=18.05 min=5.34
+consumer.video.render.ms=n=120 p50=12.31 p95=14.92 p99=16.83 max=18.05 min=5.77
+consumer.video.render_interval.ms=n=119 p50=33.07 p95=36.69 p99=38.20 max=38.88 min=27.33
+consumer.video.render_jitter.p1_p99.ms=10.83
+exit=0/0
+expected.frames=360
+expected.samples=576000
+fault=audio-no-pts
+fault.app_slot_drops=178
+fault.bound_ms=2000
+fault.content_ok=yes
+fault.detection_ms=0.3
+fault.expect=explicit-failure
+fault.expected_consumer_error=error: FrameLink producer failed: invalid input
+fault.expected_message=PCM requires valid PTS, duration and TIME segment
+fault.frame=600
+fault.ms=0
+fault.pass=yes
+fault.recovery_limit_frames=2
+harness.malloc=producer-side mmap_threshold=8388608
+label=linux-gpu-readback-bgra-4k30-audio-no-pts-5
+output.async=false
+output.queue_buffers=1
+output.sync=false
+playback.latency_ms=0
+producer.audio.push_burst.max=0
+producer.audio.push_interval.ms=n=996 p50=10.00 p95=10.05 p99=10.09 max=10.20 min=9.80
+producer.audio.push_lateness.ms=n=996 p50=0.16 p95=0.18 p99=0.19 max=0.37 min=0.06
+producer.cpu.percent=3.19
+producer.ended_monotonic_us=808163448070
+producer.fault.dropped_blocks=0
+producer.fault.dropped_samples=0
+producer.fault.elapsed_us=0
+producer.fault.executed=1
+producer.fault.gap_ns=-1
+producer.fault.start_monotonic_us=808163447956
+producer.handles=16..18 min=16 max=18
+producer.handles.slope.per_min=0.00
+producer.injection.elapsed_us=0
+producer.injection.executed=0
+producer.injection.frame=0
+producer.injection.requested_ms=0
+producer.injection.stage=none
+producer.injection.start_monotonic_us=0
+producer.mem.kb=16900..16968 min=16900 max=16968
+producer.mem.kind=rss
+producer.mem.slope.kb_per_min=0.00
+producer.native.acquire_wait.ms=n=360 p50=0.01 p95=0.08 p99=0.10 max=5.61 min=0.00
+producer.native.acquired=182
+producer.native.slot_drop_frames=182 183 184 185 186 187 188 189 190 191 192 193 194 195 196 197 198 199 200 201 202 203 204 205 206 207 208 209 210 211 212 213 
+producer.native.slot_drops=178
+producer.pid=1311654
+producer.pushed.frames=181
+producer.pushed.samples=574560
+producer.result=error: PCM requires valid PTS, duration and TIME segment
+producer.result.debug=gst/gstframelinkaudio.cpp(29): reject (): /GstPipeline:pipeline0/GstFrameLinkAvSink:s/GstFrameLinkAudioSink:audio: FrameLink audio rejected before serialization
+producer.result.source=/GstPipeline:pipeline0/GstFrameLinkAvSink:s/GstFrameLinkAudioSink:audio
+producer.series.t_cpums_memkb_handles_threads=0.0:15:13716:6:2;1.0:60:16900:16:9;2.0:114:16900:16:9;3.0:168:16904:16:9;4.0:221:16904:16:9;5.0:265:16904:16:9;6.0:319:16904:16:9;7.0:338:16968:18:8;8.0:357:16968:18:8;9.0:377:16968:18:8;10.0:397:16968:18:8;11.0:416:16968:18:8;12.0:434:16968:18:8;12.1:437:16932:14:6;
+producer.threads=9..8 min=8 max=9
+producer.threads.slope.per_min=0.00
+producer.video.push_burst.max=0
+producer.video.push_interval.ms=n=121 p50=33.34 p95=33.52 p99=33.69 max=33.69 min=32.86
+producer.video.push_lateness.ms=n=121 p50=0.59 p95=0.76 p99=0.80 max=0.80 min=0.16
+seconds=12
+video.pool=2
+video.queue=1

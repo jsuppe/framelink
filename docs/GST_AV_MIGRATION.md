@@ -81,9 +81,11 @@ exist in sessions: a session ends at EOS, which is drained and acknowledged.
 ## Behaviour to check when migrating
 
 - **Real-time delivery.** A producer that delivers faster than real time, or a
-  consumer that pauses, ends the session ("coordinated video frame replaced
-  before it was read"). Non-live chains need `clocksync`; prefer live sources
-  with `framelinkavsink`, which may start before the consumer exists.
+  consumer that pauses, makes the producer wait for the consumer's unread
+  queue; past `buffer-wait-ms` it drops and counts frames, reported to the
+  consumer as a GAP and DISCONT. Non-live chains still need `clocksync` to
+  avoid those drops; prefer live sources with `framelinkavsink`, which may
+  start before the consumer exists.
 - **Seeks are refused** on both pipelines; there is no in-session seek.
 - **Clock.** A pipeline clock fixed by the application to something other
   than the system clock fails PLAYING. Audio sinks that provide a clock do not

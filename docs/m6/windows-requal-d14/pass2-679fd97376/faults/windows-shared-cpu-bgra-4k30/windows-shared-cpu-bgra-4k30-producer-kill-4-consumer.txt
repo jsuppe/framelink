@@ -1,0 +1,51 @@
+audio.arrival.all.ms=n=590 p50=1.04 p95=2.01 p99=2.06 max=2.31 min=0.07
+audio.arrival.ms=n=390 p50=0.98 p95=1.88 p99=2.03 max=2.14 min=0.12
+audio.contiguous=yes
+audio.deadline_misses=0/590
+audio.gap_event_ns=0
+audio.gap_events=0
+audio.output_queue.admission_residence.ms=n=590 p50=0.01 p95=0.01 p99=0.01 max=0.01 min=0.00
+audio.output_queue.pending=0
+audio.output_queue.sampled_max_buffers=0
+audio.output_queue.unmatched=0
+audio.pts_jump_ns=0
+audio.pts_jumps=0
+audio.render.all.ms=n=590 p50=1.06 p95=2.03 p99=2.07 max=2.32 min=0.09
+audio.render.ms=n=390 p50=0.99 p95=1.89 p99=2.05 max=2.16 min=0.14
+audio.render_interval.ms=n=389 p50=10.00 p95=11.01 p99=11.03 max=11.53 min=7.99
+audio.render_jitter.p1_p99.ms=1.89
+av_offset.abs.ms=n=4 p50=4.78 p95=5.17 p99=5.17 max=5.17 min=4.40
+av_offset.ms=n=4 p50=4.78 p95=5.17 p99=5.17 max=5.17 min=4.40
+cpu.percent=17.50
+ended_monotonic_us=1018760294676
+frames=177
+handles=1504..1504 min=1504 max=1504
+handles.slope.per_min=-0.00
+mem.kb=80800..80800 min=80800 max=80800
+mem.kind=private
+mem.slope.kb_per_min=0.00
+memory=memory:SystemMemory
+queue.accounting=complete
+result=error: FrameLink peer closed or failed
+result.debug=Error receiving data: An existing connection was forcibly closed by the remote host.; %USERPROFILE%\dev\apichk\d14\src\gst\gstframelinkaudiosrc.cpp(67): readChunkImpl (): /GstPipeline:pipeline0/GstFrameLinkAvSrc:c/GstFrameLinkAudioSrc:audio/FlAudioReader:flaudioreader1
+result.source=/GstPipeline:pipeline0/GstFrameLinkAvSrc:c/GstFrameLinkAudioSrc:audio/FlAudioReader:flaudioreader1
+samples=283200
+scope=transport-consumer
+series.t_cpums_memkb_handles_threads=0.0:156:6540:260:12;1.1:1312:79636:2498:21;2.1:1828:80800:1504:21;3.2:2031:80800:1504:21;4.3:2234:80800:1504:21;5.4:2391:80800:1504:21;6.2:2531:15648:1492:18;
+threads=21..21 min=21 max=21
+threads.slope.per_min=0.00
+video.arrival.all.ms=n=177 p50=6.04 p95=7.39 p99=8.03 max=8.91 min=4.61
+video.arrival.ms=n=117 p50=5.86 p95=7.39 p99=8.03 max=8.91 min=4.61
+video.callback_refcount_hist=0,0,0,177,0,0,0,0
+video.deadline_misses=0/177
+video.discont_after_first=0
+video.gap_event_ns=0
+video.gap_events=0
+video.output_queue.admission_residence.ms=n=177 p50=0.01 p95=0.01 p99=0.01 max=0.01 min=0.01
+video.output_queue.pending=0
+video.output_queue.sampled_max_buffers=0
+video.output_queue.unmatched=0
+video.render.all.ms=n=177 p50=6.06 p95=7.41 p99=8.04 max=8.93 min=4.63
+video.render.ms=n=117 p50=5.88 p95=7.41 p99=8.04 max=8.93 min=4.63
+video.render_interval.ms=n=116 p50=33.35 p95=35.22 p99=36.16 max=37.12 min=29.43
+video.render_jitter.p1_p99.ms=3.33

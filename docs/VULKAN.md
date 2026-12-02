@@ -12,7 +12,7 @@ the loader, volk or any other dispatch works.
 
 | | Windows | Linux | Android |
 |---|---|---|---|
-| Image import | D3D11 shared NT handle (`D3D11_TEXTURE_BIT`), dedicated | DMA-BUF with explicit DRM modifier layout; disjoint multi-object; per-plane NV12 fallback | AHardwareBuffer, dedicated; external formats for native YUV |
+| Image import | D3D11 shared NT handle (`D3D11_TEXTURE_BIT`), dedicated | DMA-BUF with explicit DRM modifier layout; disjoint multi-object; NV12 per-plane by default (combined on request) | AHardwareBuffer, dedicated; external formats for native YUV |
 | Consumer wait | shared ready fence as timeline semaphore | frame SYNC_FD imported (temporary) into the caller's binary semaphore | same as Linux |
 | Consumer completion | shared consumed fence (timeline) signalled by your submit | exportable binary semaphore -> SYNC_FD -> `flReleaseSyncFd` | same as Linux |
 | Producer readiness | shared ready fence at `flBeginSubmit`'s value, then `flEndSubmit` | exportable binary semaphore -> SYNC_FD -> `flSubmitSyncFd` | same as Linux |
@@ -42,6 +42,36 @@ nothing for adopted external storage. Default allocation is unchanged.
 
 Without the flag, the header still works wherever the default layout is
 importable; where it is not, `flVkImportImage` returns `FL_FORMAT_UNSUPPORTED`.
+
+## Dedicated DMA-BUF imports (Linux, NVIDIA)
+
+`flVkImportImage` imports a DMA-BUF with a dedicated allocation whenever that
+is valid (a whole image bound at offset 0), whatever the driver prefers. On
+Linux with the NVIDIA driver (580.x), the driver reports no preference for a
+linear image, yet the second non-dedicated DMA-BUF image import in a device
+reads zeros on the GPU for its whole life while the buffer holds the frame.
+This was the "stale import" of decision 11 (zeros at the second slot's first
+reuse) and vkrender's black BGRA frames in 6a; a standalone GBM + Vulkan
+program reproduces it with no FrameLink code
+([record](m6/renderer-identity-6a/README.md#the-black-bgra-frames-resolved)).
+With dedicated imports, one import per slot and channel generation (the sketch
+below) holds: the relay harness's keep-one-import mode, which went stale in
+every decision 11 run, passed BGRA 1080p60 3 of 3 with no wrong read (a
+control built with the old rule read zeros again).
+Applications that import FrameLink's DMA-BUFs themselves should do the same.
+
+**NV12 imports per plane by default (Linux).** On NVIDIA Linux (580.x), the
+2nd and 3rd combined NV12 imports in a device (`G8_B8R8_2PLANE_420`, one
+dedicated image) read wrong chroma at 4K for their whole life: the 2nd zeros
+below its first rows, the 3rd all zeros; the 1st and later imports, the CPU,
+and luma are correct; 1080p is not affected. The per-plane import reads
+correctly. `flVkImportImage` therefore imports NV12 per plane on Linux whenever
+the planes can be imported for the requested usage (R8 luma, R8G8 chroma; the
+consumer converts to RGB), and combined only with `FL_VK_IMPORT_COMBINED` or
+when the planes cannot be. Keep combined NV12 imports only per use on that
+driver. This was the zeros of decision 11 and 6a, which earlier text here
+blamed on the per-plane import
+([record](m6/vulkan-nv12-chroma-20261130/README.md)).
 
 ## Consumer sketch
 
@@ -118,13 +148,13 @@ Bugs the hardware found and this change fixes:
 
 ## Known limits
 
-- **Long-lived imports of linear rings on NVIDIA Linux.** In the three-process
-  relay rate harness, a Vulkan import of a linear (`FL_MAP_CPU`) DMA-BUF read
-  zeros after about 30–38 s at BGRA 1080p60. The storage itself was correct,
-  and a fresh import read it. A single-process reproduction did not show it, and
-  the trigger is not established. Until it is, re-import such rings rather than
-  caching imports for a whole generation
-  ([evidence](m6/linux-native-relay-rate-b5c942a/README.md)).
+- **Long-lived imports of linear rings on NVIDIA Linux.** Resolved for
+  whole-image imports on 2026-11-27: the zeros were the driver's non-dedicated
+  DMA-BUF import, and `flVkImportImage` now imports dedicated. The NV12
+  chroma zeros were the combined import (2nd and 3rd in a device, at 4K), not
+  the per-plane one; NV12 now imports per plane by default (see above;
+  [first evidence](m6/linux-native-relay-rate-b5c942a/README.md),
+  [record](m6/vulkan-nv12-chroma-20261130/README.md)).
 
 - Windows NV12 is refused (`FL_FORMAT_UNSUPPORTED`): NVIDIA's D3D11 NV12
   import silently loses chroma. Use an RGB ring for Vulkan, or D3D11 for NV12.

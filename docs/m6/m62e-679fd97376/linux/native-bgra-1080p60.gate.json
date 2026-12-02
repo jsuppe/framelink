@@ -1,0 +1,38 @@
+{
+ "cell": "native-bgra-1080p60",
+ "pass": true,
+ "budget_ms": 17.0,
+ "checks": {
+  "complete": true,
+  "video_counts": true,
+  "pcm_counts": true,
+  "video_arrival_misses_0": true,
+  "audio_arrival_misses_0": true,
+  "consumer_mem_slope_le_64": true,
+  "consumer_handle_slope_le_1": true,
+  "consumer_thread_slope_le_0.5": true,
+  "producer_mem_slope_le_64": true,
+  "producer_handle_slope_le_1": true,
+  "producer_thread_slope_le_0.5": true,
+  "exact_av_offset": true
+ },
+ "timing_error": null,
+ "reported": {
+  "video_arrival_ms": {
+   "p50": 4.479951,
+   "p95": 5.485887,
+   "p99": 5.61489,
+   "max": 6.437764
+  },
+  "audio_arrival_ms": {
+   "p50": 0.486072,
+   "p95": 0.518258,
+   "p99": 0.535679,
+   "max": 0.972188
+  },
+  "consumer_cpu_pct": "4.97",
+  "producer_cpu_pct": "34.31",
+  "consumer_mem_slope": "3.23",
+  "producer_mem_slope": "3.23"
+ }
+}

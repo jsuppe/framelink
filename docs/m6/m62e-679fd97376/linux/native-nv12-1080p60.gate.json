@@ -1,0 +1,38 @@
+{
+ "cell": "native-nv12-1080p60",
+ "pass": true,
+ "budget_ms": 17.0,
+ "checks": {
+  "complete": true,
+  "video_counts": true,
+  "pcm_counts": true,
+  "video_arrival_misses_0": true,
+  "audio_arrival_misses_0": true,
+  "consumer_mem_slope_le_64": true,
+  "consumer_handle_slope_le_1": true,
+  "consumer_thread_slope_le_0.5": true,
+  "producer_mem_slope_le_64": true,
+  "producer_handle_slope_le_1": true,
+  "producer_thread_slope_le_0.5": true,
+  "exact_av_offset": true
+ },
+ "timing_error": null,
+ "reported": {
+  "video_arrival_ms": {
+   "p50": 2.682035,
+   "p95": 3.629918,
+   "p99": 3.76882,
+   "max": 4.049553
+  },
+  "audio_arrival_ms": {
+   "p50": 0.497729,
+   "p95": 0.522114,
+   "p99": 0.53488,
+   "max": 1.29407
+  },
+  "consumer_cpu_pct": "5.06",
+  "producer_cpu_pct": "14.89",
+  "consumer_mem_slope": "3.23",
+  "producer_mem_slope": "3.23"
+ }
+}

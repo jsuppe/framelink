@@ -1,0 +1,109 @@
+PASS shared-1080p60-bgra BGRA 1920x1080@60 bin shared-cpu 1800s 1800.8s
+  consumer.video.arrival.ms=n=107880 p50=5.05 p95=5.32 p99=5.54 max=7.33 min=1.80
+  consumer.video.render_jitter.p1_p99.ms=3.68
+  consumer.av_offset.abs.ms=n=1798 p50=4.59 p95=4.73 p99=4.88 max=6.31 min=1.75
+  consumer.video.deadline_misses=0/108000
+  consumer.cpu.percent=18.67
+  producer.cpu.percent=26.10
+  consumer.result=EOS
+  producer.result=EOS
+  gpu.device.active.core_mhz=210.0
+  gpu.device.active.fb_mb=4152.0
+  gpu.device.active.mem_mhz=405.0
+  gpu.device.active.memctl_pct=0.1
+  gpu.device.active.pcie_rx_mb_s=0.3
+  gpu.device.active.pcie_tx_mb_s=1.1
+  gpu.device.active.power_w=8.0
+  gpu.device.active.samples=1710
+  gpu.device.active.sm_pct=0.0
+  gpu.device.idle.core_mhz=210.0
+  gpu.device.idle.fb_mb=4152.0
+  gpu.device.idle.mem_mhz=405.0
+  gpu.device.idle.memctl_pct=0.1
+  gpu.device.idle.pcie_rx_mb_s=0.9
+  gpu.device.idle.pcie_tx_mb_s=1.0
+  gpu.device.idle.power_w=8.0
+  gpu.device.idle.samples=7
+  gpu.device.idle.sm_pct=0.0
+PASS shared-1080p60-nv12 NV12 1920x1080@60 bin shared-cpu 1800s 1800.7s
+  consumer.video.arrival.ms=n=107880 p50=1.93 p95=2.10 p99=2.22 max=3.34 min=0.53
+  consumer.video.render_jitter.p1_p99.ms=1.64
+  consumer.av_offset.abs.ms=n=1798 p50=1.51 p95=1.57 p99=1.61 max=1.98 min=0.45
+  consumer.video.deadline_misses=0/108000
+  consumer.cpu.percent=8.40
+  producer.cpu.percent=10.45
+  consumer.result=EOS
+  producer.result=EOS
+  gpu.device.active.core_mhz=210.0
+  gpu.device.active.fb_mb=4152.0
+  gpu.device.active.mem_mhz=405.0
+  gpu.device.active.memctl_pct=0.1
+  gpu.device.active.pcie_rx_mb_s=0.4
+  gpu.device.active.pcie_tx_mb_s=1.1
+  gpu.device.active.power_w=8.0
+  gpu.device.active.samples=1710
+  gpu.device.active.sm_pct=0.0
+  gpu.device.idle.core_mhz=210.0
+  gpu.device.idle.fb_mb=4152.0
+  gpu.device.idle.mem_mhz=405.0
+  gpu.device.idle.memctl_pct=0.0
+  gpu.device.idle.pcie_rx_mb_s=0.3
+  gpu.device.idle.pcie_tx_mb_s=1.0
+  gpu.device.idle.power_w=8.0
+  gpu.device.idle.samples=7
+  gpu.device.idle.sm_pct=0.0
+PASS shared-4k30-bgra BGRA 3840x2160@30 bin shared-cpu 1800s 1800.7s
+  consumer.video.arrival.ms=n=53940 p50=17.49 p95=20.74 p99=21.38 max=24.54 min=8.01
+  consumer.video.render_jitter.p1_p99.ms=13.18
+  consumer.av_offset.abs.ms=n=1798 p50=17.08 p95=19.25 p99=19.50 max=19.94 min=8.16
+  consumer.video.deadline_misses=0/54000
+  consumer.cpu.percent=27.79
+  producer.cpu.percent=44.95
+  consumer.result=EOS
+  producer.result=EOS
+  gpu.device.active.core_mhz=210.0
+  gpu.device.active.fb_mb=4152.0
+  gpu.device.active.mem_mhz=405.0
+  gpu.device.active.memctl_pct=0.1
+  gpu.device.active.pcie_rx_mb_s=0.8
+  gpu.device.active.pcie_tx_mb_s=1.0
+  gpu.device.active.power_w=8.0
+  gpu.device.active.samples=1710
+  gpu.device.active.sm_pct=0.0
+  gpu.device.idle.core_mhz=210.0
+  gpu.device.idle.fb_mb=4152.0
+  gpu.device.idle.mem_mhz=405.0
+  gpu.device.idle.memctl_pct=0.0
+  gpu.device.idle.pcie_rx_mb_s=0.4
+  gpu.device.idle.pcie_tx_mb_s=1.0
+  gpu.device.idle.power_w=8.0
+  gpu.device.idle.samples=7
+  gpu.device.idle.sm_pct=0.0
+PASS shared-4k30-nv12 NV12 3840x2160@30 bin shared-cpu 1800s 1800.7s
+  consumer.video.arrival.ms=n=53940 p50=7.88 p95=8.34 p99=9.28 max=11.45 min=3.03
+  consumer.video.render_jitter.p1_p99.ms=6.10
+  consumer.av_offset.abs.ms=n=1798 p50=7.44 p95=7.72 p99=9.90 max=10.26 min=3.03
+  consumer.video.deadline_misses=0/54000
+  consumer.cpu.percent=15.19
+  producer.cpu.percent=21.38
+  consumer.result=EOS
+  producer.result=EOS
+  gpu.device.active.core_mhz=210.0
+  gpu.device.active.fb_mb=4152.0
+  gpu.device.active.mem_mhz=405.0
+  gpu.device.active.memctl_pct=0.0
+  gpu.device.active.pcie_rx_mb_s=0.4
+  gpu.device.active.pcie_tx_mb_s=1.0
+  gpu.device.active.power_w=7.9
+  gpu.device.active.samples=1709
+  gpu.device.active.sm_pct=0.0
+  gpu.device.idle.core_mhz=210.0
+  gpu.device.idle.fb_mb=4152.0
+  gpu.device.idle.mem_mhz=405.0
+  gpu.device.idle.memctl_pct=0.0
+  gpu.device.idle.pcie_rx_mb_s=1.0
+  gpu.device.idle.pcie_tx_mb_s=1.0
+  gpu.device.idle.power_w=7.9
+  gpu.device.idle.samples=7
+  gpu.device.idle.sm_pct=0.0
+cells 4 failed none

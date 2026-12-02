@@ -56,6 +56,10 @@ public:
         while (count_ > depth_) drop();
     }
     void clear() { while (count_) drop(); }
+    // Highest ready value discarded unread (replaced, shrunk or cleared), for
+    // producer credit; reset with the producer's timeline.
+    uint64_t discarded() const { return discarded_; }
+    void resetTimeline() { clear(); discarded_ = 0; }
     template <class Pred> bool all(Pred pred) const {
         for (uint32_t i = 0; i < count_; ++i)
             if (!pred(frames_[(head_ + i) % MaxDepth])) return false;
@@ -65,11 +69,13 @@ public:
 private:
     void drop() {
         PendingFrame f = pop();
+        if (f.ready > discarded_) discarded_ = f.ready;
 #ifndef _WIN32
         if (f.fence >= 0) close(f.fence);
 #endif
     }
     std::array<PendingFrame, MaxDepth> frames_{};
     uint32_t head_ = 0, count_ = 0, depth_ = 1;
+    uint64_t discarded_ = 0;
 };
 }

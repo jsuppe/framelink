@@ -1,0 +1,118 @@
+{
+ "capture": "bgra4k30-1800s",
+ "rows": {
+  "source": 54000,
+  "relay": 54000,
+  "receiver": 54000,
+  "pace": 0
+ },
+ "last_identity": {
+  "source": 53999,
+  "relay": 53999,
+  "receiver": 53999
+ },
+ "pace_config": null,
+ "stages": {
+  "source.late_wake": {
+   "frames": 54000,
+   "p50_ms": 0.0,
+   "p99_ms": 0.0,
+   "max_ms": 6.714,
+   "max_frame": 30408
+  },
+  "source.acquire": {
+   "frames": 54000,
+   "p50_ms": 0.002,
+   "p99_ms": 0.003,
+   "max_ms": 0.263,
+   "max_frame": 27084
+  },
+  "source.upload": {
+   "frames": 54000,
+   "p50_ms": 1.357,
+   "p99_ms": 1.717,
+   "max_ms": 3.458,
+   "max_frame": 30408
+  },
+  "source.submit": {
+   "frames": 54000,
+   "p50_ms": 0.061,
+   "p99_ms": 0.087,
+   "max_ms": 0.223,
+   "max_frame": 32808
+  },
+  "source_to_relay": {
+   "frames": 54000,
+   "p50_ms": 5.641,
+   "p99_ms": 6.651,
+   "max_ms": 9.672,
+   "max_frame": 3491
+  },
+  "relay.forward": {
+   "frames": 54000,
+   "p50_ms": 0.036,
+   "p99_ms": 0.057,
+   "max_ms": 0.127,
+   "max_frame": 12600
+  },
+  "relay_to_receiver_pickup": {
+   "frames": 54000,
+   "p50_ms": 1.943,
+   "p99_ms": 1.977,
+   "max_ms": 2.842,
+   "max_frame": 17997
+  },
+  "receiver.complete": {
+   "frames": 54000,
+   "p50_ms": 6.024,
+   "p99_ms": 6.055,
+   "max_ms": 17.386,
+   "max_frame": 27083
+  },
+  "scheduled_to_receiver": {
+   "frames": 54000,
+   "p50_ms": 9.828,
+   "p99_ms": 11.297,
+   "max_ms": 19.336,
+   "max_frame": 30408
+  }
+ },
+ "outliers": [
+  {
+   "frame": 30408,
+   "stage": "source.late_wake",
+   "ms": 6.714,
+   "limit_ms": 3.0
+  },
+  {
+   "frame": 27084,
+   "stage": "source.late_wake",
+   "ms": 3.902,
+   "limit_ms": 3.0
+  }
+ ],
+ "outlier_frames": {
+  "30408": {
+   "source.late_wake": 6.714,
+   "source.acquire": 0.003,
+   "source.upload": 3.458,
+   "source.submit": 0.09,
+   "source_to_relay": 5.894,
+   "relay.forward": 0.036,
+   "relay_to_receiver_pickup": 1.962,
+   "receiver.complete": 6.026,
+   "scheduled_to_receiver": 19.336
+  },
+  "27084": {
+   "source.late_wake": 3.902,
+   "source.acquire": 0.263,
+   "source.upload": 1.471,
+   "source.submit": 0.074,
+   "source_to_relay": 4.696,
+   "relay.forward": 0.037,
+   "relay_to_receiver_pickup": 1.96,
+   "receiver.complete": 6.029,
+   "scheduled_to_receiver": 13.831
+  }
+ }
+}

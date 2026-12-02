@@ -1,0 +1,125 @@
+arrival.budget_ms=17
+complete=yes
+config=BGRA 1920x1080@60 bin gpu-readback 12s
+consumer.audio.arrival.all.ms=n=619 p50=0.64 p95=0.67 p99=0.68 max=0.70 min=0.14
+consumer.audio.arrival.ms=n=419 p50=0.64 p95=0.67 p99=0.68 max=0.70 min=0.22
+consumer.audio.contiguous=yes
+consumer.audio.deadline_misses=0/619
+consumer.audio.gap_event_ns=0
+consumer.audio.gap_events=0
+consumer.audio.output_queue.admission_residence.ms=n=619 p50=0.09 p95=0.10 p99=0.11 max=0.11 min=0.01
+consumer.audio.output_queue.pending=0
+consumer.audio.output_queue.sampled_max_buffers=0
+consumer.audio.output_queue.unmatched=0
+consumer.audio.pts_jump_ns=0
+consumer.audio.pts_jumps=0
+consumer.audio.render.all.ms=n=619 p50=0.75 p95=0.79 p99=0.80 max=0.83 min=0.18
+consumer.audio.render.ms=n=419 p50=0.75 p95=0.79 p99=0.80 max=0.83 min=0.26
+consumer.audio.render_interval.ms=n=418 p50=10.00 p95=10.06 p99=10.15 max=10.21 min=9.48
+consumer.audio.render_jitter.p1_p99.ms=0.52
+consumer.av_offset.abs.ms=n=4 p50=4.89 p95=7.55 p99=7.55 max=7.55 min=4.67
+consumer.av_offset.ms=n=4 p50=4.89 p95=7.55 p99=7.55 max=7.55 min=4.67
+consumer.content.checked=359
+consumer.content.index_gaps=0
+consumer.content.layout=offset=0 stride=7680 size=8294400
+consumer.content.mismatches=0
+consumer.content.missing_frames=0
+consumer.content.rows=4
+consumer.cpu.percent=33.93
+consumer.ended_monotonic_us=688075787810
+consumer.fault.recovery_frames=0
+consumer.frames=359
+consumer.handles=45..44 min=44 max=46
+consumer.handles.slope.per_min=-29.94
+consumer.mem.kb=127728..129268 min=127728 max=129780
+consumer.mem.kind=rss
+consumer.mem.slope.kb_per_min=479.01
+consumer.memory=memory:SystemMemory
+consumer.pid=544593
+consumer.queue.accounting=complete
+consumer.result=error: coordinated video frame replaced before it was read: the producer delivered faster than real time
+consumer.result.debug=gst/gstframelink.cpp(1722): srcCreateImpl (): /GstPipeline:pipeline0/GstFrameLinkAvSrc:c/GstFrameLinkSrc:video: ring sequence 361 after 359 with a receive queue of 1; coordinated video must be paced in real time (live or clock-synchronized sources) and read within the queue budget
+consumer.result.source=/GstPipeline:pipeline0/GstFrameLinkAvSrc:c/GstFrameLinkSrc:video
+consumer.samples=297120
+consumer.scope=transport-consumer
+consumer.series.t_cpums_memkb_handles_threads=0.0:10:13752:6:2;1.0:291:126056:45:12;2.0:557:127728:45:12;3.0:836:129780:45:12;4.0:1119:129252:45:12;5.0:1507:129264:46:12;6.0:1917:129268:44:12;6.8:2083:108004:29:8;
+consumer.threads=12..12 min=12 max=12
+consumer.threads.slope.per_min=0.00
+consumer.video.arrival.all.ms=n=359 p50=5.92 p95=9.33 p99=10.35 max=11.72 min=1.97
+consumer.video.arrival.ms=n=239 p50=6.54 p95=9.52 p99=10.39 max=11.72 min=4.47
+consumer.video.buffer_alive_at_end=0
+consumer.video.buffer_life_after_callback.ms=n=359 p50=3421.44 p95=6120.70 p99=6356.29 max=6405.96 min=16.52
+consumer.video.callback_refcount_hist=0,0,0,359,0,0,0,0
+consumer.video.deadline_misses=0/359
+consumer.video.discont_after_first=0
+consumer.video.gap_event_ns=0
+consumer.video.gap_events=0
+consumer.video.output_queue.admission_residence.ms=n=359 p50=0.08 p95=0.11 p99=0.12 max=0.15 min=0.01
+consumer.video.output_queue.pending=0
+consumer.video.output_queue.sampled_max_buffers=0
+consumer.video.output_queue.unmatched=0
+consumer.video.render.all.ms=n=359 p50=6.06 p95=9.49 p99=10.56 max=11.93 min=2.01
+consumer.video.render.ms=n=239 p50=6.62 p95=9.71 p99=10.58 max=11.93 min=4.68
+consumer.video.render_interval.ms=n=238 p50=16.51 p95=19.16 p99=20.16 max=20.20 min=11.98
+consumer.video.render_jitter.p1_p99.ms=5.86
+exit=0/0
+expected.frames=720
+expected.samples=576000
+fault=producer-burst
+fault.app_slot_drops=356
+fault.bound_ms=2000
+fault.content_ok=yes
+fault.expect=replaced-or-counted-drop
+fault.frame=360
+fault.ms=200
+fault.outcome=replacement-failure
+fault.pass=yes
+fault.producer_dropped=-1
+fault.recovery_limit_frames=15
+harness.malloc=producer-side mmap_threshold=8388608
+label=linux-gpu-readback-bgra-1080p60-burst200-5
+output.async=false
+output.queue_buffers=1
+output.sync=false
+playback.latency_ms=0
+producer.audio.push_burst.max=0
+producer.audio.push_interval.ms=n=999 p50=10.00 p95=10.05 p99=10.09 max=10.14 min=9.85
+producer.audio.push_lateness.ms=n=999 p50=0.24 p95=0.25 p99=0.26 max=0.28 min=0.06
+producer.cpu.percent=4.32
+producer.ended_monotonic_us=688075792408
+producer.fault.dropped_blocks=0
+producer.fault.dropped_samples=0
+producer.fault.elapsed_us=200129
+producer.fault.executed=1
+producer.fault.gap_ns=-1
+producer.fault.start_monotonic_us=688075585862
+producer.handles=16..18 min=16 max=18
+producer.handles.slope.per_min=-0.00
+producer.injection.elapsed_us=0
+producer.injection.executed=0
+producer.injection.frame=0
+producer.injection.requested_ms=0
+producer.injection.stage=none
+producer.injection.start_monotonic_us=0
+producer.mem.kb=17176..17192 min=17176 max=17192
+producer.mem.kind=rss
+producer.mem.slope.kb_per_min=0.00
+producer.native.acquire_wait.ms=n=720 p50=0.02 p95=0.08 p99=5.56 max=5.67 min=0.00
+producer.native.acquired=364
+producer.native.slot_drop_frames=360 361 362 363 364 365 366 367 368 369 370 375 376 377 378 379 380 381 382 383 384 385 386 387 388 389 390 391 392 393 394 395 
+producer.native.slot_drops=356
+producer.pid=544601
+producer.pushed.frames=363
+producer.pushed.samples=575520
+producer.result=error: FrameLink peer closed or failed
+producer.result.debug=required session tracks not ready or cancelled; gst/gstframelinkaudio.cpp(35): rejectSession (): /GstPipeline:pipeline0/GstFrameLinkAvSink:s/GstFrameLinkAudioSink:audio: FrameLink audio session ended
+producer.result.source=/GstPipeline:pipeline0/GstFrameLinkAvSink:s/GstFrameLinkAudioSink:audio
+producer.series.t_cpums_memkb_handles_threads=0.0:14:13892:6:2;1.0:79:17176:16:11;2.0:147:17176:16:11;3.0:220:17176:16:11;4.0:293:17176:16:11;5.0:360:17180:16:11;6.0:424:17180:16:11;7.0:460:17192:18:10;8.0:484:17192:18:10;9.0:508:17192:18:10;10.0:533:17192:18:10;11.0:555:17192:18:10;12.0:581:17192:18:10;12.1:584:17160:14:8;
+producer.threads=11..10 min=10 max=11
+producer.threads.slope.per_min=-0.00
+producer.video.push_burst.max=1
+producer.video.push_interval.ms=n=242 p50=16.66 p95=16.87 p99=16.96 max=216.74 min=0.92
+producer.video.push_lateness.ms=n=242 p50=0.57 p95=0.77 p99=0.79 max=200.86 min=0.18
+seconds=12
+video.pool=2
+video.queue=1

@@ -60,6 +60,16 @@ typedef enum flResult {
     FL_INVALID = 8,
     FL_OOM = 9,
     FL_INTERNAL = 10,
+    // The GPU device was lost or reset (a fence completed with an error, or
+    // the device reports removed). Terminal for this handle, like
+    // FL_DISCONNECTED: no further frames are delivered; the handle stays
+    // valid and must still be flClose'd. Recreate GPU objects before opening
+    // a new channel. Never returned for a frame whose GPU work completed.
+    // Android (Mali, measured): a GPU reset completes fences WITHOUT an error,
+    // so FrameLink cannot see it and never returns this there; an abandoned
+    // read retires as good and an unwritten frame can be delivered as valid.
+    // Detect resets with your own GL/Vulkan robustness query (M6 decision 13).
+    FL_DEVICE_LOST = 12,
 } flResult;
 
 FL_API const char* flResultString(flResult r); // never NULL, never allocates
@@ -199,11 +209,25 @@ FL_API flResult flRelease(flChannel*, const flFrame*);
 // default, 1, is latest-frame-wins: a new frame replaces the unread one. A
 // deeper queue absorbs a briefly late reader (a scheduling hiccup) without a
 // skip; when it is full the oldest unread frame is replaced and flFrame::sequence
-// shows the gap. The producer never waits on it. The ring must leave room for
+// shows the gap. The producer never waits on it unless producer credit is enabled
+// (flSetProducerCredit). The ring must leave room for
 // the frame being read and the one being drawn: above 1, frames + 2 <= pool size.
 // Shrinking discards the oldest unread frames. FL_INVALID otherwise.
 #define FL_MAX_RECEIVE_QUEUE 16
 FL_API flResult flSetReceiveQueue(flChannel*, uint32_t frames);
+
+// Consumer, opt-in (default off): bound the producer by this receive queue.
+// The consumer reports each frame it takes or discards; the producer's
+// flAcquireBuffer then reserves a slot only while its submitted-but-untaken
+// frames stay below the queue depth, and otherwise waits within its timeout
+// (FL_TIMEOUT: the caller's drop policy applies). The producer's own
+// reservations do not count, so one that holds N reserved buffers at once may
+// exceed the queue by N-1; one that acquires and submits one at a time cannot.
+// With credit a ring larger than the queue absorbs a producer burst instead of
+// replacing unread frames. Enabled before a producer attaches, a producer that
+// cannot honour it is refused; enabled with one attached that cannot,
+// FL_VERSION_MISMATCH. enable is 0 or 1; FL_INVALID otherwise.
+FL_API flResult flSetProducerCredit(flChannel*, uint32_t enable);
 
 // ---- producer: attaches ------------------------------------------------------
 

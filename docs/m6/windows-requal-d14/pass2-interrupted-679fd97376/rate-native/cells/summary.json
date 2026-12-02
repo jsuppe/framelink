@@ -1,0 +1,122 @@
+{
+ "environment": {
+  "revision": "679fd97376621998178cbdd977c14c8e33517f18",
+  "dirty": false,
+  "platform": "Windows-11-10.0.26300-SP0",
+  "exe_sha256": "f28ae2cefc36126d63bf48729a78f33d1ef2eca69b9f66b8b6e2c1df9e7a65e7",
+  "plugin_sha256": "1339c7596c0237df3787f50f3883f704d5d39f08e10347917558b99307b786f6",
+  "duration": 1800,
+  "cells": [
+   "bgra1080p60",
+   "nv12-1080p60",
+   "bgra4k30",
+   "nv12-4k30"
+  ],
+  "pool": 2,
+  "video_queue": 1,
+  "upload": "default",
+  "nvidia-smi": "NVIDIA GeForce RTX 5090, 617.14",
+  "gst-inspect-1.0": null
+ },
+ "cells": [
+  {
+   "cell": "bgra1080p60",
+   "preflight": true,
+   "trace": true,
+   "duration": false,
+   "duration_error": "arrival diagnostic misses: video=[] audio=[128259]",
+   "slopes": {},
+   "arrival": null
+  },
+  {
+   "cell": "nv12-1080p60",
+   "preflight": true,
+   "trace": true,
+   "duration": true,
+   "duration_error": null,
+   "slopes": {
+    "source": {
+     "memory_kb": -0.07334251091796101,
+     "handles": 0.006199524351169686,
+     "threads": 0.006786284668326195
+    },
+    "relay": {
+     "memory_kb": 0.1681877955186883,
+     "handles": 0.017156998100828325,
+     "threads": 0.006745761034453304
+    },
+    "receiver": {
+     "memory_kb": 0.43090515578815025,
+     "handles": 0.0071335072594389355,
+     "threads": 0.0070932140800518025
+    }
+   },
+   "arrival": {
+    "p50": 4.181934,
+    "p95": 5.268701,
+    "p99": 5.372001,
+    "max": 16.476434
+   }
+  },
+  {
+   "cell": "bgra4k30",
+   "preflight": true,
+   "trace": true,
+   "duration": true,
+   "duration_error": null,
+   "slopes": {
+    "source": {
+     "memory_kb": 40.577137216785694,
+     "handles": -0.005560616727419316,
+     "threads": -0.002780308363709658
+    },
+    "relay": {
+     "memory_kb": -0.13874363574993936,
+     "handles": -0.0035801257207678143,
+     "threads": -0.002734790812404046
+    },
+    "receiver": {
+     "memory_kb": -0.15233652260673278,
+     "handles": -0.007118146036585775,
+     "threads": -0.00273478462072442
+    }
+   },
+   "arrival": {
+    "p50": 9.827567,
+    "p95": 11.139434,
+    "p99": 11.296767,
+    "max": 19.336267
+   }
+  },
+  {
+   "cell": "nv12-4k30",
+   "preflight": true,
+   "trace": true,
+   "duration": true,
+   "duration_error": null,
+   "slopes": {
+    "source": {
+     "memory_kb": 42.573160033134805,
+     "handles": 0.0030853518322660235,
+     "threads": 0.0015426759161330118
+    },
+    "relay": {
+     "memory_kb": 0.22547435216301917,
+     "handles": -0.01166349634245913,
+     "threads": -0.003692340441706497
+    },
+    "receiver": {
+     "memory_kb": 0.24738201401773524,
+     "handles": 0.0034124945352398675,
+     "threads": 0.0015583169225386554
+    }
+   },
+   "arrival": {
+    "p50": 6.160501,
+    "p95": 8.329367,
+    "p99": 9.047067,
+    "max": 18.640901
+   }
+  }
+ ]
+}

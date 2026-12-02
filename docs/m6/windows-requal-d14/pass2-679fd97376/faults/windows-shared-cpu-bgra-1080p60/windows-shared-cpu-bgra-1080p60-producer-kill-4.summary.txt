@@ -1,0 +1,75 @@
+arrival.budget_ms=17
+complete=yes
+config=BGRA 1920x1080@60 bin shared-cpu 12s
+consumer.audio.arrival.all.ms=n=592 p50=0.82 p95=1.80 p99=2.05 max=2.08 min=0.06
+consumer.audio.arrival.ms=n=392 p50=0.81 p95=1.81 p99=2.06 max=2.08 min=0.06
+consumer.audio.contiguous=yes
+consumer.audio.deadline_misses=0/592
+consumer.audio.gap_event_ns=0
+consumer.audio.gap_events=0
+consumer.audio.output_queue.admission_residence.ms=n=592 p50=0.01 p95=0.01 p99=0.01 max=0.01 min=0.00
+consumer.audio.output_queue.pending=0
+consumer.audio.output_queue.sampled_max_buffers=0
+consumer.audio.output_queue.unmatched=0
+consumer.audio.pts_jump_ns=0
+consumer.audio.pts_jumps=0
+consumer.audio.render.all.ms=n=592 p50=0.83 p95=1.81 p99=2.06 max=2.09 min=0.08
+consumer.audio.render.ms=n=392 p50=0.83 p95=1.82 p99=2.07 max=2.09 min=0.08
+consumer.audio.render_interval.ms=n=391 p50=10.00 p95=11.01 p99=11.03 max=11.97 min=8.03
+consumer.audio.render_jitter.p1_p99.ms=1.86
+consumer.av_offset.abs.ms=n=4 p50=1.56 p95=1.69 p99=1.69 max=1.69 min=1.42
+consumer.av_offset.ms=n=4 p50=1.56 p95=1.69 p99=1.69 max=1.69 min=1.42
+consumer.cpu.percent=4.94
+consumer.ended_monotonic_us=1017357288497
+consumer.frames=355
+consumer.handles=1504..1504 min=1504 max=1504
+consumer.handles.slope.per_min=0.00
+consumer.mem.kb=31736..31736 min=31736 max=31736
+consumer.mem.kind=private
+consumer.mem.slope.kb_per_min=0.00
+consumer.memory=memory:SystemMemory
+consumer.pid=30392
+consumer.queue.accounting=complete
+consumer.result=error: FrameLink peer closed or failed
+consumer.result.debug=Error receiving data: An existing connection was forcibly closed by the remote host.; %USERPROFILE%\dev\apichk\d14\src\gst\gstframelinkaudiosrc.cpp(67): readChunkImpl (): /GstPipeline:pipeline0/GstFrameLinkAvSrc:c/GstFrameLinkAudioSrc:audio/FlAudioReader:flaudioreader1
+consumer.result.source=/GstPipeline:pipeline0/GstFrameLinkAvSrc:c/GstFrameLinkAudioSrc:audio/FlAudioReader:flaudioreader1
+consumer.samples=284160
+consumer.scope=transport-consumer
+consumer.series.t_cpums_memkb_handles_threads=0.0:94:6532:295:12;1.1:1188:30968:2497:21;2.1:1562:31736:1504:21;3.2:1625:31736:1504:21;4.2:1656:31736:1504:21;5.3:1719:31736:1504:21;6.2:1750:15380:1492:18;
+consumer.threads=21..21 min=21 max=21
+consumer.threads.slope.per_min=0.00
+consumer.video.arrival.all.ms=n=355 p50=2.49 p95=3.88 p99=4.07 max=4.20 min=0.83
+consumer.video.arrival.ms=n=235 p50=2.48 p95=3.87 p99=4.02 max=4.03 min=1.00
+consumer.video.callback_refcount_hist=0,0,0,355,0,0,0,0
+consumer.video.deadline_misses=0/355
+consumer.video.discont_after_first=0
+consumer.video.gap_event_ns=0
+consumer.video.gap_events=0
+consumer.video.output_queue.admission_residence.ms=n=355 p50=0.01 p95=0.01 p99=0.01 max=0.01 min=0.00
+consumer.video.output_queue.pending=0
+consumer.video.output_queue.sampled_max_buffers=0
+consumer.video.output_queue.unmatched=0
+consumer.video.render.all.ms=n=355 p50=2.51 p95=3.90 p99=4.09 max=4.21 min=0.85
+consumer.video.render.ms=n=235 p50=2.49 p95=3.88 p99=4.04 max=4.05 min=1.01
+consumer.video.render_interval.ms=n=234 p50=16.97 p95=18.90 p99=19.03 max=19.23 min=13.96
+consumer.video.render_jitter.p1_p99.ms=2.87
+exit=99/0
+expected.frames=720
+expected.samples=576000
+fault=producer-kill
+fault.at_s=6
+fault.bound_ms=2000
+fault.detection_ms=2.3
+fault.pass=yes
+fault.survivor_error_stable=yes
+fault.survivor_result=error: FrameLink peer closed or failed
+harness.malloc=default
+label=windows-shared-cpu-bgra-1080p60-producer-kill-4
+output.async=false
+output.queue_buffers=1
+output.sync=false
+playback.latency_ms=0
+producer.pid=15128
+seconds=12
+video.pool=2
+video.queue=1
