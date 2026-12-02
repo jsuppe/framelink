@@ -1237,8 +1237,14 @@ FL_API flResult flAcquireFrame(flChannel* ch, flFrame* out, uint32_t timeoutMs) 
                 return trace.result(FL_DEVICE_LOST);
             }
             // UINT64_MAX with our device alive means the producer's process
-            // or device is gone; that path is unchanged here (decision 13
-            // changes device loss only).
+            // or device is gone (decision 13: peer death, not device loss).
+            // Its pending frames are unconfirmed: the device can go away
+            // before the queued upload runs, so delivering them would hand
+            // out a frame that was never written (decision 3, Jon 2026-12-02,
+            // docs/m7/decision3). Refuse them as a disconnect, whatever the
+            // sync mode.
+            if (!ch->pending.empty() && !ch->frameHeld && readyCompleted == UINT64_MAX)
+                return trace.result(FL_DISCONNECTED); // the listener records the detach itself
             if (!ch->pending.empty() && !ch->frameHeld &&
                 ((ch->flags & FL_GPU_SYNC) || readyCompleted >= ch->pending.front().ready)) {
                 const fl::PendingFrame f=ch->pending.pop();
