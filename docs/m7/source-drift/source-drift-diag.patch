@@ -24,7 +24,7 @@ index 83a4ddcd..cd0c218a 100644
    t.arrivalDrift=int64_t(arrival-t.firstArrival)-int64_t(media-t.firstMedia);
    // Acquire the published base before reading playbackClock (set before base).
 diff --git a/samples/av_apps.cpp b/samples/av_apps.cpp
-index d08a951c..4c75a849 100644
+index d08a951c..56876aa1 100644
 --- a/samples/av_apps.cpp
 +++ b/samples/av_apps.cpp
 @@ -860,6 +860,11 @@ void checkPlaybackBus(GstBus* bus) {
@@ -39,12 +39,20 @@ index d08a951c..4c75a849 100644
      }
      gst_message_unref(message);return;
    }
-@@ -1164,6 +1169,8 @@ unsigned runProducer(const Options &o, GSocketListener *l,
+@@ -1155,6 +1160,7 @@ unsigned runProducer(const Options &o, GSocketListener *l,
+       gst_buffer_unref(video);throw std::runtime_error("video source adapter changed media timing");
+     }
+     need(gst_app_src_push_buffer(GST_APP_SRC(v),video)==GST_FLOW_OK,"video send failed");
++    const auto videoPushNs=gst_util_get_timestamp()-pushStart;
+     if (!(coordinated && n==0) && !(o.fault == "missing-audio" && n == 10)) {
+       uint64_t dur;
+       auto *b = makeAudio(o, n, pts, dur);
+@@ -1164,6 +1170,8 @@ unsigned runProducer(const Options &o, GSocketListener *l,
             "audio send failed");
      }
      maxPushNs=std::max(maxPushNs,gst_util_get_timestamp()-pushStart);
 +    if(g_getenv("FL_DIAG_SOURCE_DRIFT") && n<60){
-+      printf("{\"event\":\"diag-producer-frame\",\"n\":%u,\"epoch_ns\":%lld,\"due_rel_ns\":%llu,\"woke_rel_ns\":%lld,\"push_ns\":%llu,\"after_push_abs_ns\":%llu}\n",n,(long long)cfg.epochNs,(unsigned long long)paced,(long long)(int64_t(woke)-int64_t(cfg.epochNs)),(unsigned long long)(gst_util_get_timestamp()-pushStart),(unsigned long long)gst_clock_get_time(clock));fflush(stdout);}
++      printf("{\"event\":\"diag-producer-frame\",\"n\":%u,\"epoch_ns\":%lld,\"due_rel_ns\":%llu,\"woke_rel_ns\":%lld,\"push_ns\":%llu,\"video_push_ns\":%llu,\"after_push_abs_ns\":%llu}\n",n,(long long)cfg.epochNs,(unsigned long long)paced,(long long)(int64_t(woke)-int64_t(cfg.epochNs)),(unsigned long long)(gst_util_get_timestamp()-pushStart),(unsigned long long)videoPushNs,(unsigned long long)gst_clock_get_time(clock));fflush(stdout);}
      if (!streaming) need(get(*control) == n + 1, "frame acknowledgement mismatch");
      if (n == 0 || (n + 1) % 25 == 0)
        event("media-progress", o, n + 1, id);
