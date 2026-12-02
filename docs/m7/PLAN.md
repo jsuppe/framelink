@@ -30,11 +30,11 @@ Started 2026-12-01 by Jon. Branch: `feature/m7-release` (draft PR #49), from `ma
 - [x] **7.3 Clean-install validation** Done 2026-12-02: all three platforms pass from a clean checkout after docs fixes ([record](clean-install/README.md)). (decision 17 C1: a build and run from source). Hosts (Jon, 2026-12-02): Linux in a fresh Ubuntu 26.04 container with the GPU passed through; Android built in a fresh container, tested on the tablet; Windows a fresh clone on the qualification host plus the hosted `windows-2025` CI runner. Record: [clean-install/](clean-install/README.md).
   - On each platform, from a clean checkout of the release candidate on a host with only the documented dependencies: configure, build, run the suite and run the documented A/V example.
   - Every step that is missing from the docs is fixed in the docs.
-- [ ] **7.4 Final release gate.**
-  - Hosted CI on the final revision.
-  - Review and merge of `feature/m7-release`.
-  - The tag `v1.0.0` and the GitHub release: notes, the capability matrix and links to the evidence (source only).
-  - Known limits published.
+- [x] **7.4 Final release gate.** Done 2026-12-02, with Jon's approval:
+  - Hosted CI passed on the final branch revision `35fec007` and on the merge commit.
+  - PR #49 was merged into `master` as `edd46154`.
+  - The annotated tag `v1.0.0` is on `edd46154`.
+  - The [GitHub release "FrameLink 1.0.0"](https://github.com/jsuppe/framelink/releases/tag/v1.0.0) is published, source only. Its text is the [release notes](RELEASE_NOTES.md), which include the capability scope, the known limits and links to the evidence.
 
 ## Decision 3 (found 2026-12-01, fixed 2026-12-02)
 
