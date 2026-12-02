@@ -27,7 +27,7 @@ Started 2026-12-01 by Jon. Branch: `feature/m7-release` (draft PR #49), from `ma
   - **Decision 7.** [Record](sink-hold/README.md).
   - **Also:** the `m4_source_drift` diagnosis and the eager producer open ([record](source-drift/README.md)).
   - **Suites at the end:** Windows 203/203, Linux 208/208, Android 153/155 (platform skips only).
-- [ ] **7.3 Clean-install validation** (decision 17 C1: a build and run from source). Hosts (Jon, 2026-12-02): Linux in a fresh Ubuntu 26.04 container with the GPU passed through; Android built in a fresh container, tested on the tablet; Windows a fresh clone on the qualification host plus the hosted `windows-2025` CI runner. Record: [clean-install/](clean-install/README.md).
+- [x] **7.3 Clean-install validation** Done 2026-12-02: all three platforms pass from a clean checkout after docs fixes ([record](clean-install/README.md)). (decision 17 C1: a build and run from source). Hosts (Jon, 2026-12-02): Linux in a fresh Ubuntu 26.04 container with the GPU passed through; Android built in a fresh container, tested on the tablet; Windows a fresh clone on the qualification host plus the hosted `windows-2025` CI runner. Record: [clean-install/](clean-install/README.md).
   - On each platform, from a clean checkout of the release candidate on a host with only the documented dependencies: configure, build, run the suite and run the documented A/V example.
   - Every step that is missing from the docs is fixed in the docs.
 - [ ] **7.4 Final release gate.**

@@ -1,0 +1,7 @@
+producer: waiting for consumer on /data/local/tmp/fl/s
+video: framelink-sink-stats, received=(guint64)300, submitted=(guint64)300, dropped=(guint64)0, ring-full-drops=(guint64)0;
+framelinkaudiosink0: framelink-audio-sink-stats, blocks=(guint64)1000, pcm-bytes=(guint64)1920000, sample-frames=(guint64)480000, generation=(guint64)1, shared-pcm=(boolean)false;
+producer: finished
+consumer: connecting to /data/local/tmp/fl/s
+consumer: finished
+{"event":"verify","mode":"element","tracks":"av","format":"RGBA","frames":300,"expected_frames":300,"samples":480000,"expected_samples":480000,"lag_min_ms":0.871,"lag_max_ms":16.572,"latency_ms":0,"pool":2,"video_queue":1,"output_queue":1,"native":true,"result":"pass"}

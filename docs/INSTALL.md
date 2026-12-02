@@ -45,6 +45,12 @@ Without it, most tests fail at once with exit code `0xC00004BC`. Check that the 
 
 ## Build (Android)
 
+You need the Android NDK and the GStreamer for Android static SDK. The versions checked from a clean container were NDK r28c and GStreamer 1.24.13:
+- the NDK from <https://dl.google.com/android/repository/android-ndk-r28c-linux.zip>, or the Android SDK manager;
+- GStreamer from <https://gstreamer.freedesktop.org/data/pkg/android/1.24.13/gstreamer-1.0-android-universal-1.24.13.tar.xz>. Unpack it and point `FRAMELINK_GST_ANDROID_ROOT` at its `arm64` directory.
+
+Running the device tests also needs `python3` and `adb` on the host.
+
 ```sh
 cmake -S . -B build-android -G Ninja -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK/build/cmake/android.toolchain.cmake" \
