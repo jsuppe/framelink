@@ -176,24 +176,24 @@ Deterministic2d evidence: [queue/clock controls](queue-controls/README.md), comm
 Receive-depth gate evidence: [review and platform tests](receive-depth/README.md).
 
 ### M6.3 — Lifecycle endurance
-- [ ] 3a At least 100 restart/reconnect cycles per target in the primary profile.
-- [ ] 3b Include outstanding native leases, generation changes, EOS and pause;
+- [x] 3a At least 100 restart/reconnect cycles per target in the primary profile.
+- [x] 3b Include outstanding native leases, generation changes, EOS and pause;
       ensure cancellation is bounded and resources return to warm baseline.
 
 ### M6.4 — Fault and overload qualification
 - [ ] 4a Resolve D2 before changing public overload defaults.
-- [ ] 4b Inject consumer/GPU stalls, producer bursts, endpoint death, audio
+- [x] 4b Inject consumer/GPU stalls, producer bursts, endpoint death, audio
       underruns and malformed/stale metadata. Validate each selected policy.
-- [ ] 4c Verify bounded recovery, explicit loss/discontinuity, and no unsafe reuse.
+- [x] 4c Verify bounded recovery, explicit loss/discontinuity, and no unsafe reuse.
 
 ### M6.5 — Performance and platform cost analysis
 - [x] 5a Measure software call-boundary copy/lock/wait/convert/present costs and resource growth. Evidence/scope: cost/STAGE_COSTS.md. GPU execution, physical scanout and primary-renderer qualification are not inferred; remaining gates stay open.
 - [x] 5b Isolate Android NV12 CPU costs with format/layout and lock controls. Evidence: cost/android-map, android-nv21-fix, android-cpu-controls and android-cpu-trace; target CPU throughput remains unqualified and carries into M6.8.
-- [ ] 5c Separate Windows queue timing from producer and GPU scheduling defects.
+- [x] 5c Separate Windows queue timing from producer and GPU scheduling defects.
 - [x] 5d Publish platform/format/resolution limits; failed and unqualified cells explicit in PLATFORM_LIMITS.md.
 
 ### M6.6 — Observability without hidden overhead
-- [ ] 6a Join independent source identities through each boundary, GPU completion
+- [x] 6a Join independent source identities through each boundary, GPU completion
       and presentation submission; separately track PCM and A/V offset.
 - [x] 6b Compare trace off/on, quantify memory per recorder and loss detection; evidence observability/TRACE_OVERHEAD.md.
       Default reduced to4096events/thread; explicit sizing and overflow reporting validated on all platforms.
@@ -201,30 +201,32 @@ Receive-depth gate evidence: [review and platform tests](receive-depth/README.md
 ### M6.7 — Repeatable automation (closure infrastructure)
 - [x] 7a Add deterministic queue/ownership/timing negatives to CI. Hosted CPU trace checks and opt-in native hardware selection updated; local Linux19pass1skip/Windows20pass evidence in automation. HostedActions execution is not claimed; final integrated CI remains7c.
 - [x] 7b Publish reproducible real-device scripts and machine-readable gates. tools/m6_validation.py validated on Linux/Android/Windows with explicit skipped/missing/failed accounting; automation/RUNNING_GATES.md.
-- [ ] 7c Ensure final acceptance references the exact integrated revision after
+- [x] 7c Ensure final acceptance references the exact integrated revision after
       M6.8/M6.9; old benchmark passes are not final qualification.
 
 ### M6.8 — CPU-consumer memory path repair
 - [x] 8a Reproduce Linux slow/bimodal readback with allocation/cache diagnostics. Evidence: [CPU-path investigation](cpu-path/README.md); no production repair/target-rate claim.
-- [ ] 8b Compare cached shared-memory, streaming and explicit staging choices;
+- [x] 8b Compare cached shared-memory, streaming and explicit staging choices;
       implement negotiated CPU-efficient path without mislabeling copies.
       Progress 2026-11-18 ([evidence](cpu-path/cpu-consumer-20261118/README.md)): GPU producer to CPU consumer in A/V sessions. Linux `framelinkavsrc gpu-readback` (BGRA 1080p 689 to 3.1 ms, 4K 11.2 ms; direct path delivers no 4K frame); Android cached `FL_MAP_CPU` rings (1080p 34 to 20.6 ms, 4K 104 to 43 ms). Then ring readback on Linux and Android reuses its bounded CPU output buffers ([evidence](cpu-path/cpu-output-reuse-20261118/README.md)): Android readback 1080p 21 to 5.0 ms, 4K 49 to 11.2 ms; Linux GPU-staged 4K 11.5 to 5.5 ms. Stage costs are within the 1080p60 and 4K30 budgets; paced qualification is 8c.
-- [ ] 8c Validate pixels, planes, visibility, lifetime and A/V timing; measure
+- [x] 8c Validate pixels, planes, visibility, lifetime and A/V timing; measure
       target-rate CPU consumption on all three platforms where supported.
       *Android* 2026-11-18 ([evidence](cpu-path/android-cpu-receiver-20261118/README.md)): CPU receiver, CPU-copying producer. 1080p60 1800 s completes (108000/108000, 21 misses over 17 ms, no drops); 4K30 1800 s fails (4 ring-full drops, 283 misses over 34 ms, steady p99 32.2 ms). With output buffers prepared at start ([evidence](cpu-path/android-output-prepare-20261118/README.md)), 4K30 1800 s completes: 54000/54000, no drops, 83 misses over 34 ms (one run). [BufferQueue baseline](cpu-path/android-bufferqueue-20261118/README.md): no-copy 4K30 arrival matches the FrameLink native receiver (11.2 against 11.3 ms p50).
 
 ### M6.9 — Zero-copy native producer in coordinated sessions
-- [ ] 9a Connect native negotiation to session coordinator, sink and A/V bin.
-- [ ] 9b Integrate upstream allocation/import and readiness/completion fences for
+- [x] 9a Connect native negotiation to session coordinator, sink and A/V bin.
+- [x] 9b Integrate upstream allocation/import and readiness/completion fences for
       DMA-BUF, D3D11 and supported AHardwareBuffer layouts.
-- [ ] 9c Reject incompatible adapter/layout/usage and test explicit fallback.
+- [x] 9c Reject incompatible adapter/layout/usage and test explicit fallback.
       *Linux:* 9a–9c done with focused checks on 2026-11-18 ([evidence](linux-native-av-session/README.md)).
       *Android:* 9a–9c done with focused checks on 2026-11-18 ([evidence](android-native-av-session/README.md)).
-- [ ] 9d Qualify real compatible decoder/renderer producers, native consumer,
+- [x] 9d Qualify real compatible decoder/renderer producers, native consumer,
       and two-hop relay with PCM; prove allocation identity and zero payload
       copies, not just absence of CPU mapping.
 - [x] 9e Repeat affected endurance/performance/trace gates on the final integrated
       revision, review all unresolved decisions and verify CI/merge before M6 closes.
+
+**Closed 2026-12-01** by Jon's decisions on the [acceptance review](EVIDENCE_REVIEW_20261201.md): every item above on every platform is pass, limit, supported or kept; 8b/8c close with limits; 4a (D2) stays deferred.
 
 ### M7 — Release and developer handoff
 - [ ] 7.1 Freeze API/ABI, decision records, capability matrix and timing migration.

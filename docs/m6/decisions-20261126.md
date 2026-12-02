@@ -190,3 +190,11 @@ The M6.1 budgets were derived for 150 ms buffered playback and cannot approve th
 **9e scope: only what changed (Jon).** On Linux and Android, 9e reruns the gates whose code paths changed since their evidence (producer credit, the Android copy hint, the NV12 per-plane import, loopback test listeners: suites, the fault campaign with growth, lifecycle, and renderer identity. The trace overhead and loss evidence and the Linux relay 1800 s cells stay on their recorded revisions, named as such. Not chosen: everything once (as Windows decision 14); suites and a smoke pass only.
 
 **Android relay RGBA 1080p60: recorded as a limit (Jon).** The open cell from the `0e8da988` relay rate record is recorded in [PLATFORM_LIMITS.md](PLATFORM_LIMITS.md); the failure stands. Not chosen: rerunning the relay cells in 9e; tracing the stall first.
+
+### M6.7c: the acceptance review's open items (2026-12-01)
+
+The [acceptance review](EVIDENCE_REVIEW_20261201.md) left three items open. Jon's choices:
+
+- **M6.8 8c: recorded as limits.** These are the Linux GPU-staged receiver's consumer memory steps (227.16, 65.66 and 64.66 kB/min against 64 on `679fd97376`, from 1–3.5 MB RSS steps whose cause is open; zero misses) and the Android CPU receiver's late frames (3 per 1800 s cell at 1080p60 and 4K30, on the receiving side). Both are in [PLATFORM_LIMITS.md](PLATFORM_LIMITS.md), and the failures stand. Decision 6 C's 3 runs per cell are not run. Not chosen: investigating first; narrowing the advertised cells.
+- **Android shared-CPU BGRA 4K30: recorded as a limit.** One video arrival of 35.07 ms against 34 ms in 54,000 frames, unattributed; the failure stands. Not chosen: a traced diagnostic run; the host-scheduling assumption.
+- **Windows lifecycle: the `f4185511` evidence (2026-11-17) is kept.** Decision 14 did not rerun the lifecycle cells. Not chosen: a rerun at `679fd97376`.

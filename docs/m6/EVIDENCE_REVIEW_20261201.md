@@ -1,10 +1,10 @@
-# M6 acceptance review (M6.7c): all platforms, 2026-12-01 (OPEN, decisions for Jon)
+# M6 acceptance review (M6.7c): all platforms, 2026-12-01 (CLOSED by Jon's decisions)
 
 Revision under review: `679fd97376` (`m6-windows-api-freeze-2`). The product code on PR #48 (`src gst include test samples CMakeLists.txt`) is unchanged since; later commits are docs and evidence only. Scope: decision 17 B1, under which every M6 item closes on every platform before 1.0. This review lists each item per platform with its evidence, the revision it was measured on and its status. It does not rerun anything, and every recorded failure stands.
 
 Hosts: Windows, the qualification host in [M6_WINDOWS_READINESS.md](M6_WINDOWS_READINESS.md) (RTX 5090); Linux, RTX 3090; Android, a Mali-G52 tablet.
 
-Status words: **pass**; **limit** (failure recorded as a platform limit by Jon); **supported** (failure stands, supported by Jon's decision); **kept** (measured on an earlier revision, kept by a scope decision); **open** (not closed; needs Jon).
+Status words: **pass**; **limit** (failure recorded as a platform limit by Jon); **supported** (failure stands, supported by Jon's decision); **kept** (measured on an earlier revision, kept by a scope decision). Rows marked **open** when written are resolved under [Decisions](#decisions-jon-2026-12-01).
 
 ## Rows
 
@@ -44,4 +44,10 @@ Status words: **pass**; **limit** (failure recorded as a platform limit by Jon);
 2. **Android shared-CPU BGRA 4K30: one late video frame in 54,000** (35.07 ms against 34 ms; all frames and PCM delivered, slopes flat). This is new and unattributed, and the raw files were not pulled from the device. The other three Android cells and all four Linux cells had zero misses.
 3. **Windows lifecycle on `f4185511`.** Decision 14 S1 reran "everything once", but its driver ran growth across faults, not the 100/200-cycle lifecycle cells. Either confirm that the 2026-11-17 lifecycle evidence is kept, or rerun it at `679fd973`.
 
-M6 closes once these are decided. After that come the stale lines in STATUS and the roadmap, and M7 (held).
+## Decisions: Jon, 2026-12-01
+
+1. **M6.8 8c:** the Linux GPU-staged memory steps and the Android CPU receiver's late frames are recorded as limits ([PLATFORM_LIMITS.md](PLATFORM_LIMITS.md)). The failures stand.
+2. **Android shared-CPU BGRA 4K30:** recorded as a limit. The failure stands.
+3. **Windows lifecycle:** the `f4185511` evidence is kept.
+
+With these decisions ([record](decisions-20261126.md#m67c-the-acceptance-reviews-open-items-2026-12-01)) every M6 item is closed on every platform as pass, limit, supported or kept. D2 stays deferred. M7 stays held until Jon starts it.

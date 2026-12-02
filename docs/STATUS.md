@@ -7,8 +7,8 @@ This is the authoritative current-status page. Other documents link here instead
 |---|---|
 | M1–M5, M5a, M5b | **Complete** within documented scope (merged; see [ROADMAP_TASKS.md](ROADMAP_TASKS.md)) |
 | M6 — Windows scope | **Ready**, recorded 2026-11-17 by Jon. [M6_WINDOWS_READINESS.md](m6/M6_WINDOWS_READINESS.md) |
-| M6 — Linux and Android | **Open**: the acceptance review is written and three decisions are open for Jon ([review](m6/EVIDENCE_REVIEW_20261201.md)) |
-| M7 — Release and handoff | **Held** until M6 Linux and Android. 7.1 (API freeze) is done for Windows only; 7.2–7.4 not started |
+| M6 — Linux and Android | **Closed**, 2026-12-01, by Jon's decisions on the acceptance review ([review](m6/EVIDENCE_REVIEW_20261201.md)): every M6 item on every platform is pass, limit, supported or kept |
+| M7 — Release and handoff | **Held**; M6 is closed on all platforms (2026-12-01) and the start is Jon's call. 7.1 (API freeze) is done for Windows only; 7.2–7.4 not started |
 
 **Decision (Jon, 2026-11-18):** extend M6 to Linux and Android next; M7 stays held until then.
 
@@ -41,7 +41,7 @@ This is the authoritative current-status page. Other documents link here instead
 - M6.2b/2e, 2026-12-01 ([record](m6/m62e-679fd97376/README.md)): Jon accepted the frame-period gates as the primary-profile budget; on the frozen `679fd97376` the native 1800 s cells pass 6/6 (Linux 4, Android 2). The Linux GPU-staged cells fail on memory (the open step pattern) and the Android CPU receiver cells on 3 late frames each; both under M6.8, recorded.
 - 9e, 2026-12-01 ([record](m6/9e-679fd97376/README.md)), Jon's scope (only what changed), on `679fd97376`: Linux suite 206/206, faults 6 cells all pass, growth 9/9, lifecycle 16/16, leases, renderer 10/10; Android suite 153/155 (2 skips), faults native 2 × 75/75, CPU 1080p60 70/70, CPU 4K30 60/70 (the decision 16 limit), growth 6/6, lifecycle 12/12, leases; renderer set 1 0/5 under the lock screen, set 2 5/5 unlocked.
 - 9e shared-CPU 1800 s cells, 2026-12-01 ([record](m6/9e-679fd97376/README.md#shared-cpu-1800-s-cells-2026-12-01-2222-utc-about-2-h)): Linux 4/4 pass; Android 3/4, BGRA 4K30 one video arrival of 35.07 ms against 34 ms (stands, unattributed).
-- Acceptance review (M6.7c), 2026-12-01 ([review](m6/EVIDENCE_REVIEW_20261201.md)): every M6 item per platform with evidence and revision. Open for Jon: M6.8 8c (Linux GPU-staged memory steps, Android CPU receiver late frames), the Android shared-CPU BGRA 4K30 miss, and whether Windows lifecycle evidence at `f4185511` is kept.
+- Acceptance review (M6.7c), 2026-12-01 ([review](m6/EVIDENCE_REVIEW_20261201.md)): every M6 item per platform with evidence and revision. Jon's decisions: M6.8 8c (Linux GPU-staged memory steps, Android CPU receiver late frames) and the Android shared-CPU BGRA 4K30 miss recorded as limits; Windows lifecycle evidence at `f4185511` kept. The review is closed.
 
 ## Current revisions
 | Repository | Revision | Notes |
@@ -85,7 +85,7 @@ Integrated: 180/180 tests, 137 exports (128 retained + 9 owner), C11 headers, 3/
 ## Linux and Android
 - **Measured:** primary zero-added-delay 1800 s cells pass their transport gates: Linux native BGRA/NV12 at 1080p60 and 4K30, Android native RGBA at 1080p60 and 4K30 ([PRIMARY_RESULTS.md](m6/PRIMARY_RESULTS.md)). Integrated regressions passed earlier (Linux 114/114, Android 72/72).
 - **Done on `679fd97376`:** M6.2 native and shared-CPU cells (Android shared-CPU BGRA 4K30 open), M6.3 lifecycle, M6.4 faults and growth, M6.9 9d/9e; see the [acceptance review](m6/EVIDENCE_REVIEW_20261201.md).
-- **Not done:** M6.8 8c (CPU-consumer memory path; Linux GPU-staged memory steps, Android CPU receiver late frames), open for Jon.
+- **M6.8 8c:** closed with limits (Jon, 2026-12-01): Linux GPU-staged memory steps, Android CPU receiver late frames ([PLATFORM_LIMITS.md](m6/PLATFORM_LIMITS.md)).
 - The Windows API freeze does not establish that Linux/Android integration will need no breaking change; that check is part of the deferred work.
 
 ## Tooling (all repositories)

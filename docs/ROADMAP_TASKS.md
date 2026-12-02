@@ -413,7 +413,7 @@ per-platform state. Windows readiness is the
   commands and reviewed acceptance report with remaining unsupported modes.
   CI negatives and gate scripts are done (7a/7b). *Windows:* the final-revision
   acceptance is the [evidence review](m6/EVIDENCE_REVIEW_20261117.md).
-  *Linux/Android:* acceptance review written 2026-12-01 ([review](m6/EVIDENCE_REVIEW_20261201.md)); open for Jon: M6.8 8c, the Android shared-CPU BGRA 4K30 miss, Windows lifecycle revision.
+  *Linux/Android:* acceptance review closed 2026-12-01 by Jon's decisions ([review](m6/EVIDENCE_REVIEW_20261201.md)): M6.8 8c and the Android shared-CPU BGRA 4K30 miss recorded as limits; Windows lifecycle evidence at `f4185511` kept.
 - [ ] **M6.8 CPU-consumer ring memory (found in M5b.11):** Linux GBM linear
   rings live in discrete-GPU video memory, so the CPU consumer path reads
   ~34MB/s (640x360 RGBA: 27ms median, 78ms p90 on an RTX 3090) and cannot
@@ -431,6 +431,8 @@ per-platform state. Windows readiness is the
   the receiver reads on a pooled reader thread that opens its context at start (decision 15): 1800 s cells rerun
   with 0 misses and no stall. Rerun with pooled readers and the bench fix: 0 misses, consumer RSS as on 2026-11-25
   ([evidence](m6/fault-coverage/remaining-cells/rss-growth/README.md)); the cause of its few 1–3.5 MB steps is open.
+  *Closed with limits (Jon, 2026-12-01):* Linux GPU-staged memory steps and Android CPU receiver late frames
+  on `679fd97376` ([limits](m6/PLATFORM_LIMITS.md)).
 - [ ] **M6.9 Native producer in coordinated sessions (found in M5b.12):** the
   coordinated producer elements copy system-memory input into the ring; wire
   `framelinksink native-memory=true` (M5a policy binding, readiness fences)
