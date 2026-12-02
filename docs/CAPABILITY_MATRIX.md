@@ -1,6 +1,6 @@
 # FrameLink 1.0.0 capability matrix
 
-This is the release capability scope (M7.1, decision 17). Each platform advertises only what it qualified, on the hosts named below, at `679fd97376`, the frozen API that 1.0.0 is built from. Nothing here carries over to other GPUs, drivers, OS builds or devices. A **limit** is a recorded failure that Jon judged acceptable for release; the failure itself stands. Sources: the [M6 acceptance review](m6/EVIDENCE_REVIEW_20261201.md) and [PLATFORM_LIMITS.md](m6/PLATFORM_LIMITS.md).
+This is the release capability scope (M7.1, decision 17). Each platform advertises only what it qualified, on the hosts named below, at `679fd97376`, the frozen API that 1.0.0 is built from. Nothing here carries over to other GPUs, drivers, OS builds or devices. A **limit** is a recorded failure that Jon judged acceptable for release; the failure itself stands. Sources: the [M6 acceptance review](m6/EVIDENCE_REVIEW_20261201.md) and [PLATFORM_LIMITS.md](m6/PLATFORM_LIMITS.md). Since that freeze, 1.0.0 changes one behaviour and adds one export, both for decision 3: a Windows producer that dies mid-frame no longer delivers its unwritten frame, and `flFrameConfirmed` lets `FL_GPU_SYNC` consumers check a frame ([compatibility](m7/COMPATIBILITY.md)). The suites pass at the release candidate ([M7.3](m7/clean-install/README.md)).
 
 **Qualification hosts:**
 - **Windows:** Windows 11 build 26300, NVIDIA RTX 5090, driver 32.0.16.1714, same adapter for both peers.
@@ -32,7 +32,7 @@ This is the release capability scope (M7.1, decision 17). Each platform advertis
 | Behaviour | Windows | Linux | Android |
 |---|---|---|---|
 | Restart and reconnect, 100+ cycles, bounded growth | Native through the retained device owner (200 cycles, gated on 100–199); shared CPU. The legacy fresh-device reconnect **fails**: use the owner | Native and shared CPU | Native and shared CPU |
-| Faults: endpoint death, consumer stalls, producer bursts, audio underruns, malformed metadata | Declared outcomes, explicit loss; limits above | Declared outcomes, explicit loss | Declared outcomes, explicit loss; limits above |
+| Faults: endpoint death, consumer stalls, producer bursts, audio underruns, malformed metadata | Declared outcomes, explicit loss; limits above. A producer that dies mid-frame: its unwritten frame is refused (`FL_DISCONNECTED`); `FL_GPU_SYNC` consumers confirm with `flFrameConfirmed` ([decision 3](m7/decision3/README.md)) | Declared outcomes, explicit loss | Declared outcomes, explicit loss; limits above |
 | GPU device loss | `FL_DEVICE_LOST` on context reset, whole-device reset and adapter removal | `FL_DEVICE_LOST` on context reset. The driver refuses a whole-device reset of the primary GPU | Not reported: Mali resets are invisible to fences. Detect them with the app's GL/Vulkan robustness query |
 | Overload policy | Explicit per profile: counted, marked ring-full drops under producer credit. The default for a future convenience entry point (D2) is deferred | Same | Same |
 
