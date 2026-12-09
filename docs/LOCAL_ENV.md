@@ -20,6 +20,20 @@ $EDITOR local.env                     # this machine's values
 python3 tools/setup_local_env.py --check
 ```
 
+Each worktree root needs its own `local.env`; without one it checks out
+placeholders, so the archived scripts there will not run. Adding a worktree
+takes two steps, because `git worktree add` cannot run
+`tools/localenv_filter.py` before the checkout has written it and fails with
+`fatal: the remote end hung up unexpectedly`:
+
+```
+git worktree add --no-checkout --detach ../wt <ref>
+cd ../wt && mkdir -p tools
+git show HEAD:tools/localenv_filter.py > tools/localenv_filter.py
+cp ../framelink/local.env .
+git checkout -f HEAD
+```
+
 On commit (`clean`), local values become placeholders; on checkout (`smudge`),
 placeholders become this machine's values, so archived scripts such as
 `docs/m6/*/run.py` run unchanged.
