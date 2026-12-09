@@ -10,9 +10,10 @@ which is gitignored; `local.env.example` lists the keys.
 
 Placeholders: <linux-home> <linux-host> <win-home> <win-user> <win-host>.
 <win-home> keeps the separator that follows it, so C:\\Users\\x\\, C:\\Users\\x\\
-and C:/Users/x/ all round-trip. Binary content (any NUL byte) passes through.
-Without local.env both directions pass content through unchanged, and
-tools/check_local_identity.py is the backstop.
+and C:/Users/x/ all round-trip. UTF-16 text (a byte-order mark, as PowerShell
+redirection writes) is decoded, rewritten and re-encoded; other binary content
+passes through. Without local.env both directions pass content through
+unchanged, and tools/check_local_identity.py is the backstop.
 
 Usage: localenv_filter.py clean|smudge   (stdin -> stdout)
        localenv_filter.py process        (git long-running filter protocol)
@@ -82,13 +83,35 @@ class Filter:
                 smudge.append((re.compile(re.escape(ph)), v))
         self._clean, self._smudge = clean, smudge
 
+    # Text redirected by PowerShell is UTF-16 with a byte-order mark, so it is
+    # full of NUL bytes and a plain "NUL means binary" test would skip exactly
+    # the evidence logs that carry Windows paths. Those are decoded, rewritten
+    # and re-encoded in place, byte-order mark and width preserved.
+    BOMS = ((b"\xff\xfe", "utf-16-le"), (b"\xfe\xff", "utf-16-be"))
+
     @staticmethod
-    def _apply(rules, data):
-        if not rules or b"\0" in data:
-            return data
+    def _sub(rules, data):
         for rx, rep in rules:
             data = rx.sub(lambda _m, r=rep: r, data)
         return data
+
+    @classmethod
+    def _apply(cls, rules, data):
+        if not rules:
+            return data
+        for bom, enc in cls.BOMS:
+            if data.startswith(bom):
+                try:
+                    text = data[len(bom):].decode(enc)
+                except UnicodeDecodeError:
+                    return data                      # not UTF-16 after all
+                if "\0" in text:
+                    return data                      # genuinely binary
+                out = cls._sub(rules, text.encode("utf-8")).decode("utf-8")
+                return bom + out.encode(enc)
+        if b"\0" in data:
+            return data                              # binary content
+        return cls._sub(rules, data)
 
     def clean(self, data):
         return self._apply(self._clean, data)
